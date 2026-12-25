@@ -6,11 +6,11 @@
 
 在 Claude Code、OpenClaw、Cursor 或 Codex 中用中文提问，`yyqdata` 会先确认股票代码、交易日和可用权限，再查询行情，列出数据日期与来源。它使用 Markdown 和 REST API，无需运行 MCP 服务。
 
-**v3.10.0** 通过 `--whoami` 查看品类、试用状态和授权范围。查询工具会拒绝执行选股，遇到空结果或有特定口径限制时在 `notice` 中说明。
+**v3.10.1** 通过 `--whoami` 查看品类、试用状态和授权范围。查询工具会拒绝执行选股，遇到空结果或有特定口径限制时在 `notice` 中说明。
 
 今日板块资金默认与[官网板块分时](https://www.yyqyx.com/sector-flow)一致，采用东财一级行业。涨跌停和板块资金都免 Key。
 
-v3.10.0 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。 仅查询已有结果。`execute` 会触发重算，可能覆盖已有结果。不得用它补空、验权、试连接或自动重试。
+v3.10.1 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。 仅查询已有结果。`execute` 会触发重算，可能覆盖已有结果。不得用它补空、验权、试连接或自动重试。
 
 按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。
 

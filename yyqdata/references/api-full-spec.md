@@ -1,6 +1,6 @@
 # yyqdata OpenAPI v1 数据说明
 
-v3.10.0 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
+v3.10.1 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
 
 按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。
 
@@ -1218,8 +1218,8 @@ OBV/VR/MFI/MTM/ROC/EMV 量能 + PSY 心理 + XSII 薛斯通道 + updays/downdays
 | `high` | 数值(decimal) | 最高点位。 |
 | `low` | 数值(decimal) | 最低点位。 |
 | `close` | 数值(decimal) | 收盘点位。 |
-| `vol` | 数值(decimal) | 该 K 内成交量（手）。 |
-| `amount` | 数值(decimal) | 该 K 内成交额（千元）。 |
+| `vol` | 数值(decimal) | 该 K 内成交量（股）。 |
+| `amount` | 数值(decimal) | 该 K 内成交额（元）。 |
 
 <a id="ep-stock-index-sw-industry-quo"></a>
 
@@ -1623,8 +1623,8 @@ A 股 1 分钟历史 K 线（本地库 `stock_candles_minutes`，2016-08 起）�
 | `high` | 数值(decimal) | 最高价（元）。 |
 | `low` | 数值(decimal) | 最低价（元）。 |
 | `close` | 数值(decimal) | 收盘价（元）。 |
-| `vol` | 数值(decimal) | 该 K 内成交量（手）。 |
-| `amount` | 数值(decimal) | 该 K 内成交额（千元）。 |
+| `vol` | 数值(decimal) | 该 K 内成交量（股）。 |
+| `amount` | 数值(decimal) | 该 K 内成交额（元）。 |
 
 <a id="ep-stock-kline-index-minute"></a>
 
@@ -1658,11 +1658,11 @@ A 股 1 分钟历史 K 线（本地库 `stock_candles_minutes`，2016-08 起）�
 | `high` | 数值(decimal) | 最高价 |
 | `low` | 数值(decimal) | 最低价 |
 | `close` | 数值(decimal) | 收盘价 |
-| `vol` | 数值(decimal) | 成交量 |
-| `amount` | 数值(decimal) | 成交额 |
+| `vol` | 数值(decimal) | 成交量（股）。 |
+| `amount` | 数值(decimal) | 成交额（元）。 |
 | `preClose` | 数值(decimal) | 昨收价 |
 
-> 其中 7 个字段源码未写注释，说明补自 Tushare 接口 `idx_mins` 的同名列。
+> 其中 5 个字段源码未写注释，说明补自 Tushare 接口 `idx_mins` 的同名列。
 
 <a id="scope-stock-financial"></a>
 
@@ -2665,11 +2665,11 @@ tradeDate 或 tsCode 至少传一个。
 
 ### `/openapi/v1/stock/market/ths-concept` — 同花顺概念成分股。
 
-> 先核对板块代码与成分覆盖。名单为空不能推断概念没有成分股。
+> 按已同步的板块快照查询。isNew=Y 表示当前成分，空名单不能推断概念没有成分股。
 
 **方法** GET/POST · **scope** `stock.plate` · **请求 form** `StockMarketQueryForm`（分页） · **响应 data** `List<ThsMemberModel>`
 
-同花顺概念成分股。tsCode 是概念代码（如 885589.TI），dataType 字段承载 code（成分股代码）。
+同花顺概念成分股。tsCode 是概念代码（如 885800.TI），dataType 字段承载 code（成分股代码）。
 两者至少传一个。
 
 **请求参数**
@@ -2696,7 +2696,7 @@ tradeDate 或 tsCode 至少传一个。
 | `weight` | 数值(decimal) | 权重 % |
 | `inDate` | 字符串 | 入选日期 |
 | `outDate` | 字符串 | 退出日期（在板内为空） |
-| `isNew` | 字符串 | 是否新进 Y/N |
+| `isNew` | 字符串 | 是否为当前成分。Y 表示在已核验快照内，不代表当日新进。未核验时可为空。 |
 
 <a id="ep-stock-market-plate"></a>
 

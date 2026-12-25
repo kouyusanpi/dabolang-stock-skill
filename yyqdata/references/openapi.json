@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "yyqdata OpenAPI v1",
-    "version": "3.10.0",
+    "version": "3.10.1",
     "description": "206 个查询、3 个选股执行入口及 1 个权限自查接口。按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。\n按北京时间区分历史和当日。A 股与期货的实时 1 分钟数据需核对实时分钟权益，跨日窗口可能同时涉及历史和实时授权。期权分钟线按历史覆盖范围查询。\n通过 HTTPS 请求，使用 Authorization: Bearer <token>。仅 HTTP 200 且 code=0 时检查 data，空记录不作零值处理。"
   },
   "servers": [
@@ -23511,7 +23511,7 @@
         "summary": "同花顺概念成分股。",
         "operationId": "get_stock_market_ths_concept",
         "x-scope": "stock.plate",
-        "description": "同花顺概念成分股。tsCode 是概念代码（如 885589.TI），dataType 字段承载 code（成分股代码）。\n两者至少传一个。\n\n先核对板块代码与成分覆盖。名单为空不能推断概念没有成分股。",
+        "description": "同花顺概念成分股。tsCode 是概念代码（如 885800.TI），dataType 字段承载 code（成分股代码）。\n两者至少传一个。\n\n按已同步的板块快照查询。isNew=Y 表示当前成分，空名单不能推断概念没有成分股。",
         "parameters": [
           {
             "name": "page",
@@ -23636,7 +23636,7 @@
             }
           }
         },
-        "x-usage-note": "先核对板块代码与成分覆盖。名单为空不能推断概念没有成分股。"
+        "x-usage-note": "按已同步的板块快照查询。isNew=Y 表示当前成分，空名单不能推断概念没有成分股。"
       },
       "post": {
         "tags": [
@@ -23645,7 +23645,7 @@
         "summary": "同花顺概念成分股。",
         "operationId": "post_stock_market_ths_concept",
         "x-scope": "stock.plate",
-        "description": "同花顺概念成分股。tsCode 是概念代码（如 885589.TI），dataType 字段承载 code（成分股代码）。\n两者至少传一个。\n\n先核对板块代码与成分覆盖。名单为空不能推断概念没有成分股。",
+        "description": "同花顺概念成分股。tsCode 是概念代码（如 885800.TI），dataType 字段承载 code（成分股代码）。\n两者至少传一个。\n\n按已同步的板块快照查询。isNew=Y 表示当前成分，空名单不能推断概念没有成分股。",
         "requestBody": {
           "required": false,
           "content": {
@@ -23693,7 +23693,7 @@
             }
           }
         },
-        "x-usage-note": "先核对板块代码与成分覆盖。名单为空不能推断概念没有成分股。"
+        "x-usage-note": "按已同步的板块快照查询。isNew=Y 表示当前成分，空名单不能推断概念没有成分股。"
       }
     },
     "/openapi/v1/stock/market/moneyflow-dc": {
@@ -41251,12 +41251,12 @@
           },
           "vol": {
             "type": "number",
-            "description": "成交量",
+            "description": "成交量（股）。",
             "x-doc-source": "tushare:idx_mins"
           },
           "amount": {
             "type": "number",
-            "description": "成交额",
+            "description": "成交额（元）。",
             "x-doc-source": "tushare:idx_mins"
           },
           "preClose": {
@@ -44292,11 +44292,11 @@
           },
           "vol": {
             "type": "number",
-            "description": "该 K 内成交量（手）。"
+            "description": "该 K 内成交量（股）。"
           },
           "amount": {
             "type": "number",
-            "description": "该 K 内成交额（千元）。"
+            "description": "该 K 内成交额（元）。"
           }
         },
         "description": "分钟 K 线响应模型。"
@@ -45024,11 +45024,11 @@
           },
           "vol": {
             "type": "number",
-            "description": "该 K 内成交量（手）。"
+            "description": "该 K 内成交量（股）。"
           },
           "amount": {
             "type": "number",
-            "description": "该 K 内成交额（千元）。"
+            "description": "该 K 内成交额（元）。"
           }
         },
         "description": "指数分钟 K 线模型（对应 stock_index_candles_minutes）。"
@@ -47384,7 +47384,7 @@
           },
           "isNew": {
             "type": "string",
-            "description": "是否新进 Y/N"
+            "description": "是否为当前成分。Y 表示在已核验快照内，不代表当日新进。未核验时可为空。"
           }
         },
         "description": "同花顺概念成分股模型（对应 stock_ths_member）。"

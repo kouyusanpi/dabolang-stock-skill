@@ -18,8 +18,8 @@ DOCS: dict[str, str] = {str(p.relative_to(ROOT)): p.read_text(encoding="utf-8")
 
 class ReleaseContract(unittest.TestCase):
     def test_catalog(self) -> None:
-        self.assertEqual(SPEC["info"]["version"], "3.10.0")
-        self.assertIn("version: 3.10.0\n", DOCS["yyqdata/SKILL.md"])
+        self.assertEqual(SPEC["info"]["version"], "3.10.1")
+        self.assertIn("version: 3.10.1\n", DOCS["yyqdata/SKILL.md"])
         endpoints: dict[str, Any] = {k: v for k, v in PATHS.items()
                                     if k not in ("/openapi/v1/token/info", "/openapi/v1/whoami")}
         self.assertEqual(len(endpoints), 209)
@@ -83,6 +83,16 @@ class ReleaseContract(unittest.TestCase):
         for source in [*DOCS.values(), json.dumps(SPEC, ensure_ascii=False)]:
             found: re.Match[str] | None = re.search(r"AAPL\.O|MSFT\.O|JPM\.N|取完整交易日时传次日|恒返空|PG 迁移缺口", source)
             self.assertFalse(found, str(found))
+
+    def test_minute_unit_contract_and_constituents(self) -> None:
+        schemas = SPEC["components"]["schemas"]
+        for model in ("StockCandlesMinutesModel", "StockIndexCandlesMinuteModel", "IdxMinsModel"):
+            props = schemas[model]["properties"]
+            self.assertIn("（股）", props["vol"]["description"])
+            self.assertIn("（元）", props["amount"]["description"])
+        self.assertIn("当前成分", schemas["ThsMemberModel"]["properties"]["isNew"]["description"])
+        self.assertNotIn("885589.TI", PATHS["/openapi/v1/stock/market/ths-concept"]["post"]["description"])
+        self.assertNotIn("该 K 内成交额（千元）", DOCS["yyqdata/references/api-full-spec.md"])
 
     def test_market_units_and_classification(self) -> None:
         for suffix in ("kline/daily", "main/snapshot", "main/history"):
