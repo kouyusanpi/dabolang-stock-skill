@@ -8,16 +8,20 @@
 
 **v3.10.2** 通过 `--whoami` 查看品类、试用状态和授权范围。查询工具会拒绝执行选股，遇到空结果或有特定口径限制时在 `notice` 中说明。
 
+**金额与覆盖范围**  比较成交额时先核对单位。A 股、ETF 和境内指数日线按千元，A 股与 ETF 分钟线按元，期权和可转债日线按万元。东财大盘净额按元，当前北向成交额按百万元。详见[跨品种单位表](yyqdata/references/api-quick-reference.md#跨品种单位核对)。
+
+电影票房、影视备案、台湾电子月营收和基金销售数据近期同步受限。请以实际返回日期为准，空记录不能按零统计。使用实时信号时还需区分未触发和数据未更新。
+
 今日板块资金默认与[官网板块分时](https://www.yyqyx.com/sector-flow)一致，采用东财一级行业。涨跌停和板块资金都免 Key。
 
-v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。 仅查询已有结果。`execute` 会触发重算，可能覆盖已有结果。不得用它补空、验权、试连接或自动重试。
+v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。选股只查询已有结果。`execute` 会触发重算，可能覆盖已有结果。不得用它补空、验权、试连接或自动重试。
 
 按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。
 
 按北京时间区分历史和当日。A 股与期货的实时 1 分钟数据需核对实时分钟权益，跨日窗口可能同时涉及历史和实时授权。期权分钟线按历史覆盖范围查询。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Endpoints](https://img.shields.io/badge/OpenAPI_Endpoints-210-brightgreen.svg)](yyqdata/references/api-catalog.md)
+[![Endpoints](https://img.shields.io/badge/Data_Endpoints-209-brightgreen.svg)](yyqdata/references/api-catalog.md)
 [![Live Web](https://img.shields.io/badge/Web_Portal-yyqyx.com-orange.svg)](https://www.yyqyx.com/)
 
 ---
