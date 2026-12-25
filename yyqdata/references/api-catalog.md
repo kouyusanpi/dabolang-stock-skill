@@ -1,6 +1,6 @@
 # yyqdata OpenAPI v1 端点清单
 
-v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
+v3.10.3 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
 
 > 字段级说明（每个参数、每个返回字段的含义与单位）见 [api-full-spec.md](./api-full-spec.md)；机器可读版见 [openapi.json](./openapi.json)。
 

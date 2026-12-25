@@ -1,6 +1,6 @@
 # yyqdata OpenAPI v1 数据说明
 
-v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
+v3.10.3 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
 
 按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。
 
@@ -196,7 +196,7 @@ v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入�
 
 **方法** GET/POST · **scope** `stock.basic` · **请求 form** `BasicExtQueryForm`（分页） · **响应 data** `List<BseMappingModel>`
 
-北交所新旧代码对照（`bse_mapping`）。可按 keyword 模糊匹配 name / oCode / nCode。
+北交所新旧代码对照（`bse_mapping`）。可按 keyword 模糊匹配 name / ocode / ncode。
 
 用途：精选层（老三板）转板北交所时的代码映射，跨时间口径对齐成交 / 财务 / 公告数据。
 例如：8 字头老代码 → 9 字头北交所新代码。
@@ -211,7 +211,7 @@ v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入�
 | `year` | 整数 |  |  | 年度（fund-sales-ratio / fund-sales-vol 用）。 |
 | `startYear` | 整数 |  |  | 起始年度（fund-sales-ratio 区间）。 |
 | `endYear` | 整数 |  |  | 结束年度（fund-sales-ratio 区间）。 |
-| `quarter` | 字符串 |  |  | 季度（fund-sales-vol，如 "1"/"2"/"3"/"4" 或 "Q1"/...）。 |
+| `quarter` | 字符串 |  |  | 基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。 |
 | `startDate` | 字符串 |  |  | 起始日期 `YYYYMMDD`。 |
 | `endDate` | 字符串 |  |  | 结束日期 `YYYYMMDD`。 |
 | `country` | 字符串 |  |  | 国家代码（eco-cal）。 |
@@ -226,8 +226,8 @@ v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入�
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `name` | 字符串 | 股票名称 |
-| `oCode` | 字符串 | 原代码（精选层 / 老三板） |
-| `nCode` | 字符串 | 新代码（北交所） |
+| `ocode` | 字符串 | 原代码（精选层 / 老三板） |
+| `ncode` | 字符串 | 新代码（北交所） |
 | `listDate` | 整数(int64) | 北交所上市日期 （JSON 为 Unix epoch 毫秒时间戳） |
 
 <a id="scope-stock-kline"></a>
@@ -423,8 +423,8 @@ Scope: stock.kline（含 K 线、复权因子、多周期涨跌幅）。
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `tsCode` | 字符串 | 命中此形态的股票代码（带交易所后缀），如 `"600519.SH"`。 |
-| `klineType` | 整数 | K 线周期（`com.common.enums.StockKLineType`）：`11`=日 / `12`=周 / `13`=月。 |
-| `data` | 数组<Map> | 形态特征点序列，每项是一个 key-value map，键随形态类型不同而异。<br>例如 W 底形态可能含：<br>- `"leftBottom"` —— 左底点（含 tradeDate / price）<br>- `"rightBottom"` —— 右底点<br>- `"neckline"` —— 颈线价<br>- `"confidence"` —— 置信度评分（0~1）<br>- `"breakout"` —— 突破点（如已突破颈线）<br>调用方按形态类型解析具体字段。 |
+| `klineType` | 整数 | 形态代码，4 为 W 双底。周期由请求字段 lineType 指定。 |
+| `data` | 数组<Map> | W 双底特征序列。leftBottomIndex、rightBottomIndex 和 breakoutIndex 为窗口内下标，confidence 是 0 至 100 分的规则评分，不能解释为上涨概率。 |
 
 <a id="ep-stock-kline-weekly-monthly"></a>
 
@@ -1503,7 +1503,7 @@ tsCode 是申万行业代码（如 801010.SI 农林牧渔）。
 
 ### `/openapi/v1/stock/index/global` — 全球指数日 K 线（`index_global`）。
 
-> 不同市场交易日历不同，分别核实代码和日期，不用其他指数填补缺口。
+> 按当地交易日核实日期。标普 500 等指数可能缺少成交额，不能用成交量乘点位估算。
 
 **方法** GET/POST · **scope** `stock.index` · **请求 form** `KlineIndexExtQueryForm`（分页） · **响应 data** `List<IndexGlobalModel>`
 
@@ -1714,8 +1714,8 @@ A 股 1 分钟历史 K 线（本地库 `stock_candles_minutes`，2016-08 起）�
 | `nonOperIncome` | 数值(decimal) | 营业外收入 |
 | `nonOperExp` | 数值(decimal) | 营业外支出 |
 | `totalProfit` | 数值(decimal) | 利润总额 |
-| `nIncome` | 数值(decimal) | 净利润 |
-| `nIncomeAttrP` | 数值(decimal) | 归母净利润 |
+| `nincome` | 数值(decimal) | 净利润 |
+| `nincomeAttrP` | 数值(decimal) | 归母净利润 |
 | `ebit` | 数值(decimal) | EBIT |
 | `ebitda` | 数值(decimal) | EBITDA |
 
@@ -1804,21 +1804,21 @@ A 股 1 分钟历史 K 线（本地库 `stock_candles_minutes`，2016-08 起）�
 | `annDate` | 整数(int64) | 公告日期。 （JSON 为 Unix epoch 毫秒时间戳） |
 | `endDate` | 整数(int64) | 报告期截止日（季末日，如 `2026-03-31`）。 （JSON 为 Unix epoch 毫秒时间戳） |
 | `reportType` | 字符串 | 报告类型：`"1"` 合并 / `"2"` 母公司 / etc.（详见 `StockFinancialForm.reportType`）。 |
-| `cFrSaleSg` | 数值(decimal) | 销售商品、提供劳务收到的现金（元）。经营活动现金流入主项。 |
-| `cPaidGoodsS` | 数值(decimal) | 购买商品、接受劳务支付的现金（元）。经营活动现金流出主项。 |
-| `cPaidToForEmpl` | 数值(decimal) | 支付给职工以及为职工支付的现金（元）。 |
-| `cPaidForTaxes` | 数值(decimal) | 支付的各项税费（元）。 |
-| `nCashflowAct` | 数值(decimal) | 经营活动产生的现金流量净额（元）。<br>`> 0` 主营造血能力强；`< 0` 经营性失血需警惕。 |
-| `cPayAcqConstFiolta` | 数值(decimal) | 购建固定资产、无形资产和其他长期资产支付的现金（CapEx，元）。 |
-| `cRecpReturnInvest` | 数值(decimal) | 收回投资收到的现金（元）。 |
-| `cPaidInvest` | 数值(decimal) | 投资支付的现金（元）。 |
-| `nCashflowInvAct` | 数值(decimal) | 投资活动产生的现金流量净额（元）。<br>成长期公司一般为负（持续投入扩张），成熟期可能转正。 |
-| `cRecpBorrow` | 数值(decimal) | 取得借款收到的现金（元）。 |
-| `cRecpCapContrib` | 数值(decimal) | 吸收投资收到的现金（增发 / 配股，元）。 |
-| `cPayDistDpcpIntExp` | 数值(decimal) | 分配股利、利润或偿付利息支付的现金（元）。 |
-| `nCashFlowsFncAct` | 数值(decimal) | 筹资活动产生的现金流量净额（元）。<br>融资型 vs 还债型 → 正负反映融资节奏。 |
-| `cCashEquBegPeriod` | 数值(decimal) | 期初现金及现金等价物余额（元）。 |
-| `cCashEquEndPeriod` | 数值(decimal) | 期末现金及现金等价物余额（元）。三大活动净额之和反映在此。 |
+| `cfrSaleSg` | 数值(decimal) | 销售商品、提供劳务收到的现金（元）。经营活动现金流入主项。 |
+| `cpaidGoodsS` | 数值(decimal) | 购买商品、接受劳务支付的现金（元）。经营活动现金流出主项。 |
+| `cpaidToForEmpl` | 数值(decimal) | 支付给职工以及为职工支付的现金（元）。 |
+| `cpaidForTaxes` | 数值(decimal) | 支付的各项税费（元）。 |
+| `ncashflowAct` | 数值(decimal) | 经营活动产生的现金流量净额（元）。<br>`> 0` 主营造血能力强；`< 0` 经营性失血需警惕。 |
+| `cpayAcqConstFiolta` | 数值(decimal) | 购建固定资产、无形资产和其他长期资产支付的现金（CapEx，元）。 |
+| `crecpReturnInvest` | 数值(decimal) | 收回投资收到的现金（元）。 |
+| `cpaidInvest` | 数值(decimal) | 投资支付的现金（元）。 |
+| `ncashflowInvAct` | 数值(decimal) | 投资活动产生的现金流量净额（元）。<br>成长期公司一般为负（持续投入扩张），成熟期可能转正。 |
+| `crecpBorrow` | 数值(decimal) | 取得借款收到的现金（元）。 |
+| `crecpCapContrib` | 数值(decimal) | 吸收投资收到的现金（增发 / 配股，元）。 |
+| `cpayDistDpcpIntExp` | 数值(decimal) | 分配股利、利润或偿付利息支付的现金（元）。 |
+| `ncashFlowsFncAct` | 数值(decimal) | 筹资活动产生的现金流量净额（元）。<br>融资型 vs 还债型 → 正负反映融资节奏。 |
+| `ccashEquBegPeriod` | 数值(decimal) | 期初现金及现金等价物余额（元）。 |
+| `ccashEquEndPeriod` | 数值(decimal) | 期末现金及现金等价物余额（元）。三大活动净额之和反映在此。 |
 | `freeCashflow` | 数值(decimal) | 自由现金流（FCF，元）= 经营活动现金流净额 − CapEx。<br>衡量公司分红 / 还债 / 再投资的真实弹性。FCF 持续为正且增长 = 高质量成长。 |
 | `provDeprAssets` | 数值(decimal) | 固定资产折旧、油气资产折耗、生产性生物资产折旧（元）。会计上记账，无现金流出。 |
 
@@ -1868,11 +1868,11 @@ A 股 1 分钟历史 K 线（本地库 `stock_candles_minutes`，2016-08 起）�
 | `dtNetprofitYoy` | 数值(decimal) | 扣非净利润同比 % |
 | `trYoy` | 数值(decimal) | 营业总收入同比 % |
 | `orYoy` | 数值(decimal) | 营业收入同比 % |
-| `qEps` | 数值(decimal) | 单季度 EPS |
-| `qRoe` | 数值(decimal) | 单季度 ROE |
-| `qNetprofitMargin` | 数值(decimal) | 单季度净利率 |
-| `qNetprofitYoy` | 数值(decimal) | 单季度净利同比 |
-| `qOcfToOr` | 数值(decimal) | 单季度经营现金流 / 营业收入 |
+| `qeps` | 数值(decimal) | 单季度 EPS |
+| `qroe` | 数值(decimal) | 单季度 ROE |
+| `qnetprofitMargin` | 数值(decimal) | 单季度净利率 |
+| `qnetprofitYoy` | 数值(decimal) | 单季度净利同比 |
+| `qocfToOr` | 数值(decimal) | 单季度经营现金流 / 营业收入 |
 
 > 其中 8 个字段源码未写注释，说明补自 Tushare 接口 `fina_indicator` 的同名列。
 
@@ -2130,7 +2130,7 @@ tsCode 必填。
 | `revenue` | 数值(decimal) | 营业收入（元）。 |
 | `operateProfit` | 数值(decimal) | 营业利润（元）。 |
 | `totalProfit` | 数值(decimal) | 利润总额（元）。 |
-| `nIncome` | 数值(decimal) | 净利润（归母）。 |
+| `nincome` | 数值(decimal) | 净利润（归母）。 |
 | `totalAssets` | 数值(decimal) | 总资产（期末）。 |
 | `totalHldrEqyExcMinInt` | 数值(decimal) | 股东权益（不含少数股东）。 |
 | `dilutedEps` | 数值(decimal) | 每股收益（稀释，元）。 |
@@ -2148,7 +2148,7 @@ tsCode 必填。
 业绩预告（stock_forecast）—— 未来 1 个报告期业绩预测。
 
 **用途**：事件驱动量化策略的高频信号源。关键字段 type（预增/略增/续盈/扭亏/预减/略减/续亏/首亏/不确定 9 类）+
-pChangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。
+pchangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。
 
 同一报告期可能多版本（首次 + 修正），返回时按 end_date DESC, ann_date DESC 排序。tsCode 必填。
 
@@ -2171,8 +2171,8 @@ pChangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。
 | `annDate` | 整数(int64) | 公告日期。 （JSON 为 Unix epoch 毫秒时间戳） |
 | `endDate` | 整数(int64) | 报告期。 （JSON 为 Unix epoch 毫秒时间戳） |
 | `type` | 字符串 | 业绩预告类型：<br>- "预增"、"略增"、"续盈"、"扭亏"<br>- "预减"、"略减"、"续亏"、"首亏"<br>- "不确定" |
-| `pChangeMin` | 数值(decimal) | 预告净利润变动幅度下限（%，可为负）。 |
-| `pChangeMax` | 数值(decimal) | 预告净利润变动幅度上限（%）。 |
+| `pchangeMin` | 数值(decimal) | 预告净利润变动幅度下限（%，可为负）。 |
+| `pchangeMax` | 数值(decimal) | 预告净利润变动幅度上限（%）。 |
 | `netProfitMin` | 数值(decimal) | 预告净利润下限（万元）。 |
 | `netProfitMax` | 数值(decimal) | 预告净利润上限（万元）。 |
 | `lastParentNet` | 数值(decimal) | 上年同期归母净利润（万元，对比基准）。 |
@@ -2364,7 +2364,7 @@ pChangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。
 
 ### `/openapi/v1/stock/shareholder/holder/holdings` — 按股东全名查询十大流通股东持仓明细。
 
-> 查询十大流通股东披露的持仓，按股东全名精确匹配。`endDate` 为报告期下界，未进前十的持仓不在本接口覆盖范围内。
+> 按股东全名查十大流通股东，`endDate` 是报告期下界。`holdAmount` 和 `holdChange` 按股，保留披露原值。当前请用 `calAvgPrice=0` 查持仓。均价选项可能返回业务码 1。
 
 **方法** GET/POST · **scope** `stock.shareholder` · **请求 form** `SelectShareholderByHolderForm`（不分页） · **响应 data** `List<StockShareholderHoldingModel>`
 
@@ -2384,16 +2384,16 @@ pChangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。
 |---|---|---|
 | `tsCode` | 字符串 | 股票代码（带交易所后缀），如 `"600519.SH"`。 |
 | `tsCodeName` | 字符串 | 股票中文简称，如 `"贵州茅台"`。 |
-| `annDate` | 整数(int64) | 公告日期。 （输出格式 `yyyy-MM-dd`） |
-| `endDate` | 整数(int64) | 报告期截止日（季末日）。 （输出格式 `yyyy-MM-dd`） |
+| `annDate` | 字符串 | 公告日期。 （输出格式 `yyyy-MM-dd`） |
+| `endDate` | 字符串 | 报告期截止日（季末日）。 （输出格式 `yyyy-MM-dd`） |
 | `holderName` | 字符串 | 股东中文名（如 `"中央汇金资产管理有限责任公司"` / `"社保基金一零一组合"`）。 |
-| `holdAmount` | 字符串 | 持股数量（万股，字符串以避免精度问题）。 |
+| `holdAmount` | 字符串 | 持股数量（股），十进制字符串。 |
 | `holdRatio` | 字符串 | 占总股本比例（%）。`"5.00"` 表示 5%。 |
 | `holdFloatRatio` | 字符串 | 占流通股本比例（%）。一般比 `holdRatio` 更高。 |
-| `holdChange` | 字符串 | 持股变动数量（万股）。<br>- 正数 —— 增持<br>- 负数 —— 减持<br>- `"0"` —— 持仓未变<br>- 空 —— 新进 / 退出（与上一报告期对比） |
-| `holderType` | 字符串 | 股东类型代码。<br>- `"G"` —— 国资<br>- `"P"` —— 个人<br>- `"C"` —— 公司<br>- `"F"` —— 境外 |
-| `holderCategory` | 字符串 | 股东类别（中文细分）。<br>例如 `"社保"` / `"汇金"` / `"公募基金"` / `"私募基金"` / `"QFII"` / `"险资"` / `"信托"`。 |
-| `averagePrice` | 字符串 | 报告期内平均买入成本估算（元，字符串）。<br>仅当请求 `calAvgPrice=1` 时才有值；基于该报告期内 K 线均价反推。 |
+| `holdChange` | 字符串 | 持股变动数量（股），十进制字符串，正数为增加，负数为减少。缺报与零分开，保留披露原值。 |
+| `holderType` | 字符串 | 股东类型，按披露原文返回，例如“投资公司”。 |
+| `holderCategory` | 字符串 | 此接口的持仓分类为“流动股东”。 |
+| `averagePrice` | 字符串 | 可选的股票季度市场买入均价（元/股），由资金流的买入金额和数量估算，不能当作该股东成交成本。 |
 
 <a id="ep-stock-shareholder-classify-list"></a>
 
@@ -2493,7 +2493,7 @@ tsCode 必填。
 
 ### `/openapi/v1/stock/shareholder/hk-hold` — 沪深港通持股明细（按实际覆盖的市场与日期查询）。
 
-> 优先使用 `00700.HK` 等港股代码并明确日期区间，按返回市场核实覆盖。持股数量变化不能直接换算买入金额。
+> 按实际披露期核实持股数量。北向仅有部分股票和日期的记录，不能当作连续全市场样本。持股变化不能直接换算为买入金额。
 
 **方法** GET/POST · **scope** `stock.shareholder` · **请求 form** `HkConnectQueryForm`（分页） · **响应 data** `List<HkHoldModel>`
 
@@ -3985,7 +3985,7 @@ tsCode 必填。
 **方法** GET/POST · **scope** `stock.sentiment` · **请求参数** 无 · **响应 data** `List<VolumeBreakoutSignal>`
 
 实时放量上涨突破信号。
-注意是 GET 端点（无 body）。
+支持 GET 和 POST，无需业务参数。
 
 **响应 `data`**：数组，每个元素为 `VolumeBreakoutSignal` — 放量上涨信号
 
@@ -5614,7 +5614,7 @@ LPR 贷款基础利率（每月公布，YYYYMMDD 字符串）。1 年 / 5 年期
 | `year` | 整数 |  |  | 年度（fund-sales-ratio / fund-sales-vol 用）。 |
 | `startYear` | 整数 |  |  | 起始年度（fund-sales-ratio 区间）。 |
 | `endYear` | 整数 |  |  | 结束年度（fund-sales-ratio 区间）。 |
-| `quarter` | 字符串 |  |  | 季度（fund-sales-vol，如 "1"/"2"/"3"/"4" 或 "Q1"/...）。 |
+| `quarter` | 字符串 |  |  | 基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。 |
 | `startDate` | 字符串 |  |  | 起始日期 `YYYYMMDD`。 |
 | `endDate` | 字符串 |  |  | 结束日期 `YYYYMMDD`。 |
 | `country` | 字符串 |  |  | 国家代码（eco-cal）。 |
@@ -5658,7 +5658,7 @@ LPR 贷款基础利率（每月公布，YYYYMMDD 字符串）。1 年 / 5 年期
 | `year` | 整数 |  |  | 年度（fund-sales-ratio / fund-sales-vol 用）。 |
 | `startYear` | 整数 |  |  | 起始年度（fund-sales-ratio 区间）。 |
 | `endYear` | 整数 |  |  | 结束年度（fund-sales-ratio 区间）。 |
-| `quarter` | 字符串 |  |  | 季度（fund-sales-vol，如 "1"/"2"/"3"/"4" 或 "Q1"/...）。 |
+| `quarter` | 字符串 |  |  | 基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。 |
 | `startDate` | 字符串 |  |  | 起始日期 `YYYYMMDD`。 |
 | `endDate` | 字符串 |  |  | 结束日期 `YYYYMMDD`。 |
 | `country` | 字符串 |  |  | 国家代码（eco-cal）。 |
@@ -6056,13 +6056,14 @@ symbol 必填（如 CU / RB / AU）。
 | `callPut` | 字符串 | 期权类型 |
 | `exerciseType` | 字符串 | 行权方式 |
 | `exercisePrice` | 数值(decimal) | 行权价格，经过除权除息调整 |
-| `sMonthDate` | 整数(int64) | 结算月 （输出格式 `yyyy-MM`） |
-| `maturityDate` | 整数(int64) | 到期日 （输出格式 `yyyy-MM-dd`） |
+| `sMonthDate` | 字符串 | 结算月 （输出格式 `yyyy-MM`） |
+| `smonthDate` | 字符串 | 结算月兼容字段，与 sMonthDate 表示同一月份，勿重复计数。 |
+| `maturityDate` | 字符串 | 到期日 （输出格式 `yyyy-MM-dd`） |
 | `listPrice` | 数值(decimal) | 挂牌基准价 |
-| `listDate` | 整数(int64) | 开始交易日期 （输出格式 `yyyy-MM-dd`） |
-| `delistDate` | 整数(int64) | 最后交易日期 （输出格式 `yyyy-MM-dd`） |
-| `lastEdate` | 整数(int64) | 最后行权日期 （输出格式 `yyyy-MM-dd`） |
-| `lastDdate` | 整数(int64) | 最后交割日期 （输出格式 `yyyy-MM-dd`） |
+| `listDate` | 字符串 | 开始交易日期 （输出格式 `yyyy-MM-dd`） |
+| `delistDate` | 字符串 | 最后交易日期 （输出格式 `yyyy-MM-dd`） |
+| `lastEdate` | 字符串 | 最后行权日期 （输出格式 `yyyy-MM-dd`） |
+| `lastDdate` | 字符串 | 最后交割日期 （输出格式 `yyyy-MM-dd`） |
 | `quoteUnit` | 字符串 | 报价单位 |
 | `minPriceChg` | 字符串 | 最小价格波幅 |
 
@@ -6375,7 +6376,7 @@ symbol 必填（如 CU / RB / AU）。
 | `year` | 整数 |  |  | 年度（fund-sales-ratio / fund-sales-vol 用）。 |
 | `startYear` | 整数 |  |  | 起始年度（fund-sales-ratio 区间）。 |
 | `endYear` | 整数 |  |  | 结束年度（fund-sales-ratio 区间）。 |
-| `quarter` | 字符串 |  |  | 季度（fund-sales-vol，如 "1"/"2"/"3"/"4" 或 "Q1"/...）。 |
+| `quarter` | 字符串 |  |  | 基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。 |
 | `startDate` | 字符串 |  |  | 起始日期 `YYYYMMDD`。 |
 | `endDate` | 字符串 |  |  | 结束日期 `YYYYMMDD`。 |
 | `country` | 字符串 |  |  | 国家代码（eco-cal）。 |
@@ -6523,9 +6524,9 @@ ETF 列表筛选（按代码 / 名称 / 跟踪指数 / ETF 类型 / 上市状态
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `tsCode` | 字符串 | 基金交易代码 |
-| `csName` | 字符串 | ETF 中文名（cs_name） |
+| `csName` | 字符串 | 基金简称，对应 cs_name。 |
 | `extName` | 字符串 | 扩展名 |
-| `cname` | 字符串 | 简称 |
+| `cname` | 字符串 | 基金全称，对应 c_name。 |
 | `indexCode` | 字符串 | 跟踪指数代码 |
 | `indexName` | 字符串 | 跟踪指数名称 |
 | `setupDate` | 字符串 | 成立日期 YYYYMMDD |
@@ -6913,7 +6914,7 @@ endDate 为空时自动取最新报告期。
 
 ### `/openapi/v1/fund/sales/ratio` — 各渠道公募基金销售保有规模占比（`fund_sales_ratio`，年度）。
 
-> 先核对年度或季度，历史销售统计不能替代当前排名。
+> 按年度披露读取。已核对中基协 2015 至 2024 年渠道占比。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `BasicExtQueryForm`（分页） · **响应 data** `List<FundSalesRatioModel>`
 
@@ -6932,7 +6933,7 @@ endDate 为空时自动取最新报告期。
 | `year` | 整数 |  |  | 年度（fund-sales-ratio / fund-sales-vol 用）。 |
 | `startYear` | 整数 |  |  | 起始年度（fund-sales-ratio 区间）。 |
 | `endYear` | 整数 |  |  | 结束年度（fund-sales-ratio 区间）。 |
-| `quarter` | 字符串 |  |  | 季度（fund-sales-vol，如 "1"/"2"/"3"/"4" 或 "Q1"/...）。 |
+| `quarter` | 字符串 |  |  | 基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。 |
 | `startDate` | 字符串 |  |  | 起始日期 `YYYYMMDD`。 |
 | `endDate` | 字符串 |  |  | 结束日期 `YYYYMMDD`。 |
 | `country` | 字符串 |  |  | 国家代码（eco-cal）。 |
@@ -6957,7 +6958,7 @@ endDate 为空时自动取最新报告期。
 
 ### `/openapi/v1/fund/sales/vol` — 销售机构公募基金保有规模 + 排名（`fund_sales_vol`，季度）。
 
-> 先核对年度或季度，历史销售统计不能替代当前排名。
+> 2021 至 2023 年季度排名每期前 100 家。后续半年披露的指标有变，不能直接拼接。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `BasicExtQueryForm`（分页） · **响应 data** `List<FundSalesVolModel>`
 
@@ -6976,7 +6977,7 @@ endDate 为空时自动取最新报告期。
 | `year` | 整数 |  |  | 年度（fund-sales-ratio / fund-sales-vol 用）。 |
 | `startYear` | 整数 |  |  | 起始年度（fund-sales-ratio 区间）。 |
 | `endYear` | 整数 |  |  | 结束年度（fund-sales-ratio 区间）。 |
-| `quarter` | 字符串 |  |  | 季度（fund-sales-vol，如 "1"/"2"/"3"/"4" 或 "Q1"/...）。 |
+| `quarter` | 字符串 |  |  | 基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。 |
 | `startDate` | 字符串 |  |  | 起始日期 `YYYYMMDD`。 |
 | `endDate` | 字符串 |  |  | 结束日期 `YYYYMMDD`。 |
 | `country` | 字符串 |  |  | 国家代码（eco-cal）。 |
@@ -6993,8 +6994,8 @@ endDate 为空时自动取最新报告期。
 | `year` | 整数 | 年度 |
 | `quarter` | 字符串 | 季度 |
 | `instName` | 字符串 | 销售机构名称 |
-| `fundScale` | 数值(decimal) | 公募基金保有规模（亿元） |
-| `scale` | 数值(decimal) | 总保有规模（亿元） |
+| `fundScale` | 数值(decimal) | 股票及混合公募基金保有规模（亿元） |
+| `scale` | 数值(decimal) | 非货币市场公募基金保有规模（亿元） |
 | `rank` | 整数 | 排名 |
 
 <a id="scope-bond"></a>
@@ -7748,13 +7749,13 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 
 ### `/openapi/v1/intl-macro/libor` — 伦敦银行间同业拆借利率（`macro_libor`）。
 
-> 注明品种、期限和实际发布日。历史利率不可直接作为今日报价。
+> 现有历史样本为美元，明确传 `currType=USD` 并核对发布日和期限。
 
 **方法** GET/POST · **scope** `intl-macro` · **请求 form** `IntlMacroQueryForm`（分页） · **响应 data** `List<LiborModel>`
 
 伦敦银行间同业拆借利率（`macro_libor`）。
 
-多币种支持（`currType` = USD/EUR/JPY/GBP/CHF，可选，默认全部），
+多币种支持（`currType` = USD/EUR/JPY/GBP/CHF，建议显式传 USD），
 7 个期限：ON / 1W / 1M / 2M / 3M / 6M / 12M。
 
 **历史说明**：LIBOR 2023-06 起多数币种 / 期限被 SOFR / ESTR / TONA / SONIA 替代退役。
@@ -7787,7 +7788,7 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 
 ### `/openapi/v1/intl-macro/gz-index` — 广州民间借贷利率（`macro_gz_index`）。
 
-> 注明品种、期限和实际发布日。历史利率不可直接作为今日报价。
+> 已核实的历史区间为 2013-04-18 至 2019-03-04，不作为当前报价。
 
 **方法** GET/POST · **scope** `intl-macro` · **请求 form** `IntlMacroQueryForm`（分页） · **响应 data** `List<GzIndexModel>`
 
@@ -7822,7 +7823,7 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 
 ### `/openapi/v1/intl-macro/wz-index` — 温州民间借贷利率指数（`macro_wz_index`）。
 
-> 注明品种、期限和实际发布日。历史利率不可直接作为今日报价。
+> 根据实际日期区分综合指数和各分项。缺报保留为空。
 
 **方法** GET/POST · **scope** `intl-macro` · **请求 form** `IntlMacroQueryForm`（分页） · **响应 data** `List<WzIndexModel>`
 
@@ -7933,7 +7934,7 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 | `cName` | 字符串 |  |  | 影院名称模糊匹配（仅 bo-cinema 端点用，可空，与 name 互斥）。 |
 | `recNo` | 字符串 |  |  | 备案号（仅 film-record 端点用，精确匹配，可空）。 |
 | `licenseKey` | 字符串 |  |  | 许可证号（仅 teleplay-record 端点用，精确匹配，可空）。 |
-| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。 |
+| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。 |
 | `symbol` | 字符串 |  |  | 台湾电子公司代码（仅 twincome-detail 端点用，可空）。 |
 
 **响应 `data`**：数组，每个元素为 `BoDailyModel` — 电影日票房 OpenAPI 模型（对应 PG 表 `tmt_bo_daily`，Tushare `bo_daily` 接口）。
@@ -7946,9 +7947,9 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 | `dayAmount` | 数值(decimal) | 单日票房（万） |
 | `total` | 数值(decimal) | 累计票房（万） |
 | `listDay` | 整数 | 上映天数 |
-| `pPc` | 整数 | 场均人次 |
+| `ppc` | 整数 | 场均人次 |
 | `womIndex` | 数值(decimal) | 口碑指数 |
-| `upRatio` | 数值(decimal) | 排片占比 |
+| `upRatio` | 数值(decimal) | 票房环比变化（%） |
 | `rank` | 整数 | 排名 |
 
 <a id="ep-tmt-bo-weekly"></a>
@@ -7975,7 +7976,7 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 | `cName` | 字符串 |  |  | 影院名称模糊匹配（仅 bo-cinema 端点用，可空，与 name 互斥）。 |
 | `recNo` | 字符串 |  |  | 备案号（仅 film-record 端点用，精确匹配，可空）。 |
 | `licenseKey` | 字符串 |  |  | 许可证号（仅 teleplay-record 端点用，精确匹配，可空）。 |
-| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。 |
+| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。 |
 | `symbol` | 字符串 |  |  | 台湾电子公司代码（仅 twincome-detail 端点用，可空）。 |
 
 **响应 `data`**：数组，每个元素为 `BoWeeklyModel` — 电影周票房 OpenAPI 模型（对应 PG 表 `tmt_bo_weekly`，Tushare `bo_weekly` 接口）。
@@ -7988,9 +7989,9 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 | `weekAmount` | 数值(decimal) | 周票房（万） |
 | `total` | 数值(decimal) | 累计票房（万） |
 | `listDay` | 整数 | 上映天数 |
-| `pPc` | 整数 | 场均人次 |
+| `ppc` | 整数 | 场均人次 |
 | `womIndex` | 数值(decimal) | 口碑指数 |
-| `upRatio` | 数值(decimal) | 排片占比 |
+| `upRatio` | 数值(decimal) | 票房环比变化（%） |
 | `rank` | 整数 | 排名 |
 
 <a id="ep-tmt-bo-monthly"></a>
@@ -8004,7 +8005,7 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 电影月票房（`tmt_bo_monthly`）。
 
 单月电影维度票房榜（`date` = 月初日期）。
-含 `listDate` 上映日期（原始字符串）和 `mRatio` 月度环比。
+含 `listDate` 上映日期（原始字符串）和 `mratio` 月度票房占比。
 
 **请求参数**
 
@@ -8018,7 +8019,7 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 | `cName` | 字符串 |  |  | 影院名称模糊匹配（仅 bo-cinema 端点用，可空，与 name 互斥）。 |
 | `recNo` | 字符串 |  |  | 备案号（仅 film-record 端点用，精确匹配，可空）。 |
 | `licenseKey` | 字符串 |  |  | 许可证号（仅 teleplay-record 端点用，精确匹配，可空）。 |
-| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。 |
+| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。 |
 | `symbol` | 字符串 |  |  | 台湾电子公司代码（仅 twincome-detail 端点用，可空）。 |
 
 **响应 `data`**：数组，每个元素为 `BoMonthlyModel` — 电影月票房 OpenAPI 模型（对应 PG 表 `tmt_bo_monthly`，Tushare `bo_monthly` 接口）。
@@ -8030,17 +8031,17 @@ ON / 1W / 2W / 1M / 2M / 3M / 6M / 12M 共 8 个期限的港元 HIBOR。
 | `listDate` | 字符串 | 上映日期（原始字符串） |
 | `avgPrice` | 数值(decimal) | 平均票价 |
 | `monthAmount` | 数值(decimal) | 月度票房（万） |
-| `listDay` | 整数 | 上映天数 |
-| `pPc` | 整数 | 场均人次 |
+| `listDay` | 整数 | 月内上映天数 |
+| `ppc` | 整数 | 场均人次 |
 | `womIndex` | 数值(decimal) | 口碑指数 |
-| `mRatio` | 数值(decimal) | 月度环比 |
+| `mratio` | 数值(decimal) | 月度票房占比（%） |
 | `rank` | 整数 | 排名 |
 
 <a id="ep-tmt-bo-cinema"></a>
 
 ### `/openapi/v1/tmt/bo-cinema` — 影院日票房（`tmt_bo_cinema`）。
 
-> 按影期或统计周期核对票房覆盖。空响应不代表票房为零。
+> 影院日票房按元，电影榜单按万元。影院名响应为 `cname`。现有服务可能忽略影院名过滤，须逐行核对。
 
 **方法** GET/POST · **scope** `tmt` · **请求 form** `TmtQueryForm`（分页） · **响应 data** `List<BoCinemaModel>`
 
@@ -8063,7 +8064,7 @@ day_showcount 排片场次）。单位：元。
 | `cName` | 字符串 |  |  | 影院名称模糊匹配（仅 bo-cinema 端点用，可空，与 name 互斥）。 |
 | `recNo` | 字符串 |  |  | 备案号（仅 film-record 端点用，精确匹配，可空）。 |
 | `licenseKey` | 字符串 |  |  | 许可证号（仅 teleplay-record 端点用，精确匹配，可空）。 |
-| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。 |
+| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。 |
 | `symbol` | 字符串 |  |  | 台湾电子公司代码（仅 twincome-detail 端点用，可空）。 |
 
 **响应 `data`**：数组，每个元素为 `BoCinemaModel` — 影院日票房 OpenAPI 模型（对应 PG 表 `tmt_bo_cinema`，Tushare `bo_cinema` 接口）。
@@ -8071,13 +8072,13 @@ day_showcount 排片场次）。单位：元。
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `date` | 整数(int64) | 日期 （JSON 为 Unix epoch 毫秒时间戳） |
-| `cName` | 字符串 | 影院名称 |
+| `cname` | 字符串 | 影院名称 |
 | `audCount` | 整数 | 观影人次 |
 | `attRatio` | 数值(decimal) | 上座率 |
 | `dayAmount` | 数值(decimal) | 票房（元） |
 | `dayShowcount` | 数值(decimal) | 排片场次 |
 | `avgPrice` | 数值(decimal) | 平均票价 |
-| `pPc` | 数值(decimal) | 单场人次 |
+| `ppc` | 数值(decimal) | 单场人次 |
 | `rank` | 整数 | 排名 |
 
 <a id="ep-tmt-film-record"></a>
@@ -8107,7 +8108,7 @@ day_showcount 排片场次）。单位：元。
 | `cName` | 字符串 |  |  | 影院名称模糊匹配（仅 bo-cinema 端点用，可空，与 name 互斥）。 |
 | `recNo` | 字符串 |  |  | 备案号（仅 film-record 端点用，精确匹配，可空）。 |
 | `licenseKey` | 字符串 |  |  | 许可证号（仅 teleplay-record 端点用，精确匹配，可空）。 |
-| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。 |
+| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。 |
 | `symbol` | 字符串 |  |  | 台湾电子公司代码（仅 twincome-detail 端点用，可空）。 |
 
 **响应 `data`**：数组，每个元素为 `FilmRecordModel` — 电影备案 OpenAPI 模型（对应 PG 表 `tmt_film_record`，Tushare `film_record` 接口）。
@@ -8128,7 +8129,7 @@ day_showcount 排片场次）。单位：元。
 
 ### `/openapi/v1/tmt/teleplay-record` — 全国电视剧备案（`tmt_teleplay_record`）。
 
-> 按实际备案月份核实覆盖。空响应不代表没有备案，历史备案不能当作本期新增。
+> 仅核实到历史样本。现有服务不支持日期筛选，需按返回的 reportDate 复核报备月。
 
 **方法** GET/POST · **scope** `tmt` · **请求 form** `TmtQueryForm`（分页） · **响应 data** `List<TeleplayRecordModel>`
 
@@ -8151,7 +8152,7 @@ day_showcount 排片场次）。单位：元。
 | `cName` | 字符串 |  |  | 影院名称模糊匹配（仅 bo-cinema 端点用，可空，与 name 互斥）。 |
 | `recNo` | 字符串 |  |  | 备案号（仅 film-record 端点用，精确匹配，可空）。 |
 | `licenseKey` | 字符串 |  |  | 许可证号（仅 teleplay-record 端点用，精确匹配，可空）。 |
-| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。 |
+| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。 |
 | `symbol` | 字符串 |  |  | 台湾电子公司代码（仅 twincome-detail 端点用，可空）。 |
 
 **响应 `data`**：数组，每个元素为 `TeleplayRecordModel` — 电视剧备案 OpenAPI 模型（对应 PG 表 `tmt_teleplay_record`，Tushare `teleplay_record` 接口）。
@@ -8176,14 +8177,14 @@ day_showcount 排片场次）。单位：元。
 
 ### `/openapi/v1/tmt/twincome` — 台湾电子产品月营收合计（`tmt_twincome`）。
 
-> 按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。
+> 按月份和产品核实。现有服务按原始报告期字符串比较，截止月可能查不全。
 
 **方法** GET/POST · **scope** `tmt` · **请求 form** `TmtQueryForm`（分页） · **响应 data** `List<TwincomeModel>`
 
 台湾电子产品月营收合计（`tmt_twincome`）。
 
 台湾电子产品分类营收月度数据，`date` 格式 `YYYYMM`（VARCHAR 字符串比较）。
-`item` 为产品代码（`8001` 合计 / `8002` 子分类等）。
+`item` 为产品代码（按原始代码精确查询）。
 
 **请求参数**
 
@@ -8197,7 +8198,7 @@ day_showcount 排片场次）。单位：元。
 | `cName` | 字符串 |  |  | 影院名称模糊匹配（仅 bo-cinema 端点用，可空，与 name 互斥）。 |
 | `recNo` | 字符串 |  |  | 备案号（仅 film-record 端点用，精确匹配，可空）。 |
 | `licenseKey` | 字符串 |  |  | 许可证号（仅 teleplay-record 端点用，精确匹配，可空）。 |
-| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。 |
+| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。 |
 | `symbol` | 字符串 |  |  | 台湾电子公司代码（仅 twincome-detail 端点用，可空）。 |
 
 **响应 `data`**：数组，每个元素为 `TwincomeModel` — 台湾电子月营收合计 OpenAPI 模型（对应 PG 表 `tmt_twincome`，Tushare `tmt_twincome` 接口）。
@@ -8205,14 +8206,14 @@ day_showcount 排片场次）。单位：元。
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `date` | 字符串 | 报告期 YYYYMM |
-| `item` | 字符串 | 产品代码（8001/8002 等） |
+| `item` | 字符串 | 产品原始代码 |
 | `opIncome` | 字符串 | 营业收入 |
 
 <a id="ep-tmt-twincome-detail"></a>
 
 ### `/openapi/v1/tmt/twincome-detail` — 台湾电子月营收明细（`tmt_twincome_detail`）。
 
-> 按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。
+> 按月份、产品和公司核实。现有服务按原始报告期字符串比较，截止月可能查不全。
 
 **方法** GET/POST · **scope** `tmt` · **请求 form** `TmtQueryForm`（分页） · **响应 data** `List<TwincomeDetailModel>`
 
@@ -8233,7 +8234,7 @@ day_showcount 排片场次）。单位：元。
 | `cName` | 字符串 |  |  | 影院名称模糊匹配（仅 bo-cinema 端点用，可空，与 name 互斥）。 |
 | `recNo` | 字符串 |  |  | 备案号（仅 film-record 端点用，精确匹配，可空）。 |
 | `licenseKey` | 字符串 |  |  | 许可证号（仅 teleplay-record 端点用，精确匹配，可空）。 |
-| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。 |
+| `item` | 字符串 |  |  | 台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。 |
 | `symbol` | 字符串 |  |  | 台湾电子公司代码（仅 twincome-detail 端点用，可空）。 |
 
 **响应 `data`**：数组，每个元素为 `TwincomeDetailModel` — 台湾电子月营收明细 OpenAPI 模型（对应 PG 表 `tmt_twincome_detail`，Tushare `tmt_twincomedetail` 接口）。

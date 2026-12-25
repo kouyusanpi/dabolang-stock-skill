@@ -18,8 +18,8 @@ DOCS: dict[str, str] = {str(p.relative_to(ROOT)): p.read_text(encoding="utf-8")
 
 class ReleaseContract(unittest.TestCase):
     def test_catalog(self) -> None:
-        self.assertEqual(SPEC["info"]["version"], "3.10.2")
-        self.assertIn("version: 3.10.2\n", DOCS["yyqdata/SKILL.md"])
+        self.assertEqual(SPEC["info"]["version"], "3.10.3")
+        self.assertIn("version: 3.10.3\n", DOCS["yyqdata/SKILL.md"])
         endpoints: dict[str, Any] = {k: v for k, v in PATHS.items()
                                     if k not in ("/openapi/v1/token/info", "/openapi/v1/whoami")}
         self.assertEqual(len(endpoints), 209)

@@ -185,6 +185,8 @@ form: `StockCandlesDailyLimitUpForm` (无分页) · 同上 form
 | `lineType` | int | ✓ | 周期：`11` 日 / `12` 周 / `13` 月。**只认这 3 个值**，传错/不传返回 `data:null` |
 | `limitUpNum` | int | – | 该端点不用，可省略 |
 
+返回 `klineType=4` 表示 W 双底。`confidence` 是 0 至 100 分的规则评分。
+
 ---
 
 ## 三、估值 / 技术指标（stock.indicator）
@@ -251,7 +253,7 @@ form: `StockCandlesDailyForm` (分页) · 仅 `tsCode` + `startDate` + `endDate`
 > - **输入参数** `startDate`/`endDate`：全部端点一律 `YYYYMMDD` 字符串（无论响应是什么格式）
 
 ### `POST /openapi/v1/stock/financial/income-statement` — 利润表（25 列）
-⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**（与 `/financial/core` 的 YYYYMMDD 字符串不同！输入 `startDate`/`endDate` 仍用 YYYYMMDD）。完整字段（25个）：`tsCode`/`annDate`(⚠️ **毫秒时间戳**)/`endDate`(⚠️ **毫秒时间戳**)/`reportType`("1"合并/"2"母公司)·`basicEps`/`dilutedEps` EPS·`totalRevenue`(营业总收入)/`revenue`(营业收入)·`totalCogs`(营业总成本)/`operCost`(营业成本)/`bizTaxSurchg`(营业税金及附加)/`sellExp`/`adminExp`/`finExp`/`rdExp` 各项费用·`operateProfit`(营业利润)/`investIncome`(投资收益)/`fvValueChgGain`(公允价值变动)/`nonOperIncome`(营业外收入)/`nonOperExp`(营业外支出)·`totalProfit`(利润总额)/`nIncome`(⚠️ **净利润**，camelCase 注意大写 I，不是 `nincome`)/`nIncomeAttrP`(⚠️ **归母净利润**，注意大写 I 和 P，不是 `nincomeAttrP`)/`ebit`/`ebitda`
+⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**（与 `/financial/core` 的 YYYYMMDD 字符串不同！输入 `startDate`/`endDate` 仍用 YYYYMMDD）。完整字段（25个）：`tsCode`/`annDate`(⚠️ **毫秒时间戳**)/`endDate`(⚠️ **毫秒时间戳**)/`reportType`("1"合并/"2"母公司)·`basicEps`/`dilutedEps` EPS·`totalRevenue`(营业总收入)/`revenue`(营业收入)·`totalCogs`(营业总成本)/`operCost`(营业成本)/`bizTaxSurchg`(营业税金及附加)/`sellExp`/`adminExp`/`finExp`/`rdExp` 各项费用·`operateProfit`(营业利润)/`investIncome`(投资收益)/`fvValueChgGain`(公允价值变动)/`nonOperIncome`(营业外收入)/`nonOperExp`(营业外支出)·`totalProfit`(利润总额)/`nincome`(净利润)/`nincomeAttrP`(归母净利润)/`ebit`/`ebitda`
 form: `StockFinancialForm` (分页)
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|----|------|
@@ -264,10 +266,10 @@ form: `StockFinancialForm` (分页)
 form: `StockFinancialForm` (分页) · 同上。⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**。完整字段（31个）：`tsCode`/`annDate`(ms)/`endDate`(ms)/`reportType`·[资产]`moneyCap`(货币资金)/`tradAsset`(交易性金融资产)/`notesReceiv`(应收票据)/`accountsReceiv`(应收账款)/`inventories`(存货)/`totalCurAssets`(流动资产合计)/`fixAssets`(固定资产)/`intanAssets`(无形资产)/`goodwill`(商誉)/`totalNca`(非流动资产合计)/`totalAssets`(资产总计)·[负债]`stBorr`(短期借款)/`notesPayable`(应付票据)/`acctPayable`(应付账款)/`payrollPayable`(应付职工薪酬)/`taxesPayable`(应交税费)/`totalCurLiab`(流动负债合计)/`ltBorr`(长期借款)/`bondPayable`(应付债券)/`totalLiab`(负债合计)·[权益]`totalShare`(股本)/`capRese`(资本公积)/`surplusRese`(盈余公积)/`undistrPorfit`(未分配利润)/`totalHldrEqyExcMinInt`(归母股东权益)/`totalHldrEqyIncMinInt`(股东权益含少数股东)/`totalLiabHldrEqy`(负债+权益合计，验证表平衡)
 
 ### `POST /openapi/v1/stock/financial/cash-flow` — 现金流量表（21 列）
-form: `StockFinancialForm` (分页) · 同上。⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**。完整字段（21个）：`tsCode`/`annDate`(ms)/`endDate`(ms)/`reportType`·[经营]`cFrSaleSg`(收到销售款)/`cPaidGoodsS`(付采购款)/`cPaidToForEmpl`(付职工薪酬)/`cPaidForTaxes`(付税)/`nCashflowAct`(经营净额)·[投资]`cPayAcqConstFiolta`(购建资产CapEx)/`cRecpReturnInvest`(收回投资)/`cPaidInvest`(投资支出)/`nCashflowInvAct`(投资净额)·[筹资]`cRecpBorrow`(借款收入)/`cRecpCapContrib`(增发收入)/`cPayDistDpcpIntExp`(付股利/利息)/`nCashFlowsFncAct`(筹资净额)·[余额]`cCashEquBegPeriod`(期初现金)/`cCashEquEndPeriod`(期末现金)·`freeCashflow`(FCF)/`provDeprAssets`(折旧摊销)
+form: `StockFinancialForm` (分页) · 同上。⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**。完整字段（21个）：`tsCode`/`annDate`(ms)/`endDate`(ms)/`reportType`·[经营]`cfrSaleSg`(收到销售款)/`cpaidGoodsS`(付采购款)/`cpaidToForEmpl`(付职工薪酬)/`cpaidForTaxes`(付税)/`ncashflowAct`(经营净额)·[投资]`cpayAcqConstFiolta`(购建资产CapEx)/`crecpReturnInvest`(收回投资)/`cpaidInvest`(投资支出)/`ncashflowInvAct`(投资净额)·[筹资]`crecpBorrow`(借款收入)/`crecpCapContrib`(增发收入)/`cpayDistDpcpIntExp`(付股利/利息)/`ncashFlowsFncAct`(筹资净额)·[余额]`ccashEquBegPeriod`(期初现金)/`ccashEquEndPeriod`(期末现金)·`freeCashflow`(FCF)/`provDeprAssets`(折旧摊销)
 
 ### `POST /openapi/v1/stock/financial/indicator` — 综合财务指标（27 列）
-form: `StockFinancialForm` (分页) · 同上。⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**。完整字段（27个）：`tsCode`/`annDate`(ms)/`endDate`(ms)·[每股]`eps`/`bps`/`ocfps`·[盈利]`roe`/`roa`/`roic`/`grossprofitMargin`/`netprofitMargin`·[现金流质量]`ocfToOr`(经营/营收)/`ocfToProfit`(经营/净利)/`ocfToDebt`(经营/总负债)/`ocfToShortdebt`(经营/流动负债)·[自由现金流]`fcff`(企业FCF)/`fcfe`(股权FCF)·[同比增速]`basicEpsYoy`/`netprofitYoy`/`dtNetprofitYoy`(扣非净利润同比)/`trYoy`(营业总收入同比)/`orYoy`(营业收入同比)·[单季度]`qEps`/`qRoe`/`qNetprofitMargin`/`qNetprofitYoy`/`qOcfToOr`（⚠️ 单季 q-字段首字母大写，如`qEps`不是`qeps`）
+form: `StockFinancialForm` (分页) · 同上。⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**。完整字段（27个）：`tsCode`/`annDate`(ms)/`endDate`(ms)·[每股]`eps`/`bps`/`ocfps`·[盈利]`roe`/`roa`/`roic`/`grossprofitMargin`/`netprofitMargin`·[现金流质量]`ocfToOr`(经营/营收)/`ocfToProfit`(经营/净利)/`ocfToDebt`(经营/总负债)/`ocfToShortdebt`(经营/流动负债)·[自由现金流]`fcff`(企业FCF)/`fcfe`(股权FCF)·[同比增速]`basicEpsYoy`/`netprofitYoy`/`dtNetprofitYoy`(扣非净利润同比)/`trYoy`(营业总收入同比)/`orYoy`(营业收入同比)·[单季度]`qeps`/`qroe`/`qnetprofitMargin`/`qnetprofitYoy`/`qocfToOr`
 
 ### `POST /openapi/v1/stock/financial/business-segment` — 分业务营收
 form: `StockFinancialForm` (分页) · 同上。⚠️ **响应 `endDate` 是 YYYYMMDD 字符串（非毫秒时间戳）**；一个报告期多行（每个业务分部一行）；完整字段（8个）：`tsCode`/`endDate`(YYYYMMDD)/`bzItem`(业务名称)/`bzCode`(业务代码)/`bzSales`(业务收入)/`bzProfit`(业务利润)/`bzCost`(业务成本)/`currType`(货币类型)
@@ -286,10 +288,10 @@ form: `StockDividendForm` (分页) · `{"tsCode": "600519.SH"}`（仅 `tsCode` �
 > 📌 **覆盖语义**：库内 = 日增量公告 + 按需回填过的股票。某票返回空 ≠ 该公司从不分红，可能只是历史未回填——报告时说"库内暂无该股分红记录（可回填）"，不要说"该公司从不分红"
 
 ### `POST /openapi/v1/stock/financial/express` — 业绩快报（14 列）
-form: `StockFinancialForm` (分页) · 同上。业绩快报 = 正式财报**前**的预披露，是判断超预期/不及预期的早期信号（通常早于年报/季报1-2个月）。⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**；完整字段（14个）：`tsCode`/`annDate`(ms)/`endDate`(ms)/`revenue`(营业收入)/`operateProfit`(营业利润)/`totalProfit`(利润总额)/`nIncome`(⚠️ **归母净利润，大写I**)/`totalAssets`(总资产)/`totalHldrEqyExcMinInt`(归母股东权益)/`dilutedEps`(稀释EPS)/`dilutedRoe`(稀释ROE%)/`yoyNetProfit`(净利润同比%)/`bps`(每股净资产)/`yoySales`(营收同比%)
+form: `StockFinancialForm` (分页) · 同上。业绩快报 = 正式财报**前**的预披露，是判断超预期/不及预期的早期信号（通常早于年报/季报1-2个月）。⚠️ **响应 `annDate`/`endDate` 均为毫秒时间戳**；完整字段（14个）：`tsCode`/`annDate`(ms)/`endDate`(ms)/`revenue`(营业收入)/`operateProfit`(营业利润)/`totalProfit`(利润总额)/`nincome`(归母净利润)/`totalAssets`(总资产)/`totalHldrEqyExcMinInt`(归母股东权益)/`dilutedEps`(稀释EPS)/`dilutedRoe`(稀释ROE%)/`yoyNetProfit`(净利润同比%)/`bps`(每股净资产)/`yoySales`(营收同比%)
 
 ### `POST /openapi/v1/stock/financial/forecast` — 业绩预告（12 列）
-form: `StockFinancialForm` (分页) · 同上。业绩预告 = 季度末后约30天内发布的未来业绩区间预测，是**事件驱动量化策略的高频信号源**。⚠️ **响应 `annDate`/`endDate`/`firstAnnDate` 均为毫秒时间戳**；完整字段（12个）：`tsCode`/`annDate`(ms)/`endDate`(ms)/`type`(⚠️ **预告类型**："预增"/"略增"/"续盈"/"扭亏"/"预减"/"略减"/"续亏"/"首亏"/"不确定")/`pChangeMin`(净利润变动下限%)/`pChangeMax`(净利润变动上限%)/`netProfitMin`(⚠️ **单位万元**，净利润预测下限)/`netProfitMax`(净利润预测上限, 万元)/`lastParentNet`(上年同期归母净利润, 万元)/`firstAnnDate`(ms, 首次公告日，修正公告时有值)/`summary`(变动原因摘要)/`changeReason`(变动原因详情)
+form: `StockFinancialForm` (分页) · 同上。业绩预告 = 季度末后约30天内发布的未来业绩区间预测，是**事件驱动量化策略的高频信号源**。⚠️ **响应 `annDate`/`endDate`/`firstAnnDate` 均为毫秒时间戳**；完整字段（12个）：`tsCode`/`annDate`(ms)/`endDate`(ms)/`type`(⚠️ **预告类型**："预增"/"略增"/"续盈"/"扭亏"/"预减"/"略减"/"续亏"/"首亏"/"不确定")/`pchangeMin`(净利润变动下限%)/`pchangeMax`(净利润变动上限%)/`netProfitMin`(⚠️ **单位万元**，净利润预测下限)/`netProfitMax`(净利润预测上限, 万元)/`lastParentNet`(上年同期归母净利润, 万元)/`firstAnnDate`(ms, 首次公告日，修正公告时有值)/`summary`(变动原因摘要)/`changeReason`(变动原因详情)
 
 ### `POST /openapi/v1/stock/financial/disclosure-date` — 业绩披露日历（6 列）
 form: `StockFinancialForm` (分页) · 同上。业绩披露日历 = 上市公司预约财报披露时间表，用于事件驱动策略的**时间维度预判**——"本周/本月有哪些公司即将披露财报"，可配合 `financial/express`（业绩快报）提前布局。⚠️ **响应所有日期字段均为毫秒时间戳**；完整字段（6个）：`tsCode`/`annDate`(ms, 最近公告日)/`endDate`(ms, 报告期，如2026-03-31=一季报)/`preDate`(ms, ⚠️ **预计披露日——策略核心字段**，按此排期监控)/`actualDate`(ms, 实际披露日，披露后才有值，null表示尚未披露)/`modifyDate`(ms, 预约日期修改时间，非null说明公司改过预约)
@@ -409,7 +411,7 @@ form: `StockLhbDateForm` (无分页)
 - `/openapi/v1/stock/market/broker-trade` — 龙虎榜券商营业部明细（`tradeDate` YYYYMMDD 或 `nameKeyword` 模糊搜营业部名；完整字段（10个）：`tradeDate`(YYYYMMDD)/`tsCode`/`exalter` 营业部名称/`buy`/`buyRate`/`sell`/`sellRate`/`netBuy`/`side`（**1=买方营业部/2=卖方营业部**）/`reason` 入选原因）
 
 ### `GET /openapi/v1/stock/market/volume-breakout` — 实时放量上涨突破信号
-⚠ 唯一 GET 端点，无 body。直接 `GET ${BASE_URL}/openapi/v1/stock/market/volume-breakout`，仍需 `Authorization: Bearer ${TOKEN}` Header。
+支持 GET 和 POST，无需业务参数。直接 `GET ${BASE_URL}/openapi/v1/stock/market/volume-breakout`，仍需 `Authorization: Bearer ${TOKEN}` Header。
 
 ---
 
@@ -438,7 +440,7 @@ form: `SelectShareholderByHolderForm` (无分页)
 | `endDate` | string | ✅ | **事实必填**：报告期**下界**（`end_date >= endDate`）。不传 = 参数错误（code=2） |
 | `calAvgPrice` | int | – | `0` 不算均价（默认）/ `1` 计算均价 |
 
-⚠️ 响应 `annDate`/`endDate` 是 **"YYYY-MM-DD" 带横杠字符串**（如 `"2026-03-31"`），不是毫秒也不是 YYYYMMDD——跨端点对比日期时需转换格式。完整字段（12个）：`tsCode`/`tsCodeName`(股票中文简称)/`holderName`(股东全称)/`annDate`("YYYY-MM-DD"字符串)/`endDate`("YYYY-MM-DD"字符串) · 持仓：`holdAmount`(持股数量，万股，⚠️字符串非数字)/`holdRatio`(占总股本%)/`holdFloatRatio`(占流通股%)/`holdChange`(变动万股，正=增持/负=减持/空串=首次进入或退出，⚠️字符串) · 标签：`holderType`(⚠️代码：`"G"`=国资/`"P"`=个人/`"C"`=公司/`"F"`=境外)/`holderCategory`(中文细分，如"社保"/"公募基金"/"QFII")/`averagePrice`(均价元，仅当`calAvgPrice=1`时有值)
+响应 `annDate` 和 `endDate` 使用 YYYY-MM-DD。`holdAmount` 和 `holdChange` 是以股计的十进制字符串。`holdRatio` 和 `holdFloatRatio` 单位为 %。`averagePrice` 仅供参考，不能代表该股东真实成本。
 
 > 💡 组合用法：先 `find-stocks`（简称模糊）反查票池 → 再 `holdings`（**全称**精确）拿持仓明细；可在 `classify/list` 字典中核实全称。
 
@@ -551,7 +553,7 @@ form: `FundListForm` (分页)
 | `exchange` | string | – | `"SH"` / `"SZ"` / `"BSE"`（⚠️ 用短形式，`"SSE"`/`"SZSE"` 无效返回 0 条） |
 | `indexCode` | string | – | 跟踪指数代码（如 `"000300.SH"` 找跟踪沪深 300 的全部 ETF） |
 
-完整字段（17个）：`tsCode`/`csName`(⚠️ ETF中文名，非简称)/`extName`(扩展名)/`cName`(⚠️ **简称，字段名大写N，不是`cname`**)/`indexCode`/`indexName`(跟踪指数名)/`setupDate`(成立日 YYYYMMDD)/`listDate`(上市日 YYYYMMDD)/`listStatus`("L"上市/"D"退市)/`exchange`("SH"/"SZ")/`mgrName`(管理人)/`custodName`(托管行)/`mgtFee`(管理费率)/`etfType`("纯境内"/"港股通"/"商品"/"货币"/"REITs"等)/`baseDate`(指数基期 YYYYMMDD)/`basePoint`(指数基点)/`publisher`(指数发布机构)
+完整字段（17个）：`tsCode`/`csName`(基金简称)/`extName`(扩展名)/`cname`(基金全称)/`indexCode`/`indexName`(跟踪指数名)/`setupDate`(成立日 YYYYMMDD)/`listDate`(上市日 YYYYMMDD)/`listStatus`("L"上市/"D"退市)/`exchange`("SH"/"SZ")/`mgrName`(管理人)/`custodName`(托管行)/`mgtFee`(管理费率)/`etfType`("纯境内"/"港股通"/"商品"/"货币"/"REITs"等)/`baseDate`(指数基期 YYYYMMDD)/`basePoint`(指数基点)/`publisher`(指数发布机构)
 
 ### `POST /openapi/v1/fund/list` — 公募基金列表
 form: `FundListForm` (分页) · 同上字段（`indexCode` 不适用，`managerName` 一般不传）
@@ -994,7 +996,7 @@ form: `ForexQueryForm` (分页) · `tsCode` 建议必填（不传则跨产品按
 | `cName` | string | 影院名称模糊匹配，**仅 bo-cinema 端点用**（与 `name` 互斥） |
 | `recNo` | string | 备案号精确匹配，**仅 film-record 端点用** |
 | `licenseKey` | string | 许可证号精确匹配，**仅 teleplay-record 端点用** |
-| `item` | string | 台湾电子产品代码，**仅 twincome / twincome-detail 用**，如 `"8001"` 合计 / `"8002"` 子分类 |
+| `item` | string | 台湾电子产品代码，**仅 twincome / twincome-detail 用**，按原始代码精确查询 |
 | `symbol` | string | 台湾电子公司代码，**仅 twincome-detail 端点用** |
 
 ### `POST /openapi/v1/tmt/bo-daily` — 电影日票房
@@ -1004,7 +1006,7 @@ form: `TmtQueryForm` (分页) · 单日电影维度票房榜（day_amount / tota
 form: `TmtQueryForm` (分页) · 单周电影维度票房榜（`date` = 周一日期），字段同 bo-daily（day_amount → week_amount）。`startDate` / `endDate` 用 `YYYYMMDD`
 
 ### `POST /openapi/v1/tmt/bo-monthly` — 电影月票房
-form: `TmtQueryForm` (分页) · 单月电影维度票房榜（`date` = 月初日期），含 `listDate` 上映日期 + `mRatio` 月度环比。`startDate` / `endDate` 用 `YYYYMMDD`
+form: `TmtQueryForm` (分页) · 单月电影维度票房榜（`date` = 月初日期），含 `listDate` 上映日期 + `mratio` 月度票房占比。`startDate` / `endDate` 用 `YYYYMMDD`
 
 ### `POST /openapi/v1/tmt/bo-cinema` — 影院日票房
 form: `TmtQueryForm` (分页) · 单日影院维度票房榜（aud_count 观影人次 / att_ratio 上座率 / day_showcount 排片场次，单位元）。过滤：`startDate` / `endDate`（`YYYYMMDD`）+ `cName` 影院名模糊
@@ -1016,7 +1018,7 @@ form: `TmtQueryForm` (分页) · 电影年度备案信息（备案号 / 影片�
 form: `TmtQueryForm` (分页) · 电视剧备案登记（许可证号 / 剧目名 / 题材 / 类型 / 制作机构 / 集数 / 拍摄日期，业务字段均 TEXT）。过滤：`licenseKey` 精确许可证号 + `name` 剧目名模糊（**此端点不按日期过滤**）
 
 ### `POST /openapi/v1/tmt/twincome` — 台湾电子产品月营收合计
-form: `TmtQueryForm` (分页) · 台湾电子产品分类营收月度数据，`date` 格式 `YYYYMM`（VARCHAR 字符串比较）。`item` 产品代码（`"8001"` 合计 / `"8002"` 子分类等）。⚠️ `startDate` / `endDate` 用 **`YYYYMM`** 不是 `YYYYMMDD`
+form: `TmtQueryForm` (分页) · 台湾电子产品分类营收月度数据，`date` 格式 `YYYYMM`（VARCHAR 字符串比较）。`item` 产品代码（按原始代码精确查询）。⚠️ `startDate` / `endDate` 用 **`YYYYMM`** 不是 `YYYYMMDD`
 
 ### `POST /openapi/v1/tmt/twincome-detail` — 台湾电子月营收明细
 form: `TmtQueryForm` (分页) · 细化到公司代码 `symbol` 的月度营收 + 合并营业收入，`date` 格式 `YYYYMM`。⚠️ `startDate` / `endDate` 用 **`YYYYMM`**
@@ -1031,13 +1033,13 @@ form: `TmtQueryForm` (分页) · 细化到公司代码 `symbol` 的月度营收 
 
 | 路径（`/openapi/v1` 前缀省略） | scope | 一句话说明 |
 |---|---|---|
-| `/stock/basic/bse-mapping` | stock.basic | 北交所新旧代码对照。完整字段（4个）：name/oCode(**⚠️ 不是ocode，大写C**，旧代码如 `872931.BJ`)/nCode(**⚠️ 不是ncode，大写C**，新代码如 `920931.BJ`)/listDate(ms，北交所上市日期) |
+| `/stock/basic/bse-mapping` | stock.basic | 北交所新旧代码对照。完整字段（4个）：name/ocode(旧代码如 `872931.BJ`)/ncode(新代码如 `920931.BJ`)/listDate(ms，北交所上市日期) |
 | `/stock/kline/weekly-monthly` | stock.kline | 股票周/月线一体（不复权；参数：`tsCode` + 可选 `startDate`/`endDate` YYYYMMDD；⚠️ 响应 `tradeDate`/`endDate` 均为**毫秒时间戳**；完整字段（13个）：tsCode/tradeDate(ms)/endDate(ms，周期末日)/freq("week"/"month")/open/high/low/close/preClose/vol(手)/amount(千元)/change/pctChg(%)；⚠️ 底表为增量积累，历史数据可能稀疏，2026-06-08 前仅有近几周数据） |
 | `/stock/kline/week-month-adj` | stock.kline | 股票周/月线复权一体（同上参数；⚠️ 响应 `tradeDate`/`endDate` 均为**毫秒时间戳**，`freq` 同上；一次返回 BFQ（`open/high/low/close`）+ QFQ（`openQfq/highQfq/lowQfq/closeQfq`）+ HFQ（`openHfq/highHfq/lowHfq/closeHfq`）三套 OHLC + `vol/amount/change/pctChg`） |
 | `/stock/kline/index-minute` | stock.minute | 指数分钟 K 线。1 分钟数据合并历史和最新记录，同一时刻仅取一条。`tsCode` 必填，查询 1 分钟时**显式传 `freq:"1min"`**（不传会混入 5/15/30/60min）；`startDate`/`endDate` 为 `YYYYMMDD`，按 `page`/`size` 翻页。响应 10 字段：tsCode/tradeTime(ms)/freq/open/high/low/close/vol/amount/preClose（`preClose` 可为空）；`tradeDate` 不是响应字段。与 `/stock/index/kline/minutes`（stock.index，实时分钟入库表、无 freq）不要混用。 |
 | `/stock/indicator/idx-factor-pro` | stock.indicator | 指数因子专业版（89 列宽表，BFQ；`tsCode` 必填传指数代码如 `"000300.SH"`；⚠️ `tradeDate` 是**毫秒时间戳**；含 OHLCV + pctChange + MA5/10/20/30/60/90/250 + EMA5/10/20/30/60/90/250 + MACD/KDJ-K/D + RSI6/12/24 + BOLL/KTN/TAQ + DMI/CCI/ATR/OBV/PSY/WR/ROC/MTM + XSII 等 87 个 BFQ 量化因子） |
 | `/stock/financial/forecast` | stock.financial | 业绩预告。按股票与报告期核实是否有披露。 |
-| `/stock/financial/express` | stock.financial | 业绩快报（⚠️ **必填 tsCode**；⚠️ `annDate`/`endDate` 均是**毫秒时间戳**；完整字段（14个）：`tsCode`/`annDate`(ms)/`endDate`(ms) · 利润：`revenue`(营业收入元)/`operateProfit`(营业利润元)/`totalProfit`(利润总额元)/`nIncome`(净利润归母元) · 资产：`totalAssets`(总资产元)/`totalHldrEqyExcMinInt`(股东权益不含少数股东) · 每股：`dilutedEps`/`bps`(净资产) · 增长率：`dilutedRoe`(净资产收益率%)/`yoyNetProfit`(净利润同比%)/`yoySales`(营收同比%)；数据覆盖较全，主要上市公司有记录）|
+| `/stock/financial/express` | stock.financial | 业绩快报（⚠️ **必填 tsCode**；⚠️ `annDate`/`endDate` 均是**毫秒时间戳**；完整字段（14个）：`tsCode`/`annDate`(ms)/`endDate`(ms) · 利润：`revenue`(营业收入元)/`operateProfit`(营业利润元)/`totalProfit`(利润总额元)/`nincome`(净利润归母元) · 资产：`totalAssets`(总资产元)/`totalHldrEqyExcMinInt`(股东权益不含少数股东) · 每股：`dilutedEps`/`bps`(净资产) · 增长率：`dilutedRoe`(净资产收益率%)/`yoyNetProfit`(净利润同比%)/`yoySales`(营收同比%)；数据覆盖较全，主要上市公司有记录）|
 | `/stock/financial/disclosure-date` | stock.financial | 业绩披露日历（⚠️ **必填 tsCode**；个股覆盖不均）。完整字段（6个）：tsCode/annDate(ms，公告日，⚠️ **不可靠**)/endDate(ms，报告期)/preDate(ms，预计披露日)/actualDate(ms，实际披露日，未披露则null)/modifyDate(ms，可null)；优先用 `preDate`/`actualDate`；**字段名 camelCase，不是 `pre_date`/`actual_date`** |
 | `/stock/index/kline/weekly` | stock.index | 指数周线行情（⚠️ **输入** 用 `startDate`/`endDate` YYYYMMDD，**勿传 `tradeDate`** 请求参数——周线锚点日与日 K 精确日期不对齐，传了返空；⚠️ **响应 `tradeDate` 是毫秒时间戳**；响应字段（11 个）：`tradeDate`(ms)/`tsCode`/`open`/`high`/`low`/`close`/`preClose`/`change`/`pctChg`/`vol`/`amount`；⚠️ **`pctChg` 是小数形式**（0.0113 = 1.13%，需 × 100 才是百分比），与 `index/kline/daily` 的 `pctChg`（百分比形式，0.2339 = 0.2339%）**语义不同**；字段名也不同：周/月用 `change`，日用 `chg`） |
 | `/stock/index/kline/monthly` | stock.index | 指数月线行情（⚠️ 同周线：勿传 `tradeDate` 请求参数，用 `startDate`/`endDate` YYYYMMDD；⚠️ **响应 `tradeDate` 是毫秒时间戳**；响应字段（11 个）：`tradeDate`(ms)/`tsCode`/`open`/`high`/`low`/`close`/`preClose`/`change`/`pctChg`/`vol`/`amount`；⚠️ `pctChg` 同周线——小数形式（0.0209 = 2.09%，需 × 100），字段名 `change`（不是 `chg`）） |
@@ -1070,7 +1072,7 @@ form: `TmtQueryForm` (分页) · 细化到公司代码 `symbol` 的月度营收 
 | `/market/macro/eco-cal` | market | 全球财经事件日历。字段（8个）：⚠️ `date`(**毫秒时间戳**，如 1780588800000)/`time`("HH:mm" 字符串，如 "13:00")/`currency`(货币/国家代码，如 "JPY"/"CNY")/`country`(⚠️ **非国名，是分类代码**，如 "economic_activity"，用 `currency` 辨别国家)/`event`(事件描述中文)/`value`(实际值，可为 null)/`preValue`(前值)/`foreValue`(预测值，可为 null) |
 | `/market/macro/policy-npr` | market | 国家政策档案（⚠️ 响应 `pubtime` 是 `"YYYY-MM-DD HH:mm:ss"` 带横杠带冒号字符串，不是时间戳）。字段（7个）：`pcode`(政策文号，如 "国发〔2026〕14号")/`pubtime`("YYYY-MM-DD HH:mm:ss")/`title`/`url`(原文链接)/`puborg`(发布机构)/`ptype`(政策分类，斜杠分隔层级)/`contentHtml`(政策正文 HTML，**字段较大，按需截取**） |
 | `/fund/sales/ratio` | fund | 各渠道公募基金销售保有占比（年度）；参数最稳传 `{}`；完整字段（6个）：year(Integer)/bank(%)/secComp(%)/fundComp(%)/indepComp(%)/rests(%) |
-| `/fund/sales/vol` | fund | 销售机构公募基金保有规模 + 排名（季度）；参数最稳传 `{}`；完整字段（6个）：year(Integer)/quarter("Q1"-"Q4")/instName(机构名)/fundScale(非货基保有亿元)/scale(总规模亿元)/rank(季度排名，Integer) |
+| `/fund/sales/vol` | fund | 销售机构公募基金保有规模 + 排名（季度）；参数最稳传 `{}`；完整字段（6个）：year(Integer)/quarter("Q1"-"Q4")/instName(机构名)/fundScale(股票及混合公募基金保有规模，亿元)/scale(非货币市场公募基金保有规模，亿元)/rank(季度排名，Integer) |
 | `/derivative/futures/weekly-detail` | derivative | 期货主要品种交易周报（核对报告日和覆盖周次）。字段（17个）：`exchange`(交易所，如 "CFFEX")/`prd`(品种代码，如 "IC"/"IF"/"IH")/`name`(品种中文名)/`vol`(当周成交量，手)/`volYoy`(成交量同比%)/`amount`(当周成交额，**亿元**)/`amoutYoy`(⚠️ **API 拼写错误**——`amout` 不是 `amount`，额同比%)/`cumvol`(年累计成交量)/`cumvolYoy`(年累计成交量同比%)/`cumamt`(年累计成交额亿元)/`cumamtYoy`(年累计额同比%)/`openInterest`(周五持仓量，手)/`interestWow`(持仓量环比%)/`mcClose`(主力合约收盘价)/`closeWow`(主力合约周涨跌%)/`week`("YYYYWW" 字符串，如 "202017" = 2020年第17周)/⚠️ `weekDate`(**毫秒时间戳**，对应该周五日期) |
 
 ---

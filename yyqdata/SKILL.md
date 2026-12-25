@@ -2,7 +2,7 @@
 name: yyqdata
 description: 今日 A 股涨停家数、炸板、官网东财一级板块资金流向和收盘主力榜优先直接用 query.py --market，免 Key。另可用需令牌的 OpenAPI 查询 A 股、港美股、期货期权、ETF、可转债行情与基本面。用户问某票今天/最近走势、日周月 K、1 分钟线/分时/某天某时段的分钟线、PE/PB 估值、财报、MACD/均线等技术指标、资金流/主力、龙虎榜/北向、板块/涨停/连板、ML 选股、ETF、可转债、期权/期货/主力合约（含夜盘）、CPI/LPR/美债、研报、股东持仓时使用。不要用于：下单交易、买卖点建议、实时推送、通用大模型对话/补全、非金融数据。
 author: yyqdata
-version: 3.10.2
+version: 3.10.3
 license: MIT
 metadata: {"openclaw": {"emoji": "📈", "primaryEnv": "YYQDATA_TOKEN", "homepage": "https://www.yyqyx.com/"}}
 
@@ -309,7 +309,7 @@ echo "$RESP" | jq -r '(.data[0] | keys_unsorted) as $h | $h, (.data[] | [.[$h[]]
 
 A 股与指数分钟线使用股、元。A 股与境内指数日线使用手、千元。ETF 日成交额按千元，期权和可转债日成交额按万元，东财大盘净额按元。其余品种按字段说明换算。对照全天汇总时先统一单位，成交额从元换算成亿元除以一亿。
 
-v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。 详见[权限索引](references/data-catalog.md)、[接口目录](references/api-catalog.md)和[字段说明](references/api-full-spec.md)。
+v3.10.3 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。 详见[权限索引](references/data-catalog.md)、[接口目录](references/api-catalog.md)和[字段说明](references/api-full-spec.md)。
 
 端点速查见 [`references/api-quick-reference.md`](./references/api-quick-reference.md)。
 
@@ -397,7 +397,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 
 - `POST /openapi/v1/stock/basic/search` body=`{"nameOrCode": "..."}` → 选出 tsCode
 - 多解时列候选并做最小澄清
-- **北交所新旧代码对照**：`POST /openapi/v1/stock/basic/bse-mapping`（旧代码 `oCode` / 新代码 `nCode`，⚠️ **字段大写 C**，不是 `ocode`/`ncode`）
+- **北交所新旧代码对照**：`POST /openapi/v1/stock/basic/bse-mapping`（旧代码 `ocode` / 新代码 `ncode`）
 - **股票详情**（实控人 / 主营 / 上市日期）：`POST /openapi/v1/stock/basic/detail` body=`{"tsCode":"600519.SH"}`；⚠️ `listDate` 是**毫秒时间戳字符串**（如 `"998841600000"`），`listDateStr` 才是可读的 `YYYYMMDD`；`delistDate` 对在市股票为 `"None"` 字符串非 null
 - **全市场精简列表**：`POST /openapi/v1/stock/basic/list` body=`{}`；仅返 tsCode/symbol/name 3 字段，无 industry/area/listDate 等
 
@@ -461,7 +461,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "回购情况" | `/openapi/v1/stock/financial/repurchase` |
 | "大股东质押" | `/openapi/v1/stock/financial/pledge` |
 | "业绩预告 / 预增 / 预减" | `/openapi/v1/stock/financial/forecast`，按公司和报告期核实披露情况。 |
-| "业绩快报 / 三季报快报 / 提前公告利润" | `/openapi/v1/stock/financial/express`（`tsCode` 必填；日期字段 `annDate`/`endDate` 均是毫秒时间戳；`nIncome`/`nIncomeAttrP` 注意大写 `I`；营收同比 `yoySales`、净利同比 `yoyNetProfit`） |
+| "业绩快报 / 三季报快报 / 提前公告利润" | `/openapi/v1/stock/financial/express`（`tsCode` 必填；日期字段 `annDate`/`endDate` 均是毫秒时间戳；归母净利润 `nincome`；营收同比 `yoySales`、净利同比 `yoyNetProfit`） |
 | "茅台几号公布财报 / 某公司财报披露时间 / 预约披露日" | `/openapi/v1/stock/financial/disclosure-date`（⚠️ `tsCode` **必填**，无法不指定公司批量查"本周所有公司"；所有日期字段均为毫秒时间戳；**核心字段是 `preDate`（预计披露日）**；`actualDate` 尚未披露时为 null；`modifyDate` 非 null 说明公司改过预约；字段名 camelCase，不是 `pre_date`/`actual_date`） |
 
 ### 3.5 技术指标（stock.indicator scope）
@@ -651,7 +651,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "股东类别字典" | `/openapi/v1/stock/shareholder/classify/list`。优先使用原分类字典。字典无有效记录时，取最近季末十大流通股东的股东类别和全名。查不到名称时不能推断该股东没有持仓。 |
 | "腾讯 / 港股 CCASS 持股汇总（机构数/持仓比）" | `/openapi/v1/stock/shareholder/ccass-hold`（`tsCode` 传港股代码如 `"00700.HK"`；响应 `tradeDate` 毫秒时间戳；含 `shareholding`/`holdNums`/`holdRatio`） |
 | "CCASS 持股明细 / 哪些机构持有腾讯" | `/openapi/v1/stock/shareholder/ccass-detail`（`tsCode` 传港股代码；每行一个 CCASS 参与者：`colParticipantId`/`colParticipantName`/`colShareholding`/`colShareholdingPercent`） |
-| "北向资金今天持有哪些 A 股 / 陆股通持仓" | `/openapi/v1/stock/shareholder/hk-hold`（`exchange=SH` 沪股通北向 / `exchange=SZ` 深股通北向；⚠️ 在 `stock.shareholder` scope，不在 `stock.hk`） |
+| "北向最近披露的 A 股持仓 / 陆股通持仓" | `/openapi/v1/stock/shareholder/hk-hold`（`exchange=SH` 沪股通北向 / `exchange=SZ` 深股通北向；⚠️ 在 `stock.shareholder` scope，不在 `stock.hk`） |
 | "南向港股通持仓" | 同 `hk-hold`，传 `exchange=HK` + `tsCode` 港股代码 |
 | "哪些 A 股可以用港股通买（陆港通名单）" | `/openapi/v1/stock/shareholder/hsgt-list`（`type` 过滤：`HK_SH`=北向上证A股 / `HK_SZ`=北向深证A股 / `SH_HK`/`SZ_HK`=南向港股通；不传 `type` 返全部） |
 | "港股通每日成交统计" | `/openapi/v1/stock/shareholder/ggt-daily`。按南向交易日统计港股通成交，金额单位为亿元，成交笔数单位为万笔。买入金额减卖出金额为净买入额。 |
@@ -672,7 +672,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "基金分红" | `/openapi/v1/fund/dividend` |
 | "基金经理 / 谁在管" | `/openapi/v1/fund/manager/list`（`tsCode` 与 `managerName` 至少一个） |
 | "各渠道公募基金销售保有占比（银行 / 券商 / 基金公司）" | `/openapi/v1/fund/sales/ratio`（年度；body `{}` 取全部；字段：`year`/`bank`/`secComp`/`fundComp`/`indepComp`/`rests`，单位 %） |
-| "基金销售机构规模排名" | `/openapi/v1/fund/sales/vol`（季度；`year` + `quarter` 过滤，`quarter` 是 `"Q1"~"Q4"` 字符串；含 `instName`/`fundScale`(非货基亿元)/`scale`(总规模亿元)/`rank`） |
+| "基金销售机构规模排名" | `/openapi/v1/fund/sales/vol`（季度；`year` + `quarter` 过滤，`quarter` 是 `"Q1"~"Q4"` 字符串；含 `instName`/`fundScale`(股票及混合公募基金保有规模，亿元)/`scale`(非货币市场公募基金保有规模，亿元)/`rank`） |
 
 ### 8.7 衍生品（derivative scope）
 
@@ -709,7 +709,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 
 | 口语 | 端点 |
 |------|------|
-| "今天有没有突然放量" | `GET /openapi/v1/stock/market/volume-breakout` ← 唯一的 GET |
+| "今天有没有突然放量" | `GET /openapi/v1/stock/market/volume-breakout`，也支持 POST |
 | "连续涨停的 / 几连板" | `/openapi/v1/stock/kline/limit-up`（form 含 `tadeDays`/`limitUpNum`；`tadeDays` **就是这么拼**——后端历史拼写，别"纠正"成 `tradeDays`，会被静默忽略；⚠ `kline/limits` 是**每日涨跌停价格表**，不是连板筛选，别混） |
 | "今天涨停价 / 跌停价" | `/openapi/v1/stock/kline/limits` |
 | "K 线形态 / W 底识别" | `/openapi/v1/stock/kline/graph-type`（**只支持 W 双底 `type:4`**，其他形态未实现返回空） |
@@ -931,8 +931,8 @@ curl -sf --compressed -X POST "${BASE}/openapi/v1/stock/financial/indicator" \
   -d "{\"tsCode\":\"${TS}\",\"size\":8}" > /tmp/fin_ind.json &
 wait
 
-echo "=== 利润表（nIncome=净利润；大写I，不是nincome）==="
-jq -r '.data[] | [(.endDate/1000|strftime("%Y-%m-%d")), .revenue, .nIncome, .nIncomeAttrP] | @tsv' \
+echo "=== 利润表（nincome 为净利润，nincomeAttrP 为归母净利润）==="
+jq -r '.data[] | [(.endDate/1000|strftime("%Y-%m-%d")), .revenue, .nincome, .nincomeAttrP] | @tsv' \
   /tmp/fin_inc.json
 
 echo "=== 综合指标（ROE / 毛利率 / 现金比）==="
@@ -940,8 +940,8 @@ jq -r '.data[] | [(.endDate/1000|strftime("%Y-%m-%d")), .roe, .grossprofitMargin
   /tmp/fin_ind.json
 
 echo "=== 现金流（经营现金流 vs 净利润 交叉验证）==="
-jq -r '.data[] | [(.endDate/1000|strftime("%Y-%m-%d")), .nCashflowAct, .freeCashflow] | @tsv' /tmp/fin_cf.json
-# nCashflowAct=经营净额；freeCashflow=FCF；⚠️ 字段名不是 nCashFlowOper！
+jq -r '.data[] | [(.endDate/1000|strftime("%Y-%m-%d")), .ncashflowAct, .freeCashflow] | @tsv' /tmp/fin_cf.json
+# ncashflowAct=经营净额；freeCashflow=FCF；⚠️ 字段名不是 nCashFlowOper！
 
 # Step 2 按需追加（勿滥用，只在特定分析时调）
 # 分业务营收（日期是 YYYYMMDD 字符串，非毫秒）：
@@ -1064,8 +1064,8 @@ ETF_LIST=$(curl -sf --compressed -X POST "${BASE}/openapi/v1/fund/etf/list" \
   -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" \
   -d "{\"nameKeyword\":\"${KW}\",\"size\":10}")
 echo "=== ETF 列表 ==="
-echo "$ETF_LIST" | jq -r '.data[] | [.tsCode, .cName, .indexCode, .mgtFee] | @tsv'
-# cName=ETF简称（⚠️ 大写N，不是cname）；exchange过滤用"SH"/"SZ"（不是"SSE"/"SZSE"）
+echo "$ETF_LIST" | jq -r '.data[] | [.tsCode, .csName, .cname, .indexCode, .mgtFee] | @tsv'
+# csName 是简称，cname 是全称。交易所用 SH 或 SZ。
 
 ETF_CODE=$(echo "$ETF_LIST" | jq -r '.data[0].tsCode')
 
@@ -1294,10 +1294,10 @@ curl -sf -X POST "${BASE}/openapi/v1/stock/indicator/last/by-codes" \
 
 ### WF-7 股东反查
 
-**可直接复制运行的 bash 模板（社保基金示例，替换 HOLDER 即可）：**
+**可直接复制运行的 bash 模板（示例按简称查股票，按股东全称查持仓）：**
 
 ```bash
-HOLDER="社保基金"          # ← 支持模糊简称；多个股东改成 JSON 数组: ["社保基金","中央汇金"]（⚠️ 多名=交集AND，非并集OR）
+HOLDER="中央汇金"          # ← 支持模糊简称；多个股东改成 JSON 数组: ["社保基金","中央汇金"]（⚠️ 多名=交集AND，非并集OR）
 # 最近季末日：A 股报告期为 3/31、6/30、9/30、12/31，取最近已过的那个
 QUARTER_END="20260331"    # ← 改成最近季末日（YYYYMMDD）
 
@@ -1306,7 +1306,7 @@ FIND=$(curl -sf -X POST "${BASE}/openapi/v1/stock/shareholder/holder/find-stocks
   -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" \
   -d "{\"holders\":[\"${HOLDER}\"],\"endDate\":\"${QUARTER_END}\"}")
 echo "=== 持仓股票 ==="
-echo "$FIND" | jq -r '.data[] | [.tsCode, .name, .holderName] | @tsv'
+echo "$FIND" | jq -r '.data[] | [.tsCode, .name] | @tsv'
 
 # Step 2: 批量取估值 (≤50 只一次)
 TS_LIST=$(echo "$FIND" | jq -c '[.data[:50][].tsCode]')
@@ -1316,16 +1316,16 @@ curl -sf -X POST "${BASE}/openapi/v1/stock/indicator/last/by-codes" \
   -d "{\"tsCodes\":${TS_LIST}}" \
   | jq -r '.data[] | [.tsCode, .name, (.pe|tostring), (.pb|tostring), (.roe|tostring)] | @tsv'
 
-# Step 3: 查单股东最新持仓明细（需全称，从 find-stocks 响应 holderName 字段取）
-HOLDER_FULL=$(echo "$FIND" | jq -r '.data[0].holderName')  # 取实际全称
+# Step 3. 使用已核实的股东全称，find-stocks 只返回股票信息
+HOLDER_FULL="中央汇金投资有限责任公司"
 curl -sf -X POST "${BASE}/openapi/v1/stock/shareholder/holder/holdings" \
   -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" \
   -d "{\"holder\":\"${HOLDER_FULL}\",\"endDate\":\"${QUARTER_END}\"}" \
   | jq -r '.data[] | [.tsCode, .tsCodeName, (.holdAmount|tostring), (.holdRatio|tostring)] | @tsv'
-# holdAmount/holdChange 是 JSON 字符串，parseFloat() 再做数值运算
+# holdAmount 和 holdChange 均按股，精确计算时用十进制类型。
 ```
 
-> 关键点：`find-stocks` 的 `holders` 支持简称模糊匹配；`holdings` 的 `holder` **必须传全称**（从 `find-stocks` 响应取 `holderName`）；`endDate` 两端点均必填，缺一返 `code=2`；`holdAmount`/`holdChange` 是字符串需 `parseFloat()`。
+> 关键点：`find-stocks` 的 `holders` 支持简称模糊匹配；`holdings` 的 `holder` **必须传全称**（可从 `classify/list` 字典核实）；`endDate` 两端点均必填，缺一返 `code=2`；`holdAmount`/`holdChange` 均为按股计的十进制字符串。
 
 ### WF-8 综合研究简报
 
@@ -1755,7 +1755,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **用 `.tradeDate` 取 `indicator/roe` 的日期**——`indicator/roe` 响应**没有** `tradeDate` 字段，日期在 `.endDate`（毫秒时间戳）；另有 `.period`（季度标签如 `"Q1"`/`"Q2"`）；用 `.tradeDate` 一直返回 undefined
 - ❌ **把 `hm-list.orgs` 当普通字符串处理**——`/stock/market/hm-list` 响应的 `orgs` 是 **JSON 字符串数组**（格式 `"[\"中信证券...营业部\"]"`），需 `JSON.parse(orgs)` 才能迭代；注意区别：`hm-detail.hmOrgs`（另一端点）是**平文本字符串**（不需要 parse）——同游资体系两个字段序列化方式不同
 - ❌ **把 `ths-hot.concept` 当普通字符串处理**——同花顺热榜响应的 `concept` 字段同样是 **JSON 字符串数组**（如 `"[\"人形机器人\",\"AI眼镜\"]"`），需 `JSON.parse(concept)` 才能提取概念标签；与 `hm-list.orgs` 同一类型
-- ❌ **在 `financial/income-statement` 用 `nincome`/`nincomeAttrP` 取净利润**——A股财报三大表响应字段全部 camelCase：净利润是 **`nIncome`**（大写 I，不是 `nincome`）；归母净利润是 **`nIncomeAttrP`**（大写 I 和 P，不是 `nincomeAttrP`）；同一规律适用于 `financial/express`（业绩快报）的同名字段
+- `financial/income-statement` 返回 `nincome` 和 `nincomeAttrP`。`financial/express` 的归母净利润用 `nincome`。
 - ❌ **按请求 `dataType` 解读 `hsgt-top10` 响应的 `marketType`**——两者枚举值**不对称**：请求 `dataType` 1=沪股通/2=深股通/3=港股通；响应 `marketType` 1=沪股通/**3**=深股通/**2**=港股通(沪)/**4**=港股通(深)——`dataType=2`(深股通) 返回的是 `marketType=3`，直接 `if marketType==2` 会拿到错误结果；另 `amount` 单位是**元**（不是万元，`amount=3351828340` ≈ 33.5 亿元）
 - ❌ **把 kline/daily 响应的 "2026-06-05"（带横杠）直接当其他端点输入的 startDate/endDate**——其他端点输入统一是 YYYYMMDD（无横杠 = `20260605`）；A股日K响应 `tradeDate` 带横杠只是自己显示用，不是通用输入格式
 - **A 股 K 线** 支持同时传 `startDate` 和 `endDate`。查询最近数据时，按北京时间补上当日 `endDate`，核对最新一条的交易日期。
@@ -1782,7 +1782,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **对 `fund/portfolio` 用 `tsCode` 字段取持仓个股代码**——该端点响应中 **`tsCode` = 基金代码**（如 `"110011.OF"`），**持仓股票代码在 `symbol` 字段**（如 `"300750.SZ"`）；跨调 `indicator/last/by-codes` 或 `kline/daily` 获取持仓股行情时，传 `symbol` 值，不要传 `tsCode`；两字段并存于同一行，混用会用基金代码查股票 K 线→永远返空
 - ❌ **对 `fund/portfolio`（基金持仓）的 `mkv` 和 `amount` 用错单位**——`mkv`（持仓市值）单位是**元**（不是万元/千元！）；`amount`（持仓量）单位是**股**（不是手/万股！）；展示市值时 `mkv ÷ 1e8 = 亿元`；展示持仓量时 `amount ÷ 100 = 手`
 - ❌ **向 `holder/holdings` 传 `holderName` 字段**——该端点的请求参数字段名是 **`holder`**（不是 `holderName`！），且要求传**完整全称**（如 `"全国社会保障基金理事会"`）；`holderName` 是响应字段名，不是请求字段名；传 `holderName` 静默被忽略 → 无数据；全称从 `find-stocks` 响应的 `holderName` 字段取（`find-stocks` 输入接受简称模糊匹配）
-- ❌ **对 `holder/holdings` 的 `holdAmount`/`holdChange` 直接做数值运算**——这两个字段是 JSON **字符串**，做加减前须 `parseFloat()`，否则得到字符串拼接结果
+- `holder/holdings` 的持股量及变动均按股，按十进制字符串读取。均价只能作为市场参考。
 - ❌ **用 `fund/manager/list` 的 `endDate == null` 判断基金经理是否在任**——在任经理 `endDate` 是**空字符串 `""`**（不是 null），判断在任条件是 `endDate.trim() === ""` 或 `!endDate`
 - ❌ **把 `fund/list`（公募基金列表）的日期字段当毫秒时间戳处理**——`fund/list` 的 `foundDate`/`issueDate`/`purcStartdate`/`redmStartdate` 等日期字段均是 **YYYYMMDD 字符串**（不是毫秒时间戳），与 `fund/etf/kline/daily`（ms）/ `fund/etf/share-history`（ms）等 ETF 相关端点完全不同；场外基金 `listDate` 通常为 null 也不是 ms
 - ❌ **取 PMI 值时用 `pmiManufacturing`/`pmiService` 等语义字段名**——`market/macro/pmi` 的响应字段是**数字编码**（如 `pmi010000`=制造业综合 / `pmi010100`=生产 / `pmi010200`=新订单 / `pmi020100`=大型企业 / `pmi030000`=非制造业综合，共 30+ 字段）；用任何语义英文名（`pmi`/`manufacturing`/`general`）取值一律返回 undefined；详细字段映射见 api-quick-reference §十七
@@ -1791,7 +1791,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **把 `bond/cb/list` 的 `issueSize` 当亿元**——`issueSize` 单位是**元**（如 `6000000000.0` = 60亿），展示时 `÷ 1e8` 得亿元；直接展示原数字会误导用户
 - ❌ **写 `convertpriceBef`/`convertpriceAft` 时用大写 P**——`bond/cb/price-chg` 响应中这两个字段全小写 `p`（`convertpriceBef`/`convertpriceAft`），与同端点的 `convertPriceInitial`（大写 P）命名不一致；大写写法静默返 undefined
 - ❌ **因旗舰股研报返空就说"没有研报数据"**——`research/report` 和 `research/report-rc` 库内仅约 170 只股票有记录；茅台（600519.SH）/ 五粮液（000858.SZ）等旗舰标的实测无数据是采集覆盖不足，不是端点坏了；不传 `tsCode` 可验证端点是否正常（会返回全库记录）
-- ❌ **用小写 `ocode`/`ncode` 取 `bse-mapping` 字段**——`stock/basic/bse-mapping` 响应字段是大写 C：`oCode`（旧代码）/ `nCode`（新代码），写小写 `ocode`/`ncode` 静默返 undefined
+- `stock/basic/bse-mapping` 旧代码为 `ocode`，新代码为 `ncode`。
 - ❌ **用 `eco-cal` 的 `country` 字段过滤国家**——`market/macro/eco-cal` 响应 `country` 字段不是国名/国码（如 "CN"/"US"），而是**事件分类代码**（如 `"economic_activity"`/`"inflation"`）；按国家过滤应用 `currency` 字段（如 `currency="CNY"` 筛中国事件，`currency="USD"` 筛美国事件）；⚠️ 另：响应 `date` 字段是**毫秒时间戳**（不是 YYYYMMDD 字符串）、`time` 字段是 `"HH:mm"` 字符串（不是时间戳）——与国内宏观端点的 `date`=YYYYMMDD 格式不同
 - ❌ **写 `futures/weekly-detail` 的成交额同比字段为 `amountYoy`**——该端点响应字段名是 **`amoutYoy`**（API 已知拼写错误，`amout` 少一个 m），写 `amountYoy` 静默返 undefined；另 `amount` 字段单位是**亿元**（不是元/万元）
 - ❌ **把 `kpl-concept-cons` 的 `conCode` 当题材代码**——该端点 `tsCode` = 题材代码（如 `"885589.TI"`），`conCode` = **个股代码**（如 `"300750.SZ"`）；两字段语义相反，混用会按题材代码筛股票导致全空；另 `description` 是题材描述文字（原 Tushare `desc` 保留字改名），不是 `desc`
@@ -1809,7 +1809,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **按 A 股 vol/amount 单位解读港股 `hk/kline` 数据**——`hk/kline` 的 `vol` 单位是**股**（shares，不是万手），`amount` 是**港元**（不是千元）；比较港股和 A 股成交量/成交额时要注意量纲不同；ETF/大蓝筹 vol 数字会比 A 股看起来大很多
 - ❌ **对 `limit-step.nums` 和 `limit-cpt-list.rank` 直接排序 / 大小比较**——两个字段都是**字符串类型**（如 `"5"` / `"3"`），字符串比较 `"10" < "5"` 为真（按首字符）；排序或判断"几连板以上"时必须先 `parseInt(nums, 10)` / `Number(rank)` 转整数，否则 5 连板排在 10 连板后面
 - ❌ **向 `us/fina-indicator` 传 `"Q1"` / `"A"` 这样的短形式 `reportType`**——美股财务指标 `reportType` 过滤要求**东财口径完整报告期串**（如 `"2025/Q1"` / `"2023/FY"`；`FY`=年报，`Q1`-`Q4`=季度累计）；只传 `"Q1"` 或 `"A"` 匹配不到，静默返空；不确定就不传
-- ❌ **向 `fund/etf/list` 传 `exchange:"SSE"` 或 `"SZSE"`**——ETF 列表端点 `exchange` 过滤只认**短形式**（`"SH"` / `"SZ"` / `"BSE"`），传 `"SSE"`/`"SZSE"` 被忽略静默返 0 条；另 ETF 中文简称字段名是 `cName`（大写 N），不是 `cname`
+- ❌ **向 `fund/etf/list` 传 `exchange:"SSE"` 或 `"SZSE"`**——ETF 列表端点 `exchange` 过滤只认**短形式**（`"SH"` / `"SZ"` / `"BSE"`），传 `"SSE"`/`"SZSE"` 被忽略静默返 0 条；ETF 简称用 `csName`，全称用 `cname`
 - ❌ **用 `fund/etf/list` 的 `status="L"` 查存续 ETF**——`fund/etf/list` 的 `status` 枚举与 `fund/list` **完全相反**：`fund/etf/list` 中 `"D"` = 存续（active）/ `"L"` = 已上市 / `"S"` = 已终止；而 `fund/list` 中 `"L"` = 存续 / `"D"` = 退市；用 `status="L"` 过滤 ETF 列表只会拿到"已上市"状态记录，不是"存续"；筛取存续 ETF 应传 `status="D"`
 - ❌ **用 `fund/dividend.impAnndate` 和 `.earpayDate` 的驼峰大写拼法**——`fund/dividend` 端点这两个字段命名**不规则**：分红实施公告日是 `impAnndate`（小写 `d`，不是 `impAnnDate`）；收益支付日是 `earpayDate`（小写 `p`，不是 `earPayDate`）；其余字段均为标准驼峰；写大写 `D`/`P` 静默返 undefined
 - ❌ **按 YYYYMMDD 解析 `bond/cb/share` 的日期字段**——转股进度端点 `publishDate` / `endDate` 是 **`"YYYY-MM-DD"` 带横杠字符串**（不是 YYYYMMDD）；另 `accConvertRatio`/`remainSize` 等字段是 camelCase（旧文档写的 `acc_convert_ratio`/`remain_size` 是 snake_case 错误写法）
@@ -1819,7 +1819,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **把 `find-stocks`/`holdings` 的 `endDate` 理解为"截止到某日"**——`endDate` 是报告期**下界**（后端条件 `end_date >= endDate`）：传 `"20260331"` = 返回报告期 ≥ 2026-03-31 的记录（最近季度及之后），而非"只看 2026Q1"；要拿最新持仓传最近已过季末日，要拿多期历史传更早日期（如 `"20250101"` 返 1 年内所有季报）
 - ❌ **按毫秒或 YYYYMMDD 解析 `holder/holdings` 的 `annDate`/`endDate`**——这两个日期字段是 **`"YYYY-MM-DD"` 带横杠字符串**（如 `"2026-03-31"`），既不是毫秒时间戳也不是 YYYYMMDD；跨端点按日期对比时需转换格式
 - ❌ **把 `financial/forecast.netProfitMin`/`netProfitMax` 当元处理**——业绩预告净利润预测值两个字段单位是**万元**（不是元！）；展示时需提示"万元"或 `÷10000` 转亿元，不要直接当元展示给用户
-- ❌ **写 `financial/indicator` 单季字段为全小写**——单季财务指标字段是 camelCase 且**首字母大写**：`qEps`（单季 EPS）/ `qRoe`（单季 ROE）/ `qNetprofitMargin`（单季净利率）等，写 `qeps`/`qroe`/`qnetprofitmargin` 全小写静默返 undefined；**仅单季 q-系列字段**有此规律，`dtEps`/`netProfitMargin` 等常规字段仍是常规驼峰
+- `financial/indicator` 单季字段为 `qeps`、`qroe`、`qnetprofitMargin`、`qnetprofitYoy`、`qocfToOr`。
 - ❌ **对 `plate.buySmAmountStock` 做数值运算**——板块资金流向端点的小单买入股票数 `buySmAmountStock` 是 **String 类型**（无数据时返回 `"-"`，不是 null/0）；直接做 `> 0`/`parseFloat` 等运算会出错；先判 `!== "-"` 再转数字
 - ❌ **向 `plates-by-stock` 传 `tsCode` 字段查个股所属板块**——该端点入参字段名是 **`conCode`**（成分股代码，如 `"000001.SZ"`），不是 `tsCode`；响应字段名也是 `plateCode`/`plateName`，不是 `tsCode`/`name`；另 `plate/list` 端点返回的板块代码字段才叫 `tsCode`（如 `"885001.TI"`），两端点字段语义不同勿混用
 - ❌ **向 `plate/continue-net` 传 `contentType`/`page`/`size` 参数，或把 `type` 值写成单字母缩写**——该端点实际只接受 **`continueNum`**（连续净买入天数 int，必填）+ **`type`**（板块类型：`"行业"` / `"概念"` / `"地域"` 三者之一，**必须是中文全称**，不能写 `"I"`/`"C"`/`"A"` 等缩写，写了静默返空）；旧文档或 AI 生成代码常附带 `contentType`/`page`/`size` 等字段——这些字段会被忽略，但如果同时漏传 `continueNum`/`type` 会返回空或报参数错误
@@ -1845,7 +1845,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **把 `financial/dividend.stkBoRate` 当"每10股送股数"（送股比）读取**——`stkBoRate` 字段语义是**每股转增**（资本公积转增股本，如 `0.3` = 每股转增 0.3 股）；**送股**（利润分配送股）字段是 `stkDiv`，不是 `stkBoRate`；名字里 "Bo" 来自 bonus（红股/转增），不是 "送股比例"；同样容易混淆的是 `stkCoRate`（每股**配股**，即配售新股数量），不是"转增比"——三个字段含义：`stkDiv`=送股 / `stkBoRate`=转增 / `stkCoRate`=配股；⚠️ 另：这三个字段值是**每股绝对数量**（不是每10股，不是百分比）；`cashDiv`=税前每股现金分红（元），`cashDivTax`=税后
 - ❌ **把 `plate/stocks-indicator` 响应的 `tradeDate` 当字符串处理**——该端点**输入** `tradeDate` 参数是 `"YYYY-MM-DD"` 带横杠字符串（如 `"2026-04-30"`），但**响应**中的 `tradeDate` 字段是**毫秒时间戳 long**（如 `1746028800000`）；入参和出参格式完全不同——正确传入后读取响应仍需 `÷1000|strftime` 转换；⚠️ 两个陷阱组合极易踩：① 入参传 YYYYMMDD → code=1；② 入参格式对了，但按字符串读响应 `tradeDate` → 得到毫秒数字乱码
 - ❌ **向独立 `hk/adj-factor` / `us/adj-factor` 端点用 `adjFactor` 字段名取复权因子**——这两个**独立**复权因子端点的字段名是 **`cumAdjfactor`**（不是 `adjFactor`！）；混淆来源：`hk/kline-adj` 和 `us/kline-adj` 行内嵌的复权因子字段叫 `adjFactor`（与 A 股命名相同），但切换到**独立 `hk/adj-factor` / `us/adj-factor` 端点**时字段名变为 `cumAdjfactor`——同一 HK/US 域内两类端点命名不一致；⚠️ 另：HFQ 计算公式是 `HFQ = BFQ × cumAdjfactor / 当日最新 cumAdjfactor`（需两日因子之比），不是直接乘
-- ❌ **用 `nCashFlowOper` 取 `financial/cash-flow` 经营现金流**——`financial/cash-flow` 端点的经营活动现金净额字段名是 **`nCashflowAct`**（不是 `nCashFlowOper`！）；`nCashFlowOper` 在该端点不存在；投资净额是 `nCashflowInvAct`（注意小写f），筹资净额是 `nCashFlowsFncAct`（注意大写F）——三个净额字段驼峰大小写不统一，逐字核对才安全；⚠️ FCF 字段名是 `freeCashflow`（小写 c）
+- ❌ **用 `nCashFlowOper` 取 `financial/cash-flow` 经营现金流**——`financial/cash-flow` 端点的经营活动现金净额字段名是 **`ncashflowAct`**（不是 `nCashFlowOper`！）；`nCashFlowOper` 在该端点不存在；投资净额是 `ncashflowInvAct`（注意小写f），筹资净额是 `ncashFlowsFncAct`（注意大写F）——三个净额字段驼峰大小写不统一，逐字核对才安全；⚠️ FCF 字段名是 `freeCashflow`（小写 c）
 - ❌ **认为 `plate/continue-net` 响应的连续净流入合计字段名是 `amount`（按 api-quick-reference 文档直接使用）而不验证**——api-quick-reference 将该字段记为 `amount`（连续净流入合计），但 WF-4 模板实际使用的是 `totalNetInflow`；若该字段返回 null，先 `jq '.data[0] | keys'` 确认实际字段名再取值；⚠️ 同端点还有 `avgAmount`（文档名）/ 可能对应 `avgNetInflow`（实际名）的日均净流入字段，同样建议 `keys()` 验证
 - ❌ **向 `tmt/twincome` 或 `tmt/twincome-detail` 传 `YYYYMMDD` 格式的 `startDate`/`endDate`**——这两个台湾电子月营收端点的 `startDate`/`endDate` 过滤字段格式是 **`YYYYMM`**（6位，如 `"202604"`），不是 `YYYYMMDD`（8位）；传 8 位格式会按 VARCHAR 字符串比较，一般得到空数据；⚠️ 这是 tmt 系列端点唯一与其他端点不同日期格式的地方（`bo-daily`/`bo-weekly`/`bo-monthly`/`bo-cinema`/`film-record` 均用标准 `YYYYMMDD`），容易被"tmt 都一样"的惯性带坑
 - ❌ **向 `hk/kline-adj` 取 `peTtm`/`pbTtm` 估值字段**——`hk/kline-adj` 响应完整字段 18 个，**不含任何 pe/pb 估值字段**（只有 OHLCV + vwap + adjFactor + turnoverRatio + 市值 + 股本）；港股 `peTtm`/`pbTtm` 在 **`hk/fina-indicator`**（财务指标宽表，按报告期频率），不在日 K 端点；用 `hk/kline-adj` 取到的永远是 null；⚠️ 与 `us/kline-adj`（同样无 pe/pb，见 "查美股估值" ❌ entry）同一陷阱；注意：`us/kline`（美股非复权 K 线）**有** pe/pb，但港股没有对应的含估值日 K 端点——港股日频估值只能走 `hk/fina-indicator`

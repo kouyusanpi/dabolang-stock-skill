@@ -178,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         if data is None or data == [] or data == {}:
             notices.append("本次无记录，不能推断数值为零。")
         if path.startswith(("/openapi/v1/fund/sales/", "/openapi/v1/tmt/")):
-            notices.append("数据源最近一次同步未成功，仅供核对已有历史记录。")
+            notices.append("历史数据源覆盖有限，请核对报告期和披露日期。")
         elif path.endswith("/guba-rank") and not data:
             notices.append("股吧排名暂无可核实的采集结果。")
         operation: dict = paths[path]["post"]

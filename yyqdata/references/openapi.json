@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "yyqdata OpenAPI v1",
-    "version": "3.10.2",
+    "version": "3.10.3",
     "description": "206 个查询、3 个选股执行入口及 1 个权限自查接口。按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。\n按北京时间区分历史和当日。A 股与期货的实时 1 分钟数据需核对实时分钟权益，跨日窗口可能同时涉及历史和实时授权。期权分钟线按历史覆盖范围查询。\n通过 HTTPS 请求，使用 Authorization: Bearer <token>。仅 HTTP 200 且 code=0 时检查 data，空记录不作零值处理。"
   },
   "servers": [
@@ -5093,7 +5093,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "季度（fund-sales-vol，如 \"1\"/\"2\"/\"3\"/\"4\" 或 \"Q1\"/...）。"
+            "description": "基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。"
           },
           {
             "name": "startDate",
@@ -7320,7 +7320,7 @@
         "summary": "各渠道公募基金销售保有规模占比（`fund_sales_ratio`，年度）。",
         "operationId": "get_fund_sales_ratio",
         "x-scope": "fund",
-        "description": "各渠道公募基金销售保有规模占比（`fund_sales_ratio`，年度）。\n\n可按 year 精确 / startYear-endYear 区间过滤。反映银行 / 券商 / 直销 / 第三方\n等渠道在公募保有中的占比变化趋势。\n\n先核对年度或季度，历史销售统计不能替代当前排名。",
+        "description": "各渠道公募基金销售保有规模占比（`fund_sales_ratio`，年度）。\n\n可按 year 精确 / startYear-endYear 区间过滤。反映银行 / 券商 / 直销 / 第三方\n等渠道在公募保有中的占比变化趋势。\n\n按年度披露读取。已核对中基协 2015 至 2024 年渠道占比。",
         "parameters": [
           {
             "name": "page",
@@ -7390,7 +7390,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "季度（fund-sales-vol，如 \"1\"/\"2\"/\"3\"/\"4\" 或 \"Q1\"/...）。"
+            "description": "基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。"
           },
           {
             "name": "startDate",
@@ -7502,7 +7502,7 @@
             }
           }
         },
-        "x-usage-note": "先核对年度或季度，历史销售统计不能替代当前排名。"
+        "x-usage-note": "按年度披露读取。已核对中基协 2015 至 2024 年渠道占比。"
       },
       "post": {
         "tags": [
@@ -7511,7 +7511,7 @@
         "summary": "各渠道公募基金销售保有规模占比（`fund_sales_ratio`，年度）。",
         "operationId": "post_fund_sales_ratio",
         "x-scope": "fund",
-        "description": "各渠道公募基金销售保有规模占比（`fund_sales_ratio`，年度）。\n\n可按 year 精确 / startYear-endYear 区间过滤。反映银行 / 券商 / 直销 / 第三方\n等渠道在公募保有中的占比变化趋势。\n\n先核对年度或季度，历史销售统计不能替代当前排名。",
+        "description": "各渠道公募基金销售保有规模占比（`fund_sales_ratio`，年度）。\n\n可按 year 精确 / startYear-endYear 区间过滤。反映银行 / 券商 / 直销 / 第三方\n等渠道在公募保有中的占比变化趋势。\n\n按年度披露读取。已核对中基协 2015 至 2024 年渠道占比。",
         "requestBody": {
           "required": false,
           "content": {
@@ -7559,7 +7559,7 @@
             }
           }
         },
-        "x-usage-note": "先核对年度或季度，历史销售统计不能替代当前排名。"
+        "x-usage-note": "按年度披露读取。已核对中基协 2015 至 2024 年渠道占比。"
       }
     },
     "/openapi/v1/fund/sales/vol": {
@@ -7570,7 +7570,7 @@
         "summary": "销售机构公募基金保有规模 + 排名（`fund_sales_vol`，季度）。",
         "operationId": "get_fund_sales_vol",
         "x-scope": "fund",
-        "description": "销售机构公募基金保有规模 + 排名（`fund_sales_vol`，季度）。\n\n可按 year / quarter / keyword（按销售机构名模糊）过滤。\n用于看头部代销机构每季度的规模变化与排名波动。\n\n先核对年度或季度，历史销售统计不能替代当前排名。",
+        "description": "销售机构公募基金保有规模 + 排名（`fund_sales_vol`，季度）。\n\n可按 year / quarter / keyword（按销售机构名模糊）过滤。\n用于看头部代销机构每季度的规模变化与排名波动。\n\n2021 至 2023 年季度排名每期前 100 家。后续半年披露的指标有变，不能直接拼接。",
         "parameters": [
           {
             "name": "page",
@@ -7640,7 +7640,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "季度（fund-sales-vol，如 \"1\"/\"2\"/\"3\"/\"4\" 或 \"Q1\"/...）。"
+            "description": "基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。"
           },
           {
             "name": "startDate",
@@ -7752,7 +7752,7 @@
             }
           }
         },
-        "x-usage-note": "先核对年度或季度，历史销售统计不能替代当前排名。"
+        "x-usage-note": "2021 至 2023 年季度排名每期前 100 家。后续半年披露的指标有变，不能直接拼接。"
       },
       "post": {
         "tags": [
@@ -7761,7 +7761,7 @@
         "summary": "销售机构公募基金保有规模 + 排名（`fund_sales_vol`，季度）。",
         "operationId": "post_fund_sales_vol",
         "x-scope": "fund",
-        "description": "销售机构公募基金保有规模 + 排名（`fund_sales_vol`，季度）。\n\n可按 year / quarter / keyword（按销售机构名模糊）过滤。\n用于看头部代销机构每季度的规模变化与排名波动。\n\n先核对年度或季度，历史销售统计不能替代当前排名。",
+        "description": "销售机构公募基金保有规模 + 排名（`fund_sales_vol`，季度）。\n\n可按 year / quarter / keyword（按销售机构名模糊）过滤。\n用于看头部代销机构每季度的规模变化与排名波动。\n\n2021 至 2023 年季度排名每期前 100 家。后续半年披露的指标有变，不能直接拼接。",
         "requestBody": {
           "required": false,
           "content": {
@@ -7809,7 +7809,7 @@
             }
           }
         },
-        "x-usage-note": "先核对年度或季度，历史销售统计不能替代当前排名。"
+        "x-usage-note": "2021 至 2023 年季度排名每期前 100 家。后续半年披露的指标有变，不能直接拼接。"
       }
     },
     "/openapi/v1/intl-macro/us-tycr": {
@@ -8752,7 +8752,7 @@
         "summary": "伦敦银行间同业拆借利率（`macro_libor`）。",
         "operationId": "get_intl_macro_libor",
         "x-scope": "intl-macro",
-        "description": "伦敦银行间同业拆借利率（`macro_libor`）。\n\n多币种支持（`currType` = USD/EUR/JPY/GBP/CHF，可选，默认全部），\n7 个期限：ON / 1W / 1M / 2M / 3M / 6M / 12M。\n\n**历史说明**：LIBOR 2023-06 起多数币种 / 期限被 SOFR / ESTR / TONA / SONIA 替代退役。\n\n注明品种、期限和实际发布日。历史利率不可直接作为今日报价。",
+        "description": "伦敦银行间同业拆借利率（`macro_libor`）。\n\n多币种支持（`currType` = USD/EUR/JPY/GBP/CHF，建议显式传 USD），\n7 个期限：ON / 1W / 1M / 2M / 3M / 6M / 12M。\n\n**历史说明**：LIBOR 2023-06 起多数币种 / 期限被 SOFR / ESTR / TONA / SONIA 替代退役。\n\n现有历史样本为美元，明确传 `currType=USD` 并核对发布日和期限。",
         "parameters": [
           {
             "name": "page",
@@ -8841,7 +8841,7 @@
             }
           }
         },
-        "x-usage-note": "注明品种、期限和实际发布日。历史利率不可直接作为今日报价。"
+        "x-usage-note": "现有历史样本为美元，明确传 `currType=USD` 并核对发布日和期限。"
       },
       "post": {
         "tags": [
@@ -8850,7 +8850,7 @@
         "summary": "伦敦银行间同业拆借利率（`macro_libor`）。",
         "operationId": "post_intl_macro_libor",
         "x-scope": "intl-macro",
-        "description": "伦敦银行间同业拆借利率（`macro_libor`）。\n\n多币种支持（`currType` = USD/EUR/JPY/GBP/CHF，可选，默认全部），\n7 个期限：ON / 1W / 1M / 2M / 3M / 6M / 12M。\n\n**历史说明**：LIBOR 2023-06 起多数币种 / 期限被 SOFR / ESTR / TONA / SONIA 替代退役。\n\n注明品种、期限和实际发布日。历史利率不可直接作为今日报价。",
+        "description": "伦敦银行间同业拆借利率（`macro_libor`）。\n\n多币种支持（`currType` = USD/EUR/JPY/GBP/CHF，建议显式传 USD），\n7 个期限：ON / 1W / 1M / 2M / 3M / 6M / 12M。\n\n**历史说明**：LIBOR 2023-06 起多数币种 / 期限被 SOFR / ESTR / TONA / SONIA 替代退役。\n\n现有历史样本为美元，明确传 `currType=USD` 并核对发布日和期限。",
         "requestBody": {
           "required": false,
           "content": {
@@ -8898,7 +8898,7 @@
             }
           }
         },
-        "x-usage-note": "注明品种、期限和实际发布日。历史利率不可直接作为今日报价。"
+        "x-usage-note": "现有历史样本为美元，明确传 `currType=USD` 并核对发布日和期限。"
       }
     },
     "/openapi/v1/intl-macro/gz-index": {
@@ -8909,7 +8909,7 @@
         "summary": "广州民间借贷利率（`macro_gz_index`）。",
         "operationId": "get_intl_macro_gz_index",
         "x-scope": "intl-macro",
-        "description": "广州民间借贷利率（`macro_gz_index`）。\n\n10D / 1M / 3M / 6M / 12M / long 共 6 个期限。\n反映珠三角民间资金成本，作为正规渠道外的影子利率参考。\n\n注明品种、期限和实际发布日。历史利率不可直接作为今日报价。",
+        "description": "广州民间借贷利率（`macro_gz_index`）。\n\n10D / 1M / 3M / 6M / 12M / long 共 6 个期限。\n反映珠三角民间资金成本，作为正规渠道外的影子利率参考。\n\n已核实的历史区间为 2013-04-18 至 2019-03-04，不作为当前报价。",
         "parameters": [
           {
             "name": "page",
@@ -8998,7 +8998,7 @@
             }
           }
         },
-        "x-usage-note": "注明品种、期限和实际发布日。历史利率不可直接作为今日报价。"
+        "x-usage-note": "已核实的历史区间为 2013-04-18 至 2019-03-04，不作为当前报价。"
       },
       "post": {
         "tags": [
@@ -9007,7 +9007,7 @@
         "summary": "广州民间借贷利率（`macro_gz_index`）。",
         "operationId": "post_intl_macro_gz_index",
         "x-scope": "intl-macro",
-        "description": "广州民间借贷利率（`macro_gz_index`）。\n\n10D / 1M / 3M / 6M / 12M / long 共 6 个期限。\n反映珠三角民间资金成本，作为正规渠道外的影子利率参考。\n\n注明品种、期限和实际发布日。历史利率不可直接作为今日报价。",
+        "description": "广州民间借贷利率（`macro_gz_index`）。\n\n10D / 1M / 3M / 6M / 12M / long 共 6 个期限。\n反映珠三角民间资金成本，作为正规渠道外的影子利率参考。\n\n已核实的历史区间为 2013-04-18 至 2019-03-04，不作为当前报价。",
         "requestBody": {
           "required": false,
           "content": {
@@ -9055,7 +9055,7 @@
             }
           }
         },
-        "x-usage-note": "注明品种、期限和实际发布日。历史利率不可直接作为今日报价。"
+        "x-usage-note": "已核实的历史区间为 2013-04-18 至 2019-03-04，不作为当前报价。"
       }
     },
     "/openapi/v1/intl-macro/wz-index": {
@@ -9066,7 +9066,7 @@
         "summary": "温州民间借贷利率指数（`macro_wz_index`）。",
         "operationId": "get_intl_macro_wz_index",
         "x-scope": "intl-macro",
-        "description": "温州民间借贷利率指数（`macro_wz_index`）。\n\n7 个市场主体口径（中心 / 微贷 / 资管 / 直接 / 农村互助 等）+ 4 个期限（1M/3M/6M/12M）\n+ 长期 + 综合指数 `compRate`。\n\n注明品种、期限和实际发布日。历史利率不可直接作为今日报价。",
+        "description": "温州民间借贷利率指数（`macro_wz_index`）。\n\n7 个市场主体口径（中心 / 微贷 / 资管 / 直接 / 农村互助 等）+ 4 个期限（1M/3M/6M/12M）\n+ 长期 + 综合指数 `compRate`。\n\n根据实际日期区分综合指数和各分项。缺报保留为空。",
         "parameters": [
           {
             "name": "page",
@@ -9155,7 +9155,7 @@
             }
           }
         },
-        "x-usage-note": "注明品种、期限和实际发布日。历史利率不可直接作为今日报价。"
+        "x-usage-note": "根据实际日期区分综合指数和各分项。缺报保留为空。"
       },
       "post": {
         "tags": [
@@ -9164,7 +9164,7 @@
         "summary": "温州民间借贷利率指数（`macro_wz_index`）。",
         "operationId": "post_intl_macro_wz_index",
         "x-scope": "intl-macro",
-        "description": "温州民间借贷利率指数（`macro_wz_index`）。\n\n7 个市场主体口径（中心 / 微贷 / 资管 / 直接 / 农村互助 等）+ 4 个期限（1M/3M/6M/12M）\n+ 长期 + 综合指数 `compRate`。\n\n注明品种、期限和实际发布日。历史利率不可直接作为今日报价。",
+        "description": "温州民间借贷利率指数（`macro_wz_index`）。\n\n7 个市场主体口径（中心 / 微贷 / 资管 / 直接 / 农村互助 等）+ 4 个期限（1M/3M/6M/12M）\n+ 长期 + 综合指数 `compRate`。\n\n根据实际日期区分综合指数和各分项。缺报保留为空。",
         "requestBody": {
           "required": false,
           "content": {
@@ -9212,7 +9212,7 @@
             }
           }
         },
-        "x-usage-note": "注明品种、期限和实际发布日。历史利率不可直接作为今日报价。"
+        "x-usage-note": "根据实际日期区分综合指数和各分项。缺报保留为空。"
       }
     },
     "/openapi/v1/market/news/list": {
@@ -10882,7 +10882,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "季度（fund-sales-vol，如 \"1\"/\"2\"/\"3\"/\"4\" 或 \"Q1\"/...）。"
+            "description": "基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。"
           },
           {
             "name": "startDate",
@@ -11130,7 +11130,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "季度（fund-sales-vol，如 \"1\"/\"2\"/\"3\"/\"4\" 或 \"Q1\"/...）。"
+            "description": "基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。"
           },
           {
             "name": "startDate",
@@ -12390,7 +12390,7 @@
         "summary": "北交所新旧代码对照（`bse_mapping`）。",
         "operationId": "get_stock_basic_bse_mapping",
         "x-scope": "stock.basic",
-        "description": "北交所新旧代码对照（`bse_mapping`）。可按 keyword 模糊匹配 name / oCode / nCode。\n\n用途：精选层（老三板）转板北交所时的代码映射，跨时间口径对齐成交 / 财务 / 公告数据。\n例如：8 字头老代码 → 9 字头北交所新代码。",
+        "description": "北交所新旧代码对照（`bse_mapping`）。可按 keyword 模糊匹配 name / ocode / ncode。\n\n用途：精选层（老三板）转板北交所时的代码映射，跨时间口径对齐成交 / 财务 / 公告数据。\n例如：8 字头老代码 → 9 字头北交所新代码。",
         "parameters": [
           {
             "name": "page",
@@ -12460,7 +12460,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "季度（fund-sales-vol，如 \"1\"/\"2\"/\"3\"/\"4\" 或 \"Q1\"/...）。"
+            "description": "基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。"
           },
           {
             "name": "startDate",
@@ -12580,7 +12580,7 @@
         "summary": "北交所新旧代码对照（`bse_mapping`）。",
         "operationId": "post_stock_basic_bse_mapping",
         "x-scope": "stock.basic",
-        "description": "北交所新旧代码对照（`bse_mapping`）。可按 keyword 模糊匹配 name / oCode / nCode。\n\n用途：精选层（老三板）转板北交所时的代码映射，跨时间口径对齐成交 / 财务 / 公告数据。\n例如：8 字头老代码 → 9 字头北交所新代码。",
+        "description": "北交所新旧代码对照（`bse_mapping`）。可按 keyword 模糊匹配 name / ocode / ncode。\n\n用途：精选层（老三板）转板北交所时的代码映射，跨时间口径对齐成交 / 财务 / 公告数据。\n例如：8 字头老代码 → 9 字头北交所新代码。",
         "requestBody": {
           "required": false,
           "content": {
@@ -14689,7 +14689,7 @@
         "summary": "业绩预告（stock_forecast）—— 未来 1 个报告期业绩预测。",
         "operationId": "get_stock_financial_forecast",
         "x-scope": "stock.financial",
-        "description": "业绩预告（stock_forecast）—— 未来 1 个报告期业绩预测。\n\n**用途**：事件驱动量化策略的高频信号源。关键字段 type（预增/略增/续盈/扭亏/预减/略减/续亏/首亏/不确定 9 类）+\npChangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。\n\n同一报告期可能多版本（首次 + 修正），返回时按 end_date DESC, ann_date DESC 排序。tsCode 必填。",
+        "description": "业绩预告（stock_forecast）—— 未来 1 个报告期业绩预测。\n\n**用途**：事件驱动量化策略的高频信号源。关键字段 type（预增/略增/续盈/扭亏/预减/略减/续亏/首亏/不确定 9 类）+\npchangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。\n\n同一报告期可能多版本（首次 + 修正），返回时按 end_date DESC, ann_date DESC 排序。tsCode 必填。",
         "parameters": [
           {
             "name": "page",
@@ -14795,7 +14795,7 @@
         "summary": "业绩预告（stock_forecast）—— 未来 1 个报告期业绩预测。",
         "operationId": "post_stock_financial_forecast",
         "x-scope": "stock.financial",
-        "description": "业绩预告（stock_forecast）—— 未来 1 个报告期业绩预测。\n\n**用途**：事件驱动量化策略的高频信号源。关键字段 type（预增/略增/续盈/扭亏/预减/略减/续亏/首亏/不确定 9 类）+\npChangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。\n\n同一报告期可能多版本（首次 + 修正），返回时按 end_date DESC, ann_date DESC 排序。tsCode 必填。",
+        "description": "业绩预告（stock_forecast）—— 未来 1 个报告期业绩预测。\n\n**用途**：事件驱动量化策略的高频信号源。关键字段 type（预增/略增/续盈/扭亏/预减/略减/续亏/首亏/不确定 9 类）+\npchangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。\n\n同一报告期可能多版本（首次 + 修正），返回时按 end_date DESC, ann_date DESC 排序。tsCode 必填。",
         "requestBody": {
           "required": false,
           "content": {
@@ -18571,7 +18571,7 @@
         "summary": "全球指数日 K 线（`index_global`）。",
         "operationId": "get_stock_index_global",
         "x-scope": "stock.index",
-        "description": "全球指数日 K 线（`index_global`）。tsCode 必填。\n\nTushare 国际主要指数（道琼斯 DJI / 纳斯达克 IXIC / 标普 SPX / 恒生 HSI /\n日经 N225 / 富时 FTSE 等）日级行情。含振幅（swing）。\n\n不同市场交易日历不同，分别核实代码和日期，不用其他指数填补缺口。",
+        "description": "全球指数日 K 线（`index_global`）。tsCode 必填。\n\nTushare 国际主要指数（道琼斯 DJI / 纳斯达克 IXIC / 标普 SPX / 恒生 HSI /\n日经 N225 / 富时 FTSE 等）日级行情。含振幅（swing）。\n\n按当地交易日核实日期。标普 500 等指数可能缺少成交额，不能用成交量乘点位估算。",
         "parameters": [
           {
             "name": "page",
@@ -18687,7 +18687,7 @@
             }
           }
         },
-        "x-usage-note": "不同市场交易日历不同，分别核实代码和日期，不用其他指数填补缺口。"
+        "x-usage-note": "按当地交易日核实日期。标普 500 等指数可能缺少成交额，不能用成交量乘点位估算。"
       },
       "post": {
         "tags": [
@@ -18696,7 +18696,7 @@
         "summary": "全球指数日 K 线（`index_global`）。",
         "operationId": "post_stock_index_global",
         "x-scope": "stock.index",
-        "description": "全球指数日 K 线（`index_global`）。tsCode 必填。\n\nTushare 国际主要指数（道琼斯 DJI / 纳斯达克 IXIC / 标普 SPX / 恒生 HSI /\n日经 N225 / 富时 FTSE 等）日级行情。含振幅（swing）。\n\n不同市场交易日历不同，分别核实代码和日期，不用其他指数填补缺口。",
+        "description": "全球指数日 K 线（`index_global`）。tsCode 必填。\n\nTushare 国际主要指数（道琼斯 DJI / 纳斯达克 IXIC / 标普 SPX / 恒生 HSI /\n日经 N225 / 富时 FTSE 等）日级行情。含振幅（swing）。\n\n按当地交易日核实日期。标普 500 等指数可能缺少成交额，不能用成交量乘点位估算。",
         "requestBody": {
           "required": false,
           "content": {
@@ -18744,7 +18744,7 @@
             }
           }
         },
-        "x-usage-note": "不同市场交易日历不同，分别核实代码和日期，不用其他指数填补缺口。"
+        "x-usage-note": "按当地交易日核实日期。标普 500 等指数可能缺少成交额，不能用成交量乘点位估算。"
       }
     },
     "/openapi/v1/stock/indicator/ma-channel": {
@@ -25804,7 +25804,7 @@
         "summary": "实时放量上涨突破信号。",
         "operationId": "get_stock_market_volume_breakout",
         "x-scope": "stock.sentiment",
-        "description": "实时放量上涨突破信号。\n注意是 GET 端点（无 body）。\n\n实时信号为空时仅说明本次未返回信号，不据此推断全市场没有异动。",
+        "description": "实时放量上涨突破信号。\n支持 GET 和 POST，无需业务参数。\n\n实时信号为空时仅说明本次未返回信号，不据此推断全市场没有异动。",
         "responses": {
           "200": {
             "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
@@ -25851,7 +25851,7 @@
         "summary": "实时放量上涨突破信号。",
         "operationId": "post_stock_market_volume_breakout",
         "x-scope": "stock.sentiment",
-        "description": "实时放量上涨突破信号。\n注意是 GET 端点（无 body）。\n\n实时信号为空时仅说明本次未返回信号，不据此推断全市场没有异动。",
+        "description": "实时放量上涨突破信号。\n支持 GET 和 POST，无需业务参数。\n\n实时信号为空时仅说明本次未返回信号，不据此推断全市场没有异动。",
         "responses": {
           "200": {
             "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
@@ -31176,7 +31176,7 @@
         "summary": "按股东全名查询十大流通股东持仓明细。",
         "operationId": "get_stock_shareholder_holder_holdings",
         "x-scope": "stock.shareholder",
-        "description": "按股东全名查询十大流通股东持仓明细。\n\n`calAvgPrice=1` 时附加均价计算。\n\n查询十大流通股东披露的持仓，按股东全名精确匹配。`endDate` 为报告期下界，未进前十的持仓不在本接口覆盖范围内。",
+        "description": "按股东全名查询十大流通股东持仓明细。\n\n`calAvgPrice=1` 时附加均价计算。\n\n按股东全名查十大流通股东，`endDate` 是报告期下界。`holdAmount` 和 `holdChange` 按股，保留披露原值。当前请用 `calAvgPrice=0` 查持仓。均价选项可能返回业务码 1。",
         "parameters": [
           {
             "name": "holder",
@@ -31185,7 +31185,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "股东名（中文，**精确匹配全称**，与 find-stocks 的模糊匹配不同）。**必填**。\n\n支持英文逗号分隔多个（并集 IN 查询）。\n例如 `\"中央汇金资产管理有限责任公司\"` / `\"社保基金一零一组合,社保基金一零八组合\"`。\n全称可从 find-stocks 结果或 `classify/list` 字典获得。"
+            "description": "精确匹配股东全名，英文逗号分隔多个时取并集。可从 classify/list 核对全名。"
           },
           {
             "name": "endDate",
@@ -31204,7 +31204,7 @@
               "type": "integer",
               "format": "int32"
             },
-            "description": "是否计算均价。\n\n- `0` —— 不计算均价（默认，速度快）\n\n- `1` —— 计算均价（基于报告期内 K 线，耗时增加）"
+            "description": "默认 0，只查持仓。1 另查当季市场买入均价，无法据此推算股东买入成本。"
           }
         ],
         "responses": {
@@ -31244,7 +31244,7 @@
             }
           }
         },
-        "x-usage-note": "查询十大流通股东披露的持仓，按股东全名精确匹配。`endDate` 为报告期下界，未进前十的持仓不在本接口覆盖范围内。"
+        "x-usage-note": "按股东全名查十大流通股东，`endDate` 是报告期下界。`holdAmount` 和 `holdChange` 按股，保留披露原值。当前请用 `calAvgPrice=0` 查持仓。均价选项可能返回业务码 1。"
       },
       "post": {
         "tags": [
@@ -31253,7 +31253,7 @@
         "summary": "按股东全名查询十大流通股东持仓明细。",
         "operationId": "post_stock_shareholder_holder_holdings",
         "x-scope": "stock.shareholder",
-        "description": "按股东全名查询十大流通股东持仓明细。\n\n`calAvgPrice=1` 时附加均价计算。\n\n查询十大流通股东披露的持仓，按股东全名精确匹配。`endDate` 为报告期下界，未进前十的持仓不在本接口覆盖范围内。",
+        "description": "按股东全名查询十大流通股东持仓明细。\n\n`calAvgPrice=1` 时附加均价计算。\n\n按股东全名查十大流通股东，`endDate` 是报告期下界。`holdAmount` 和 `holdChange` 按股，保留披露原值。当前请用 `calAvgPrice=0` 查持仓。均价选项可能返回业务码 1。",
         "requestBody": {
           "required": false,
           "content": {
@@ -31301,7 +31301,7 @@
             }
           }
         },
-        "x-usage-note": "查询十大流通股东披露的持仓，按股东全名精确匹配。`endDate` 为报告期下界，未进前十的持仓不在本接口覆盖范围内。"
+        "x-usage-note": "按股东全名查十大流通股东，`endDate` 是报告期下界。`holdAmount` 和 `holdChange` 按股，保留披露原值。当前请用 `calAvgPrice=0` 查持仓。均价选项可能返回业务码 1。"
       }
     },
     "/openapi/v1/stock/shareholder/classify/list": {
@@ -31769,7 +31769,7 @@
         "summary": "沪深港通持股明细（按实际覆盖的市场与日期查询）。",
         "operationId": "get_stock_shareholder_hk_hold",
         "x-scope": "stock.shareholder",
-        "description": "沪深港通持股明细（按实际覆盖的市场与日期查询）。\n\n优先使用 `00700.HK` 等港股代码并明确日期区间，按返回市场核实覆盖。持股数量变化不能直接换算买入金额。",
+        "description": "沪深港通持股明细（按实际覆盖的市场与日期查询）。\n\n按实际披露期核实持股数量。北向仅有部分股票和日期的记录，不能当作连续全市场样本。持股变化不能直接换算为买入金额。",
         "parameters": [
           {
             "name": "page",
@@ -31876,7 +31876,7 @@
             }
           }
         },
-        "x-usage-note": "优先使用 `00700.HK` 等港股代码并明确日期区间，按返回市场核实覆盖。持股数量变化不能直接换算买入金额。"
+        "x-usage-note": "按实际披露期核实持股数量。北向仅有部分股票和日期的记录，不能当作连续全市场样本。持股变化不能直接换算为买入金额。"
       },
       "post": {
         "tags": [
@@ -31885,7 +31885,7 @@
         "summary": "沪深港通持股明细（按实际覆盖的市场与日期查询）。",
         "operationId": "post_stock_shareholder_hk_hold",
         "x-scope": "stock.shareholder",
-        "description": "沪深港通持股明细（按实际覆盖的市场与日期查询）。\n\n优先使用 `00700.HK` 等港股代码并明确日期区间，按返回市场核实覆盖。持股数量变化不能直接换算买入金额。",
+        "description": "沪深港通持股明细（按实际覆盖的市场与日期查询）。\n\n按实际披露期核实持股数量。北向仅有部分股票和日期的记录，不能当作连续全市场样本。持股变化不能直接换算为买入金额。",
         "requestBody": {
           "required": false,
           "content": {
@@ -31933,7 +31933,7 @@
             }
           }
         },
-        "x-usage-note": "优先使用 `00700.HK` 等港股代码并明确日期区间，按返回市场核实覆盖。持股数量变化不能直接换算买入金额。"
+        "x-usage-note": "按实际披露期核实持股数量。北向仅有部分股票和日期的记录，不能当作连续全市场样本。持股变化不能直接换算为买入金额。"
       }
     },
     "/openapi/v1/stock/shareholder/hsgt-list": {
@@ -34198,7 +34198,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           {
             "name": "symbol",
@@ -34400,7 +34400,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           {
             "name": "symbol",
@@ -34517,7 +34517,7 @@
         "summary": "电影月票房（`tmt_bo_monthly`）。",
         "operationId": "get_tmt_bo_monthly",
         "x-scope": "tmt",
-        "description": "电影月票房（`tmt_bo_monthly`）。\n\n单月电影维度票房榜（`date` = 月初日期）。\n含 `listDate` 上映日期（原始字符串）和 `mRatio` 月度环比。\n\n按影期或统计周期核对票房覆盖。空响应不代表票房为零。",
+        "description": "电影月票房（`tmt_bo_monthly`）。\n\n单月电影维度票房榜（`date` = 月初日期）。\n含 `listDate` 上映日期（原始字符串）和 `mratio` 月度票房占比。\n\n按影期或统计周期核对票房覆盖。空响应不代表票房为零。",
         "parameters": [
           {
             "name": "page",
@@ -34602,7 +34602,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           {
             "name": "symbol",
@@ -34660,7 +34660,7 @@
         "summary": "电影月票房（`tmt_bo_monthly`）。",
         "operationId": "post_tmt_bo_monthly",
         "x-scope": "tmt",
-        "description": "电影月票房（`tmt_bo_monthly`）。\n\n单月电影维度票房榜（`date` = 月初日期）。\n含 `listDate` 上映日期（原始字符串）和 `mRatio` 月度环比。\n\n按影期或统计周期核对票房覆盖。空响应不代表票房为零。",
+        "description": "电影月票房（`tmt_bo_monthly`）。\n\n单月电影维度票房榜（`date` = 月初日期）。\n含 `listDate` 上映日期（原始字符串）和 `mratio` 月度票房占比。\n\n按影期或统计周期核对票房覆盖。空响应不代表票房为零。",
         "requestBody": {
           "required": false,
           "content": {
@@ -34719,7 +34719,7 @@
         "summary": "影院日票房（`tmt_bo_cinema`）。",
         "operationId": "get_tmt_bo_cinema",
         "x-scope": "tmt",
-        "description": "影院日票房（`tmt_bo_cinema`）。\n\n单日影院维度票房榜（按影院汇总，含 aud_count 观影人次 / att_ratio 上座率 /\nday_showcount 排片场次）。单位：元。\n\n过滤：`startDate` / `endDate` + `cName` 影院名称模糊匹配。\n\n按影期或统计周期核对票房覆盖。空响应不代表票房为零。",
+        "description": "影院日票房（`tmt_bo_cinema`）。\n\n单日影院维度票房榜（按影院汇总，含 aud_count 观影人次 / att_ratio 上座率 /\nday_showcount 排片场次）。单位：元。\n\n过滤：`startDate` / `endDate` + `cName` 影院名称模糊匹配。\n\n影院日票房按元，电影榜单按万元。影院名响应为 `cname`。现有服务可能忽略影院名过滤，须逐行核对。",
         "parameters": [
           {
             "name": "page",
@@ -34804,7 +34804,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           {
             "name": "symbol",
@@ -34853,7 +34853,7 @@
             }
           }
         },
-        "x-usage-note": "按影期或统计周期核对票房覆盖。空响应不代表票房为零。"
+        "x-usage-note": "影院日票房按元，电影榜单按万元。影院名响应为 `cname`。现有服务可能忽略影院名过滤，须逐行核对。"
       },
       "post": {
         "tags": [
@@ -34862,7 +34862,7 @@
         "summary": "影院日票房（`tmt_bo_cinema`）。",
         "operationId": "post_tmt_bo_cinema",
         "x-scope": "tmt",
-        "description": "影院日票房（`tmt_bo_cinema`）。\n\n单日影院维度票房榜（按影院汇总，含 aud_count 观影人次 / att_ratio 上座率 /\nday_showcount 排片场次）。单位：元。\n\n过滤：`startDate` / `endDate` + `cName` 影院名称模糊匹配。\n\n按影期或统计周期核对票房覆盖。空响应不代表票房为零。",
+        "description": "影院日票房（`tmt_bo_cinema`）。\n\n单日影院维度票房榜（按影院汇总，含 aud_count 观影人次 / att_ratio 上座率 /\nday_showcount 排片场次）。单位：元。\n\n过滤：`startDate` / `endDate` + `cName` 影院名称模糊匹配。\n\n影院日票房按元，电影榜单按万元。影院名响应为 `cname`。现有服务可能忽略影院名过滤，须逐行核对。",
         "requestBody": {
           "required": false,
           "content": {
@@ -34910,7 +34910,7 @@
             }
           }
         },
-        "x-usage-note": "按影期或统计周期核对票房覆盖。空响应不代表票房为零。"
+        "x-usage-note": "影院日票房按元，电影榜单按万元。影院名响应为 `cname`。现有服务可能忽略影院名过滤，须逐行核对。"
       }
     },
     "/openapi/v1/tmt/film-record": {
@@ -35006,7 +35006,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           {
             "name": "symbol",
@@ -35123,7 +35123,7 @@
         "summary": "全国电视剧备案（`tmt_teleplay_record`）。",
         "operationId": "get_tmt_teleplay_record",
         "x-scope": "tmt",
-        "description": "全国电视剧备案（`tmt_teleplay_record`）。\n\n电视剧备案登记表（许可证号 / 剧目名称 / 题材分类 / 类型 / 制作机构 / 集数 / 拍摄日期等）。\n所有业务字段为 TEXT，原样保存。\n\n过滤：`licenseKey` 精确许可证号 + `name` 剧目名模糊匹配。\n\n按实际备案月份核实覆盖。空响应不代表没有备案，历史备案不能当作本期新增。",
+        "description": "全国电视剧备案（`tmt_teleplay_record`）。\n\n电视剧备案登记表（许可证号 / 剧目名称 / 题材分类 / 类型 / 制作机构 / 集数 / 拍摄日期等）。\n所有业务字段为 TEXT，原样保存。\n\n过滤：`licenseKey` 精确许可证号 + `name` 剧目名模糊匹配。\n\n仅核实到历史样本。现有服务不支持日期筛选，需按返回的 reportDate 复核报备月。",
         "parameters": [
           {
             "name": "page",
@@ -35208,7 +35208,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           {
             "name": "symbol",
@@ -35257,7 +35257,7 @@
             }
           }
         },
-        "x-usage-note": "按实际备案月份核实覆盖。空响应不代表没有备案，历史备案不能当作本期新增。"
+        "x-usage-note": "仅核实到历史样本。现有服务不支持日期筛选，需按返回的 reportDate 复核报备月。"
       },
       "post": {
         "tags": [
@@ -35266,7 +35266,7 @@
         "summary": "全国电视剧备案（`tmt_teleplay_record`）。",
         "operationId": "post_tmt_teleplay_record",
         "x-scope": "tmt",
-        "description": "全国电视剧备案（`tmt_teleplay_record`）。\n\n电视剧备案登记表（许可证号 / 剧目名称 / 题材分类 / 类型 / 制作机构 / 集数 / 拍摄日期等）。\n所有业务字段为 TEXT，原样保存。\n\n过滤：`licenseKey` 精确许可证号 + `name` 剧目名模糊匹配。\n\n按实际备案月份核实覆盖。空响应不代表没有备案，历史备案不能当作本期新增。",
+        "description": "全国电视剧备案（`tmt_teleplay_record`）。\n\n电视剧备案登记表（许可证号 / 剧目名称 / 题材分类 / 类型 / 制作机构 / 集数 / 拍摄日期等）。\n所有业务字段为 TEXT，原样保存。\n\n过滤：`licenseKey` 精确许可证号 + `name` 剧目名模糊匹配。\n\n仅核实到历史样本。现有服务不支持日期筛选，需按返回的 reportDate 复核报备月。",
         "requestBody": {
           "required": false,
           "content": {
@@ -35314,7 +35314,7 @@
             }
           }
         },
-        "x-usage-note": "按实际备案月份核实覆盖。空响应不代表没有备案，历史备案不能当作本期新增。"
+        "x-usage-note": "仅核实到历史样本。现有服务不支持日期筛选，需按返回的 reportDate 复核报备月。"
       }
     },
     "/openapi/v1/tmt/twincome": {
@@ -35325,7 +35325,7 @@
         "summary": "台湾电子产品月营收合计（`tmt_twincome`）。",
         "operationId": "get_tmt_twincome",
         "x-scope": "tmt",
-        "description": "台湾电子产品月营收合计（`tmt_twincome`）。\n\n台湾电子产品分类营收月度数据，`date` 格式 `YYYYMM`（VARCHAR 字符串比较）。\n`item` 为产品代码（`8001` 合计 / `8002` 子分类等）。\n\n按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。",
+        "description": "台湾电子产品月营收合计（`tmt_twincome`）。\n\n台湾电子产品分类营收月度数据，`date` 格式 `YYYYMM`（VARCHAR 字符串比较）。\n`item` 为产品代码（按原始代码精确查询）。\n\n按月份和产品核实。现有服务按原始报告期字符串比较，截止月可能查不全。",
         "parameters": [
           {
             "name": "page",
@@ -35410,7 +35410,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           {
             "name": "symbol",
@@ -35459,7 +35459,7 @@
             }
           }
         },
-        "x-usage-note": "按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。"
+        "x-usage-note": "按月份和产品核实。现有服务按原始报告期字符串比较，截止月可能查不全。"
       },
       "post": {
         "tags": [
@@ -35468,7 +35468,7 @@
         "summary": "台湾电子产品月营收合计（`tmt_twincome`）。",
         "operationId": "post_tmt_twincome",
         "x-scope": "tmt",
-        "description": "台湾电子产品月营收合计（`tmt_twincome`）。\n\n台湾电子产品分类营收月度数据，`date` 格式 `YYYYMM`（VARCHAR 字符串比较）。\n`item` 为产品代码（`8001` 合计 / `8002` 子分类等）。\n\n按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。",
+        "description": "台湾电子产品月营收合计（`tmt_twincome`）。\n\n台湾电子产品分类营收月度数据，`date` 格式 `YYYYMM`（VARCHAR 字符串比较）。\n`item` 为产品代码（按原始代码精确查询）。\n\n按月份和产品核实。现有服务按原始报告期字符串比较，截止月可能查不全。",
         "requestBody": {
           "required": false,
           "content": {
@@ -35516,7 +35516,7 @@
             }
           }
         },
-        "x-usage-note": "按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。"
+        "x-usage-note": "按月份和产品核实。现有服务按原始报告期字符串比较，截止月可能查不全。"
       }
     },
     "/openapi/v1/tmt/twincome-detail": {
@@ -35527,7 +35527,7 @@
         "summary": "台湾电子月营收明细（`tmt_twincome_detail`）。",
         "operationId": "get_tmt_twincome_detail",
         "x-scope": "tmt",
-        "description": "台湾电子月营收明细（`tmt_twincome_detail`）。\n\n细化到公司代码 `symbol` 的月度营收 + 合并营业收入。\n`date` 格式 `YYYYMM`。\n\n按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。",
+        "description": "台湾电子月营收明细（`tmt_twincome_detail`）。\n\n细化到公司代码 `symbol` 的月度营收 + 合并营业收入。\n`date` 格式 `YYYYMM`。\n\n按月份、产品和公司核实。现有服务按原始报告期字符串比较，截止月可能查不全。",
         "parameters": [
           {
             "name": "page",
@@ -35612,7 +35612,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           {
             "name": "symbol",
@@ -35661,7 +35661,7 @@
             }
           }
         },
-        "x-usage-note": "按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。"
+        "x-usage-note": "按月份、产品和公司核实。现有服务按原始报告期字符串比较，截止月可能查不全。"
       },
       "post": {
         "tags": [
@@ -35670,7 +35670,7 @@
         "summary": "台湾电子月营收明细（`tmt_twincome_detail`）。",
         "operationId": "post_tmt_twincome_detail",
         "x-scope": "tmt",
-        "description": "台湾电子月营收明细（`tmt_twincome_detail`）。\n\n细化到公司代码 `symbol` 的月度营收 + 合并营业收入。\n`date` 格式 `YYYYMM`。\n\n按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。",
+        "description": "台湾电子月营收明细（`tmt_twincome_detail`）。\n\n细化到公司代码 `symbol` 的月度营收 + 合并营业收入。\n`date` 格式 `YYYYMM`。\n\n按月份、产品和公司核实。现有服务按原始报告期字符串比较，截止月可能查不全。",
         "requestBody": {
           "required": false,
           "content": {
@@ -35718,7 +35718,7 @@
             }
           }
         },
-        "x-usage-note": "按月份核实营收覆盖。缺失值不得按零处理，汇总与明细需分别核对。"
+        "x-usage-note": "按月份、产品和公司核实。现有服务按原始报告期字符串比较，截止月可能查不全。"
       }
     },
     "/openapi/v1/whoami": {
@@ -36388,7 +36388,7 @@
           },
           "quarter": {
             "type": "string",
-            "description": "季度（fund-sales-vol，如 \"1\"/\"2\"/\"3\"/\"4\" 或 \"Q1\"/...）。"
+            "description": "基金销售季度按原值精确匹配，传 Q1、Q2、Q3 或 Q4。"
           },
           "startDate": {
             "type": "string",
@@ -36469,7 +36469,7 @@
             "format": "int64",
             "description": "日期 （JSON 为 Unix epoch 毫秒时间戳）"
           },
-          "cName": {
+          "cname": {
             "type": "string",
             "description": "影院名称"
           },
@@ -36494,7 +36494,7 @@
             "type": "number",
             "description": "平均票价"
           },
-          "pPc": {
+          "ppc": {
             "type": "number",
             "description": "单场人次"
           },
@@ -36535,7 +36535,7 @@
             "format": "int32",
             "description": "上映天数"
           },
-          "pPc": {
+          "ppc": {
             "type": "integer",
             "format": "int32",
             "description": "场均人次"
@@ -36546,7 +36546,7 @@
           },
           "upRatio": {
             "type": "number",
-            "description": "排片占比"
+            "description": "票房环比变化（%）"
           },
           "rank": {
             "type": "integer",
@@ -36583,9 +36583,9 @@
           "listDay": {
             "type": "integer",
             "format": "int32",
-            "description": "上映天数"
+            "description": "月内上映天数"
           },
-          "pPc": {
+          "ppc": {
             "type": "integer",
             "format": "int32",
             "description": "场均人次"
@@ -36594,9 +36594,9 @@
             "type": "number",
             "description": "口碑指数"
           },
-          "mRatio": {
+          "mratio": {
             "type": "number",
-            "description": "月度环比"
+            "description": "月度票房占比（%）"
           },
           "rank": {
             "type": "integer",
@@ -36635,7 +36635,7 @@
             "format": "int32",
             "description": "上映天数"
           },
-          "pPc": {
+          "ppc": {
             "type": "integer",
             "format": "int32",
             "description": "场均人次"
@@ -36646,7 +36646,7 @@
           },
           "upRatio": {
             "type": "number",
-            "description": "排片占比"
+            "description": "票房环比变化（%）"
           },
           "rank": {
             "type": "integer",
@@ -36918,11 +36918,11 @@
             "type": "string",
             "description": "股票名称"
           },
-          "oCode": {
+          "ocode": {
             "type": "string",
             "description": "原代码（精选层 / 老三板）"
           },
-          "nCode": {
+          "ncode": {
             "type": "string",
             "description": "新代码（北交所）"
           },
@@ -36994,63 +36994,63 @@
             "type": "string",
             "description": "报告类型：`\"1\"` 合并 / `\"2\"` 母公司 / etc.（详见 `StockFinancialForm.reportType`）。"
           },
-          "cFrSaleSg": {
+          "cfrSaleSg": {
             "type": "number",
             "description": "销售商品、提供劳务收到的现金（元）。经营活动现金流入主项。"
           },
-          "cPaidGoodsS": {
+          "cpaidGoodsS": {
             "type": "number",
             "description": "购买商品、接受劳务支付的现金（元）。经营活动现金流出主项。"
           },
-          "cPaidToForEmpl": {
+          "cpaidToForEmpl": {
             "type": "number",
             "description": "支付给职工以及为职工支付的现金（元）。"
           },
-          "cPaidForTaxes": {
+          "cpaidForTaxes": {
             "type": "number",
             "description": "支付的各项税费（元）。"
           },
-          "nCashflowAct": {
+          "ncashflowAct": {
             "type": "number",
             "description": "经营活动产生的现金流量净额（元）。\n\n`> 0` 主营造血能力强；`< 0` 经营性失血需警惕。"
           },
-          "cPayAcqConstFiolta": {
+          "cpayAcqConstFiolta": {
             "type": "number",
             "description": "购建固定资产、无形资产和其他长期资产支付的现金（CapEx，元）。"
           },
-          "cRecpReturnInvest": {
+          "crecpReturnInvest": {
             "type": "number",
             "description": "收回投资收到的现金（元）。"
           },
-          "cPaidInvest": {
+          "cpaidInvest": {
             "type": "number",
             "description": "投资支付的现金（元）。"
           },
-          "nCashflowInvAct": {
+          "ncashflowInvAct": {
             "type": "number",
             "description": "投资活动产生的现金流量净额（元）。\n\n成长期公司一般为负（持续投入扩张），成熟期可能转正。"
           },
-          "cRecpBorrow": {
+          "crecpBorrow": {
             "type": "number",
             "description": "取得借款收到的现金（元）。"
           },
-          "cRecpCapContrib": {
+          "crecpCapContrib": {
             "type": "number",
             "description": "吸收投资收到的现金（增发 / 配股，元）。"
           },
-          "cPayDistDpcpIntExp": {
+          "cpayDistDpcpIntExp": {
             "type": "number",
             "description": "分配股利、利润或偿付利息支付的现金（元）。"
           },
-          "nCashFlowsFncAct": {
+          "ncashFlowsFncAct": {
             "type": "number",
             "description": "筹资活动产生的现金流量净额（元）。\n\n融资型 vs 还债型 → 正负反映融资节奏。"
           },
-          "cCashEquBegPeriod": {
+          "ccashEquBegPeriod": {
             "type": "number",
             "description": "期初现金及现金等价物余额（元）。"
           },
-          "cCashEquEndPeriod": {
+          "ccashEquEndPeriod": {
             "type": "number",
             "description": "期末现金及现金等价物余额（元）。三大活动净额之和反映在此。"
           },
@@ -37887,7 +37887,7 @@
           },
           "csName": {
             "type": "string",
-            "description": "ETF 中文名（cs_name）"
+            "description": "基金简称，对应 cs_name。"
           },
           "extName": {
             "type": "string",
@@ -37895,7 +37895,7 @@
           },
           "cname": {
             "type": "string",
-            "description": "简称"
+            "description": "基金全称，对应 c_name。"
           },
           "indexCode": {
             "type": "string",
@@ -38190,7 +38190,7 @@
             "type": "number",
             "description": "利润总额（元）。"
           },
-          "nIncome": {
+          "nincome": {
             "type": "number",
             "description": "净利润（归母）。"
           },
@@ -38369,23 +38369,23 @@
             "type": "number",
             "description": "营业收入同比 %"
           },
-          "qEps": {
+          "qeps": {
             "type": "number",
             "description": "单季度 EPS"
           },
-          "qRoe": {
+          "qroe": {
             "type": "number",
             "description": "单季度 ROE"
           },
-          "qNetprofitMargin": {
+          "qnetprofitMargin": {
             "type": "number",
             "description": "单季度净利率"
           },
-          "qNetprofitYoy": {
+          "qnetprofitYoy": {
             "type": "number",
             "description": "单季度净利同比"
           },
-          "qOcfToOr": {
+          "qocfToOr": {
             "type": "number",
             "description": "单季度经营现金流 / 营业收入"
           }
@@ -38434,11 +38434,11 @@
             "type": "string",
             "description": "业绩预告类型：\n\n- \"预增\"、\"略增\"、\"续盈\"、\"扭亏\"\n\n- \"预减\"、\"略减\"、\"续亏\"、\"首亏\"\n\n- \"不确定\""
           },
-          "pChangeMin": {
+          "pchangeMin": {
             "type": "number",
             "description": "预告净利润变动幅度下限（%，可为负）。"
           },
-          "pChangeMax": {
+          "pchangeMax": {
             "type": "number",
             "description": "预告净利润变动幅度上限（%）。"
           },
@@ -39084,11 +39084,11 @@
           },
           "fundScale": {
             "type": "number",
-            "description": "公募基金保有规模（亿元）"
+            "description": "股票及混合公募基金保有规模（亿元）"
           },
           "scale": {
             "type": "number",
-            "description": "总保有规模（亿元）"
+            "description": "非货币市场公募基金保有规模（亿元）"
           },
           "rank": {
             "type": "integer",
@@ -41429,11 +41429,11 @@
             "type": "number",
             "description": "利润总额"
           },
-          "nIncome": {
+          "nincome": {
             "type": "number",
             "description": "净利润"
           },
-          "nIncomeAttrP": {
+          "nincomeAttrP": {
             "type": "number",
             "description": "归母净利润"
           },
@@ -43261,16 +43261,16 @@
             "x-doc-source": "tushare:opt_basic"
           },
           "sMonthDate": {
-            "type": "integer",
-            "format": "int64",
+            "type": "string",
             "description": "结算月 （输出格式 `yyyy-MM`）",
-            "x-doc-source": "tushare:opt_basic"
+            "x-doc-source": "tushare:opt_basic",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
           },
           "maturityDate": {
-            "type": "integer",
-            "format": "int64",
+            "type": "string",
             "description": "到期日 （输出格式 `yyyy-MM-dd`）",
-            "x-doc-source": "tushare:opt_basic"
+            "x-doc-source": "tushare:opt_basic",
+            "format": "date"
           },
           "listPrice": {
             "type": "number",
@@ -43278,28 +43278,28 @@
             "x-doc-source": "tushare:opt_basic"
           },
           "listDate": {
-            "type": "integer",
-            "format": "int64",
+            "type": "string",
             "description": "开始交易日期 （输出格式 `yyyy-MM-dd`）",
-            "x-doc-source": "tushare:opt_basic"
+            "x-doc-source": "tushare:opt_basic",
+            "format": "date"
           },
           "delistDate": {
-            "type": "integer",
-            "format": "int64",
+            "type": "string",
             "description": "最后交易日期 （输出格式 `yyyy-MM-dd`）",
-            "x-doc-source": "tushare:opt_basic"
+            "x-doc-source": "tushare:opt_basic",
+            "format": "date"
           },
           "lastEdate": {
-            "type": "integer",
-            "format": "int64",
+            "type": "string",
             "description": "最后行权日期 （输出格式 `yyyy-MM-dd`）",
-            "x-doc-source": "tushare:opt_basic"
+            "x-doc-source": "tushare:opt_basic",
+            "format": "date"
           },
           "lastDdate": {
-            "type": "integer",
-            "format": "int64",
+            "type": "string",
             "description": "最后交割日期 （输出格式 `yyyy-MM-dd`）",
-            "x-doc-source": "tushare:opt_basic"
+            "x-doc-source": "tushare:opt_basic",
+            "format": "date"
           },
           "quoteUnit": {
             "type": "string",
@@ -43310,6 +43310,12 @@
             "type": "string",
             "description": "最小价格波幅",
             "x-doc-source": "tushare:opt_basic"
+          },
+          "smonthDate": {
+            "type": "string",
+            "description": "结算月兼容字段，与 sMonthDate 表示同一月份，勿重复计数。",
+            "x-doc-source": "tushare:opt_basic",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
           }
         }
       },
@@ -43855,7 +43861,7 @@
         "properties": {
           "holder": {
             "type": "string",
-            "description": "股东名（中文，**精确匹配全称**，与 find-stocks 的模糊匹配不同）。**必填**。\n\n支持英文逗号分隔多个（并集 IN 查询）。\n例如 `\"中央汇金资产管理有限责任公司\"` / `\"社保基金一零一组合,社保基金一零八组合\"`。\n全称可从 find-stocks 结果或 `classify/list` 字典获得。"
+            "description": "精确匹配股东全名，英文逗号分隔多个时取并集。可从 classify/list 核对全名。"
           },
           "endDate": {
             "type": "string",
@@ -43864,7 +43870,7 @@
           "calAvgPrice": {
             "type": "integer",
             "format": "int32",
-            "description": "是否计算均价。\n\n- `0` —— 不计算均价（默认，速度快）\n\n- `1` —— 计算均价（基于报告期内 K 线，耗时增加）"
+            "description": "默认 0，只查持仓。1 另查当季市场买入均价，无法据此推算股东买入成本。"
           }
         },
         "description": "按全名查询十大流通股东持仓明细。",
@@ -45452,7 +45458,7 @@
           "klineType": {
             "type": "integer",
             "format": "int32",
-            "description": "K 线周期（`com.common.enums.StockKLineType`）：`11`=日 / `12`=周 / `13`=月。"
+            "description": "形态代码，4 为 W 双底。周期由请求字段 lineType 指定。"
           },
           "data": {
             "type": "array",
@@ -45460,7 +45466,7 @@
               "type": "object",
               "additionalProperties": {}
             },
-            "description": "形态特征点序列，每项是一个 key-value map，键随形态类型不同而异。\n\n例如 W 底形态可能含：\n\n- `\"leftBottom\"` —— 左底点（含 tradeDate / price）\n\n- `\"rightBottom\"` —— 右底点\n\n- `\"neckline\"` —— 颈线价\n\n- `\"confidence\"` —— 置信度评分（0~1）\n\n- `\"breakout\"` —— 突破点（如已突破颈线）\n\n调用方按形态类型解析具体字段。"
+            "description": "W 双底特征序列。leftBottomIndex、rightBottomIndex 和 breakoutIndex 为窗口内下标，confidence 是 0 至 100 分的规则评分，不能解释为上涨概率。"
           }
         },
         "description": "K 线形态识别响应模型。"
@@ -46189,14 +46195,14 @@
             "description": "股票中文简称，如 `\"贵州茅台\"`。"
           },
           "annDate": {
-            "type": "integer",
-            "format": "int64",
-            "description": "公告日期。 （输出格式 `yyyy-MM-dd`）"
+            "type": "string",
+            "description": "公告日期。 （输出格式 `yyyy-MM-dd`）",
+            "format": "date"
           },
           "endDate": {
-            "type": "integer",
-            "format": "int64",
-            "description": "报告期截止日（季末日）。 （输出格式 `yyyy-MM-dd`）"
+            "type": "string",
+            "description": "报告期截止日（季末日）。 （输出格式 `yyyy-MM-dd`）",
+            "format": "date"
           },
           "holderName": {
             "type": "string",
@@ -46204,7 +46210,7 @@
           },
           "holdAmount": {
             "type": "string",
-            "description": "持股数量（万股，字符串以避免精度问题）。"
+            "description": "持股数量（股），十进制字符串。"
           },
           "holdRatio": {
             "type": "string",
@@ -46216,19 +46222,19 @@
           },
           "holdChange": {
             "type": "string",
-            "description": "持股变动数量（万股）。\n\n- 正数 —— 增持\n\n- 负数 —— 减持\n\n- `\"0\"` —— 持仓未变\n\n- 空 —— 新进 / 退出（与上一报告期对比）"
+            "description": "持股变动数量（股），十进制字符串，正数为增加，负数为减少。缺报与零分开，保留披露原值。"
           },
           "holderType": {
             "type": "string",
-            "description": "股东类型代码。\n\n- `\"G\"` —— 国资\n\n- `\"P\"` —— 个人\n\n- `\"C\"` —— 公司\n\n- `\"F\"` —— 境外"
+            "description": "股东类型，按披露原文返回，例如“投资公司”。"
           },
           "holderCategory": {
             "type": "string",
-            "description": "股东类别（中文细分）。\n\n例如 `\"社保\"` / `\"汇金\"` / `\"公募基金\"` / `\"私募基金\"` / `\"QFII\"` / `\"险资\"` / `\"信托\"`。"
+            "description": "此接口的持仓分类为“流动股东”。"
           },
           "averagePrice": {
             "type": "string",
-            "description": "报告期内平均买入成本估算（元，字符串）。\n\n仅当请求 `calAvgPrice=1` 时才有值；基于该报告期内 K 线均价反推。"
+            "description": "可选的股票季度市场买入均价（元/股），由资金流的买入金额和数量估算，不能当作该股东成交成本。"
           }
         },
         "description": "股东持仓明细响应模型。"
@@ -47524,7 +47530,7 @@
           },
           "item": {
             "type": "string",
-            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），如 `8001` 合计 / `8002` 子分类。"
+            "description": "台湾电子产品代码（仅 twincome / twincome-detail 端点用，可空），按原始代码精确查询。"
           },
           "symbol": {
             "type": "string",
@@ -47568,7 +47574,7 @@
           },
           "item": {
             "type": "string",
-            "description": "产品代码（8001/8002 等）"
+            "description": "产品原始代码"
           },
           "opIncome": {
             "type": "string",
