@@ -67,3 +67,11 @@ class WireTests(unittest.TestCase):
         for text in (json.dumps(SPEC, ensure_ascii=False), FULL, QUICK, SKILL):
             for bad in ("GBP/CHF，可选，默认全部", "非货基亿元", "变动万股", "季度（fund-sales-vol，如"):
                 self.assertNotIn(bad, text, bad)
+
+    def test_public_holder_and_screening_instructions(self) -> None:
+        self.assertNotIn("全称从 `find-stocks` 响应", SKILL)
+        self.assertNotIn("全称可从 find-stocks 结果", FULL)
+        self.assertNotIn("基于报告期内 K 线", FULL)
+        self.assertIn("find-stocks` 只返回股票信息", SKILL)
+        for text in (FULL, QUICK):
+            self.assertIn("核对返回的 `cname`", text)

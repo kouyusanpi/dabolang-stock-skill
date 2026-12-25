@@ -1009,6 +1009,8 @@ form: `TmtQueryForm` (分页) · 单周电影维度票房榜（`date` = 周一�
 form: `TmtQueryForm` (分页) · 单月电影维度票房榜（`date` = 月初日期），含 `listDate` 上映日期 + `mratio` 月度票房占比。`startDate` / `endDate` 用 `YYYYMMDD`
 
 ### `POST /openapi/v1/tmt/bo-cinema` — 影院日票房
+
+> 当前服务可能忽略影院名称筛选。请逐行核对返回的 `cname`，未匹配的行不可计入目标影院。
 form: `TmtQueryForm` (分页) · 单日影院维度票房榜（aud_count 观影人次 / att_ratio 上座率 / day_showcount 排片场次，单位元）。过滤：`startDate` / `endDate`（`YYYYMMDD`）+ `cName` 影院名模糊
 
 ### `POST /openapi/v1/tmt/film-record` — 全国电影剧本备案

@@ -1781,7 +1781,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **对 `fund/etf/share-history` 的 `totalShare`/`totalSize` 当万份/万元处理**——`totalShare` 是**份**，`totalSize` 是**元**，没有做万换算；计算规模时 `÷ 1e8 = 亿元`
 - ❌ **对 `fund/portfolio` 用 `tsCode` 字段取持仓个股代码**——该端点响应中 **`tsCode` = 基金代码**（如 `"110011.OF"`），**持仓股票代码在 `symbol` 字段**（如 `"300750.SZ"`）；跨调 `indicator/last/by-codes` 或 `kline/daily` 获取持仓股行情时，传 `symbol` 值，不要传 `tsCode`；两字段并存于同一行，混用会用基金代码查股票 K 线→永远返空
 - ❌ **对 `fund/portfolio`（基金持仓）的 `mkv` 和 `amount` 用错单位**——`mkv`（持仓市值）单位是**元**（不是万元/千元！）；`amount`（持仓量）单位是**股**（不是手/万股！）；展示市值时 `mkv ÷ 1e8 = 亿元`；展示持仓量时 `amount ÷ 100 = 手`
-- ❌ **向 `holder/holdings` 传 `holderName` 字段**——该端点的请求参数字段名是 **`holder`**（不是 `holderName`！），且要求传**完整全称**（如 `"全国社会保障基金理事会"`）；`holderName` 是响应字段名，不是请求字段名；传 `holderName` 静默被忽略 → 无数据；全称从 `find-stocks` 响应的 `holderName` 字段取（`find-stocks` 输入接受简称模糊匹配）
+- `holder/holdings` 请求要用 `holder` 传股东全称。只传 `holderName` 会因缺少 `holder` 返回 `code=2`。`find-stocks` 只返回股票信息。请从 `shareholder/classify/list` 或公开披露中核实股东全称。
 - `holder/holdings` 的持股量及变动均按股，按十进制字符串读取。均价只能作为市场参考。
 - ❌ **用 `fund/manager/list` 的 `endDate == null` 判断基金经理是否在任**——在任经理 `endDate` 是**空字符串 `""`**（不是 null），判断在任条件是 `endDate.trim() === ""` 或 `!endDate`
 - ❌ **把 `fund/list`（公募基金列表）的日期字段当毫秒时间戳处理**——`fund/list` 的 `foundDate`/`issueDate`/`purcStartdate`/`redmStartdate` 等日期字段均是 **YYYYMMDD 字符串**（不是毫秒时间戳），与 `fund/etf/kline/daily`（ms）/ `fund/etf/share-history`（ms）等 ETF 相关端点完全不同；场外基金 `listDate` 通常为 null 也不是 ms
