@@ -1,6 +1,6 @@
 # yyqdata OpenAPI v1 数据说明
 
-v3.10.1 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
+v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
 
 按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。
 
@@ -423,7 +423,7 @@ Scope: stock.kline（含 K 线、复权因子、多周期涨跌幅）。
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `tsCode` | 字符串 | 命中此形态的股票代码（带交易所后缀），如 `"600519.SH"`。 |
-| `kLineType` | 整数 | K 线周期（`com.common.enums.StockKLineType`）：`11`=日 / `12`=周 / `13`=月。 |
+| `klineType` | 整数 | K 线周期（`com.common.enums.StockKLineType`）：`11`=日 / `12`=周 / `13`=月。 |
 | `data` | 数组<Map> | 形态特征点序列，每项是一个 key-value map，键随形态类型不同而异。<br>例如 W 底形态可能含：<br>- `"leftBottom"` —— 左底点（含 tradeDate / price）<br>- `"rightBottom"` —— 右底点<br>- `"neckline"` —— 颈线价<br>- `"confidence"` —— 置信度评分（0~1）<br>- `"breakout"` —— 突破点（如已突破颈线）<br>调用方按形态类型解析具体字段。 |
 
 <a id="ep-stock-kline-weekly-monthly"></a>
@@ -1342,6 +1342,7 @@ tsCode 是申万行业代码（如 801010.SI 农林牧渔）。
 | `close` | 数值(decimal) | 收盘价 |
 | `pctChg` | 数值(decimal) | 涨跌幅百分比 |
 | `totalMv` | 数值(decimal) | 总市值 |
+| `details` | 数组 | 成分股明细，含代码、名称、收盘价、涨跌幅和总市值。 |
 
 <a id="ep-stock-index-dailybasic"></a>
 
@@ -2023,7 +2024,9 @@ A 股 1 分钟历史 K 线（本地库 `stock_candles_minutes`，2016-08 起）�
 
 <a id="ep-stock-financial-dividend"></a>
 
-### `/openapi/v1/stock/financial/dividend` — 分红派息历史（送股 / 转股 / 现金分红 / 除权除息日 / 分红税）。
+### `/openapi/v1/stock/financial/dividend`
+
+> cashDiv 为税后每股分红，cashDivTax 为税前每股分红，单位为元。 — 分红派息历史（送股 / 转股 / 现金分红 / 除权除息日 / 分红税）。
 
 **方法** GET/POST · **scope** `stock.financial` · **请求 form** `StockDividendForm`（分页） · **响应 data** `List<StockDividendModel>`
 
@@ -2046,8 +2049,8 @@ A 股 1 分钟历史 K 线（本地库 `stock_candles_minutes`，2016-08 起）�
 | `stkDiv` | 数值(decimal) | 每股送股(股) |
 | `stkBoRate` | 数值(decimal) | 每股转增(股) |
 | `stkCoRate` | 数值(decimal) | 每股配股(股) |
-| `cashDiv` | 数值(decimal) | 每股分红(税前)(元) |
-| `cashDivTax` | 数值(decimal) | 每股分红(税后)(元) |
+| `cashDiv` | 数值(decimal) | 税后每股分红（元）。 |
+| `cashDivTax` | 数值(decimal) | 税前每股分红（元）。 |
 | `recordDate` | 字符串 | 股权登记日 |
 | `exDate` | 字符串 | 除权除息日 |
 | `payDate` | 字符串 | 派息日 |
@@ -2223,7 +2226,9 @@ pChangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。
 
 <a id="ep-stock-research-report-rc"></a>
 
-### `/openapi/v1/stock/research/report-rc` — 券商盈利预测 + 评级 + 目标价（`stock_report_rc`）。
+### `/openapi/v1/stock/research/report-rc`
+
+> 营业收入、营业利润、利润总额和净利润预测均为万元。 — 券商盈利预测 + 评级 + 目标价（`stock_report_rc`）。
 
 **方法** GET/POST · **scope** `stock.research` · **请求 form** `ResearchQueryForm`（分页） · **响应 data** `List<ReportRcModel>`
 
@@ -2261,10 +2266,10 @@ pChangeMin/Max（净利润变动区间 %）+ 业绩变动原因摘要。
 | `orgName` | 字符串 | 研究机构 |
 | `authorName` | 字符串 | 作者 |
 | `quarter` | 字符串 | 预测季度（如 `"2024Q4"`） |
-| `opRt` | 数值(decimal) | 营业收入预测（亿元） |
-| `opPr` | 数值(decimal) | 营业利润预测（亿元） |
-| `tp` | 数值(decimal) | 利润总额预测（亿元） |
-| `np` | 数值(decimal) | 净利润预测（亿元） |
+| `opRt` | 数值(decimal) | 营业收入预测（万元）。 |
+| `opPr` | 数值(decimal) | 营业利润预测（万元）。 |
+| `tp` | 数值(decimal) | 利润总额预测（万元）。 |
+| `np` | 数值(decimal) | 净利润预测（万元）。 |
 | `eps` | 数值(decimal) | 每股收益预测（元） |
 | `pe` | 数值(decimal) | 预测市盈率 |
 | `rd` | 数值(decimal) | 股息率预测（%） |
@@ -2990,7 +2995,9 @@ tradeDate 或 tsCode 至少传一个。
 
 <a id="ep-stock-market-tdx-daily"></a>
 
-### `/openapi/v1/stock/market/tdx-daily` — 通达信板块日行情（`stock_tdx_daily`）。
+### `/openapi/v1/stock/market/tdx-daily`
+
+> 总股本与流通股本按亿股，市值按亿元。bmBuyNet 为主买净额，bmNet 为主力净额，不用于判断北向资金。 — 通达信板块日行情（`stock_tdx_daily`）。
 
 **方法** GET/POST · **scope** `stock.plate` · **请求 form** `MarketExtQueryForm`（分页） · **响应 data** `List<TdxDailyModel>`
 
@@ -3040,14 +3047,14 @@ tradeDate 或 tsCode 至少传一个。
 | `mtd` | 数值(decimal) | 月初至今涨幅(%) |
 | `ytd` | 数值(decimal) | 年初至今涨幅(%) |
 | `return1Year` | 数值(decimal) | 一年涨幅(%) |
-| `floatMv` | 数值(decimal) | 流通市值 |
-| `abTotalMv` | 数值(decimal) | AB 股总市值 |
-| `floatShare` | 数值(decimal) | 流通股本 |
-| `totalShare` | 数值(decimal) | 总股本 |
-| `bmBuyNet` | 数值(decimal) | 北向资金净买入额 |
-| `bmBuyRatio` | 数值(decimal) | 北向资金买入占比(%) |
-| `bmNet` | 数值(decimal) | 北向资金净流入 |
-| `bmRatio` | 数值(decimal) | 北向资金流入占比(%) |
+| `floatMv` | 数值(decimal) | 流通市值（亿元）。 |
+| `abTotalMv` | 数值(decimal) | AB 股总市值（亿元）。 |
+| `floatShare` | 数值(decimal) | 流通股本（亿股）。 |
+| `totalShare` | 数值(decimal) | 总股本（亿股）。 |
+| `bmBuyNet` | 数值(decimal) | 主买净额（元）。 |
+| `bmBuyRatio` | 数值(decimal) | 主买净额占比（%）。 |
+| `bmNet` | 数值(decimal) | 主力净额。 |
+| `bmRatio` | 数值(decimal) | 主力净额占比（%）。 |
 
 <a id="ep-stock-market-tdx-member"></a>
 
@@ -3081,7 +3088,9 @@ tradeDate 或 tsCode 至少传一个。
 
 <a id="ep-stock-market-ci-daily"></a>
 
-### `/openapi/v1/stock/market/ci-daily` — 中信行业指数日行情（`stock_ci_daily`）。
+### `/openapi/v1/stock/market/ci-daily`
+
+> 成交量按万股，成交额按万元。 — 中信行业指数日行情（`stock_ci_daily`）。
 
 **方法** GET/POST · **scope** `stock.plate` · **请求 form** `MarketExtQueryForm`（分页） · **响应 data** `List<CiDailyModel>`
 
@@ -3113,8 +3122,8 @@ tradeDate 或 tsCode 至少传一个。
 | `preClose` | 数值(decimal) | 昨收价 |
 | `change` | 数值(decimal) | 涨跌额 |
 | `pctChange` | 数值(decimal) | 涨跌幅(%) |
-| `vol` | 数值(decimal) | 成交量 |
-| `amount` | 数值(decimal) | 成交额 |
+| `vol` | 数值(decimal) | 成交量（万股）。 |
+| `amount` | 数值(decimal) | 成交额（万元）。 |
 
 <a id="ep-stock-market-ci-index-member"></a>
 
@@ -3400,7 +3409,9 @@ tradeDate 或 tsCode 至少传一个。
 
 <a id="ep-stock-market-hm-detail"></a>
 
-### `/openapi/v1/stock/market/hm-detail` — 游资交易明细（`stock_hm_detail`）。
+### `/openapi/v1/stock/market/hm-detail`
+
+> 买入、卖出和净买入金额按元。 — 游资交易明细（`stock_hm_detail`）。
 
 **方法** GET/POST · **scope** `stock.lhb` · **请求 form** `MarketExtQueryForm`（分页） · **响应 data** `List<HmDetailModel>`
 
@@ -3427,9 +3438,9 @@ tradeDate 或 tsCode 至少传一个。
 | `tradeDate` | 整数(int64) | 交易日 （JSON 为 Unix epoch 毫秒时间戳） |
 | `tsCode` | 字符串 | TS 代码 |
 | `tsName` | 字符串 | 股票名称 |
-| `buyAmount` | 数值(decimal) | 买入金额 |
-| `sellAmount` | 数值(decimal) | 卖出金额 |
-| `netAmount` | 数值(decimal) | 净买卖额 |
+| `buyAmount` | 数值(decimal) | 买入金额（元）。 |
+| `sellAmount` | 数值(decimal) | 卖出金额（元）。 |
+| `netAmount` | 数值(decimal) | 净买入额（元）。 |
 | `hmName` | 字符串 | 游资名称 |
 | `hmOrgs` | 字符串 | 关联机构（营业部 / 席位） |
 | `tag` | 字符串 | 游资标签 |
@@ -3557,7 +3568,9 @@ tradeDate 或 tsCode 至少传一个。
 
 <a id="ep-stock-market-mainboard"></a>
 
-### `/openapi/v1/stock/market/mainboard` — 大盘整体行情 + 资金流（沪深合并）。
+### `/openapi/v1/stock/market/mainboard`
+
+> 大盘各档净流入金额均为元，转为亿元除以一亿。 — 大盘整体行情 + 资金流（沪深合并）。
 
 **方法** GET/POST · **scope** `stock.moneyflow` · **请求 form** `StockMarketQueryForm`（分页） · **响应 data** `List<MainboardMarketDataModel>`
 
@@ -3586,15 +3599,15 @@ tradeDate 或 tsCode 至少传一个。
 | `pctChangeSh` | 数值(decimal) | 上证综指当日涨跌幅（%）。 |
 | `closeSz` | 数值(decimal) | 深证成指收盘点位。 |
 | `pctChangeSz` | 数值(decimal) | 深证成指当日涨跌幅（%）。 |
-| `netAmount` | 数值(decimal) | 全市场主力净流入（亿元）。`> 0` 主力净买入。 |
+| `netAmount` | 数值(decimal) | 市场主力净流入（元）。 |
 | `netAmountRate` | 数值(decimal) | 主力净流入占当日总成交比例（%）。 |
-| `buyElgAmount` | 数值(decimal) | 超大单（订单 ≥ 100 万）净买入（亿元）。 |
+| `buyElgAmount` | 数值(decimal) | 超大单净流入（元）。 |
 | `buyElgAmountRate` | 数值(decimal) | 超大单占比（%）。 |
-| `buyLgAmount` | 数值(decimal) | 大单（20~100 万）净买入（亿元）。 |
+| `buyLgAmount` | 数值(decimal) | 大单净流入（元）。 |
 | `buyLgAmountRate` | 数值(decimal) | 大单占比（%）。 |
-| `buyMdAmount` | 数值(decimal) | 中单（4~20 万）净买入（亿元）。 |
+| `buyMdAmount` | 数值(decimal) | 中单净流入（元）。 |
 | `buyMdAmountRate` | 数值(decimal) | 中单占比（%）。 |
-| `buySmAmount` | 数值(decimal) | 小单（< 4 万）净买入（亿元）。 |
+| `buySmAmount` | 数值(decimal) | 小单净流入（元）。 |
 | `buySmAmountRate` | 数值(decimal) | 小单占比（%）。 |
 
 <a id="ep-stock-market-moneyflow"></a>
@@ -4152,7 +4165,9 @@ dataType 承载 stType；startDate/endDate 按公告日期过滤。
 
 <a id="ep-stock-market-bak-basic"></a>
 
-### `/openapi/v1/stock/market/bak-basic` — 备用基础数据（`stock_bak_basic`）。
+### `/openapi/v1/stock/market/bak-basic`
+
+> 股本按亿股，总资产、流动资产、固定资产按亿元。 — 备用基础数据（`stock_bak_basic`）。
 
 **方法** GET/POST · **scope** `stock.sentiment` · **请求 form** `MarketExtQueryForm`（分页） · **响应 data** `List<BakBasicModel>`
 
@@ -4182,18 +4197,18 @@ dataType 承载 industry 过滤。
 | `industry` | 字符串 | 所属行业 |
 | `area` | 字符串 | 所属区域 |
 | `pe` | 数值(decimal) | 市盈率 |
-| `floatShare` | 数值(decimal) | 流通股本（万股） |
-| `totalShare` | 数值(decimal) | 总股本（万股） |
-| `totalAssets` | 数值(decimal) | 总资产（万元） |
-| `liquidAssets` | 数值(decimal) | 流动资产（万元） |
-| `fixedAssets` | 数值(decimal) | 固定资产（万元） |
-| `reserved` | 数值(decimal) | 公积金（万元） |
+| `floatShare` | 数值(decimal) | 流通股本（亿股）。 |
+| `totalShare` | 数值(decimal) | 总股本（亿股）。 |
+| `totalAssets` | 数值(decimal) | 总资产（亿元）。 |
+| `liquidAssets` | 数值(decimal) | 流动资产（亿元）。 |
+| `fixedAssets` | 数值(decimal) | 固定资产（亿元）。 |
+| `reserved` | 数值(decimal) | 公积金，单位按上游披露核对。 |
 | `reservedPershare` | 数值(decimal) | 每股公积金 |
 | `eps` | 数值(decimal) | 每股收益 |
 | `bvps` | 数值(decimal) | 每股净资产 |
 | `pb` | 数值(decimal) | 市净率 |
 | `listDate` | 整数(int64) | 上市日期 （JSON 为 Unix epoch 毫秒时间戳） |
-| `undp` | 数值(decimal) | 未分配利润（万元） |
+| `undp` | 数值(decimal) | 未分配利润，单位按上游披露核对。 |
 | `perUndp` | 数值(decimal) | 每股未分配利润 |
 | `revYoy` | 数值(decimal) | 营收同比(%) |
 | `profitYoy` | 数值(decimal) | 净利润同比(%) |
@@ -4203,7 +4218,9 @@ dataType 承载 industry 过滤。
 
 <a id="ep-stock-market-bak-daily"></a>
 
-### `/openapi/v1/stock/market/bak-daily` — 备用行情（`stock_bak_daily`）。
+### `/openapi/v1/stock/market/bak-daily`
+
+> 股本按亿股。 — 备用行情（`stock_bak_daily`）。
 
 **方法** GET/POST · **scope** `stock.sentiment` · **请求 form** `MarketExtQueryForm`（分页） · **响应 data** `List<BakDailyModel>`
 
@@ -4244,8 +4261,8 @@ dataType 承载 industry 过滤。
 | `amount` | 数值(decimal) | 成交额 |
 | `selling` | 数值(decimal) | 内盘成交额 |
 | `buying` | 数值(decimal) | 外盘成交额 |
-| `totalShare` | 数值(decimal) | 总股本（万股） |
-| `floatShare` | 数值(decimal) | 流通股本（万股） |
+| `totalShare` | 数值(decimal) | 总股本（亿股）。 |
+| `floatShare` | 数值(decimal) | 流通股本（亿股）。 |
 | `pe` | 数值(decimal) | 市盈率 |
 | `industry` | 字符串 | 所属行业 |
 | `area` | 字符串 | 所属区域 |
@@ -5254,7 +5271,9 @@ dataType 承载 industry 过滤。
 
 <a id="ep-market-macro-cpi"></a>
 
-### `/openapi/v1/market/macro/cpi` — CPI 居民消费价格指数（月度，YYYYMM 字符串）。
+### `/openapi/v1/market/macro/cpi`
+
+> 累计字段保留上游原值。示例中全国为累计涨幅，城市和农村为基期 100 的指数，比较前请核对基期。 — CPI 居民消费价格指数（月度，YYYYMM 字符串）。
 
 **方法** GET/POST · **scope** `market` · **请求 form** `MacroDateRangeForm`（分页） · **响应 data** `List<MacroCpiModel>`
 
@@ -5281,11 +5300,11 @@ CPI 居民消费价格指数（月度，YYYYMM 字符串）。返回全国/城�
 | `townVal` | 数值(decimal) | 城市 CPI 指数。 |
 | `townYoy` | 数值(decimal) | 城市 CPI 同比涨幅（%）。 |
 | `townMom` | 数值(decimal) | 城市 CPI 环比涨幅（%）。 |
-| `townAccu` | 数值(decimal) | 城市 CPI 累计同比涨幅（%）。 |
+| `townAccu` | 数值(decimal) | 城市 CPI 年内累计原值。样本采用基期为 100 的指数。 |
 | `cntVal` | 数值(decimal) | 农村 CPI 指数。 |
 | `cntYoy` | 数值(decimal) | 农村 CPI 同比涨幅（%）。 |
 | `cntMom` | 数值(decimal) | 农村 CPI 环比涨幅（%）。 |
-| `cntAccu` | 数值(decimal) | 农村 CPI 累计同比涨幅（%）。 |
+| `cntAccu` | 数值(decimal) | 农村 CPI 年内累计原值。样本采用基期为 100 的指数。 |
 
 <a id="ep-market-macro-ppi"></a>
 
@@ -5324,7 +5343,9 @@ PPI 工业生产者出厂价格指数（月度）。含生产资料 / 生活资�
 
 <a id="ep-market-macro-pmi"></a>
 
-### `/openapi/v1/market/macro/pmi` — PMI 采购经理指数（月度，35 列细分）。
+### `/openapi/v1/market/macro/pmi`
+
+> 部分细分指标缺失或为零，分析前请核对该月份的分项覆盖情况。 — PMI 采购经理指数（月度，35 列细分）。
 
 **方法** GET/POST · **scope** `market` · **请求 form** `MacroDateRangeForm`（分页） · **响应 data** `List<MacroPmiModel>`
 
@@ -5665,7 +5686,9 @@ LPR 贷款基础利率（每月公布，YYYYMMDD 字符串）。1 年 / 5 年期
 
 <a id="ep-derivative-futures-list"></a>
 
-### `/openapi/v1/derivative/futures/list` — 期货合约基础信息列表筛选（按代码 / 名称 / 交易所 / 品种）。
+### `/openapi/v1/derivative/futures/list`
+
+> 合约乘数可能缺失或为零，需结合每手交易单位核对。 — 期货合约基础信息列表筛选（按代码 / 名称 / 交易所 / 品种）。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `DerivativeListForm`（分页） · **响应 data** `List<FuturesBasicModel>`
 
@@ -5699,10 +5722,10 @@ LPR 贷款基础利率（每月公布，YYYYMMDD 字符串）。1 年 / 5 年期
 | `perUnit` | 数值(decimal) | 每手数量（合约规模）。例如沪铜每手 5（吨）。 |
 | `quoteUnit` | 字符串 | 报价单位代码。 |
 | `quoteUnitDesc` | 字符串 | 报价单位描述（中文），如 `"元/吨"` / `"元/克"`。 |
-| `dModeDesc` | 字符串 | 交割方式描述：`"实物交割"` / `"现金交割"`。 |
+| `dmodeDesc` | 字符串 | 交割方式描述：`"实物交割"` / `"现金交割"`。 |
 | `listDate` | 整数(int64) | 上市日期。 （JSON 为 Unix epoch 毫秒时间戳） |
 | `delistDate` | 整数(int64) | 退市日期（已退市合约）。 （JSON 为 Unix epoch 毫秒时间戳） |
-| `dMonth` | 字符串 | 交割月份，格式 `YYYYMM`（如 `"202412"`）。 |
+| `dmonth` | 字符串 | 交割月份，格式 `YYYYMM`（如 `"202412"`）。 |
 | `lastDdate` | 整数(int64) | 最后交易日。该日后合约停止交易，进入交割流程。 （JSON 为 Unix epoch 毫秒时间戳） |
 | `tradeTimeDesc` | 字符串 | 交易时间描述（中文，如 `"9:00-11:30 / 13:30-15:00 / 21:00-02:30"`）。 |
 
@@ -5883,7 +5906,9 @@ tsCode 使用连续主力代码；价格已按换月连接复权，不能与真�
 
 <a id="ep-derivative-futures-holding"></a>
 
-### `/openapi/v1/derivative/futures/holding` — 期货会员持仓排名（按品种 symbol，非合约 ts_code）。
+### `/openapi/v1/derivative/futures/holding`
+
+> 会员类别汇总行应与单家期货公司分开统计。 — 期货会员持仓排名（按品种 symbol，非合约 ts_code）。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `DerivativeDateRangeForm`（分页） · **响应 data** `List<FuturesHoldingModel>`
 
@@ -6045,7 +6070,9 @@ symbol 必填（如 CU / RB / AU）。
 
 <a id="ep-derivative-option-kline-daily"></a>
 
-### `/openapi/v1/derivative/option/kline/daily` — 期权日 K 线（含 settle）。
+### `/openapi/v1/derivative/option/kline/daily`
+
+> 日成交额按万元。 — 期权日 K 线（含 settle）。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `DerivativeDateRangeForm`（分页） · **响应 data** `List<OptionDailyModel>`
 
@@ -6078,13 +6105,15 @@ symbol 必填（如 CU / RB / AU）。
 | `low` | 数值(decimal) | 最低价（元）。 |
 | `close` | 数值(decimal) | 收盘价（元）。 |
 | `settle` | 数值(decimal) | 结算价（元）。期权交易日结算用此价计算保证金 / 盈亏。 |
-| `vol` | 数值(decimal) | 成交量（张）。 |
-| `amount` | 数值(decimal) | 成交额（元）。 |
-| `oi` | 数值(decimal) | 持仓量（张）。反映市场关注度——持仓激增 + 价格变动 = 主力真实意图。 |
+| `vol` | 数值(decimal) | 成交量（手）。 |
+| `amount` | 数值(decimal) | 成交额（万元）。 |
+| `oi` | 数值(decimal) | 持仓量（手）。 |
 
 <a id="ep-derivative-option-kline-daily-by-date"></a>
 
-### `/openapi/v1/derivative/option/kline/daily-by-date` — 期权**全市场**日 K 线（按交易日，不限合约）。
+### `/openapi/v1/derivative/option/kline/daily-by-date`
+
+> 日成交额按万元。 — 期权**全市场**日 K 线（按交易日，不限合约）。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `DerivativeDateRangeForm`（分页） · **响应 data** `List<OptionDailyModel>`
 
@@ -6121,13 +6150,15 @@ symbol 必填（如 CU / RB / AU）。
 | `low` | 数值(decimal) | 最低价（元）。 |
 | `close` | 数值(decimal) | 收盘价（元）。 |
 | `settle` | 数值(decimal) | 结算价（元）。期权交易日结算用此价计算保证金 / 盈亏。 |
-| `vol` | 数值(decimal) | 成交量（张）。 |
-| `amount` | 数值(decimal) | 成交额（元）。 |
-| `oi` | 数值(decimal) | 持仓量（张）。反映市场关注度——持仓激增 + 价格变动 = 主力真实意图。 |
+| `vol` | 数值(decimal) | 成交量（手）。 |
+| `amount` | 数值(decimal) | 成交额（万元）。 |
+| `oi` | 数值(decimal) | 持仓量（手）。 |
 
 <a id="ep-derivative-option-kline-minutes"></a>
 
-### `/openapi/v1/derivative/option/kline/minutes` — 期权分钟 K 线。
+### `/openapi/v1/derivative/option/kline/minutes`
+
+> 期权分钟成交额按元。 — 期权分钟 K 线。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `DerivativeDateRangeForm`（分页） · **响应 data** `List<OptionMinuteModel>`
 
@@ -6148,14 +6179,14 @@ symbol 必填（如 CU / RB / AU）。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `tsCode` | 字符串 | 股票代码 |
+| `tsCode` | 字符串 | 期权合约代码。 |
 | `tradeTime` | 整数(int64) | 交易时间 （JSON 为 Unix epoch 毫秒时间戳） |
 | `open` | 数值(decimal) | 开盘价 |
 | `high` | 数值(decimal) | 最高价 |
 | `low` | 数值(decimal) | 最低价 |
 | `close` | 数值(decimal) | 收盘价 |
 | `vol` | 数值(decimal) | 成交量 |
-| `amount` | 数值(decimal) | 成交额 |
+| `amount` | 数值(decimal) | 成交额（元）。 |
 | `oi` | 数值(decimal) | 持仓量 |
 
 > 其中 9 个字段源码未写注释，说明补自 Tushare 接口 `opt_mins` 的同名列。
@@ -6185,8 +6216,8 @@ symbol 必填（如 CU / RB / AU）。
 | `tsCode` | 字符串 | 上金所产品代码，如 `"Au9999.SGE"`（黄金 9999）。 |
 | `tsName` | 字符串 | 品种中文名，如 `"黄金 9999"` / `"白银（T+D）"`。 |
 | `tradeType` | 字符串 | 交易类型：`"询价"` / `"集中竞价"` / `"T+D 延期交收"`。 |
-| `tUnit` | 数值(decimal) | 交易单位（每手数量），如黄金 1000 克。 |
-| `pUnit` | 数值(decimal) | 报价单位（每报价点对应数量），如 `1`（克）。 |
+| `tunit` | 数值(decimal) | 交易单位（每手数量），如黄金 1000 克。 |
+| `punit` | 数值(decimal) | 报价单位（每报价点对应数量），如 `1`（克）。 |
 | `minChange` | 数值(decimal) | 最小变动价位（元）。报价跳动的最小步长。 |
 | `priceLimit` | 数值(decimal) | 涨跌停限制（%）。例如 `10` 表示涨跌停 ±10%。 |
 | `minVol` | 整数 | 最小开仓量（手）。 |
@@ -6199,7 +6230,9 @@ symbol 必填（如 CU / RB / AU）。
 
 <a id="ep-derivative-sge-kline-daily"></a>
 
-### `/openapi/v1/derivative/sge/kline/daily` — SGE 上海黄金日行情。
+### `/openapi/v1/derivative/sge/kline/daily`
+
+> 保留上游原值。Au(T+D) 样本中 chg 以前一日均价为基准，pctChange 不能直接当百分数。需要按前收计算涨幅时，请用 (当日收盘价 / 前收盘价 − 1) × 100%。 — SGE 上海黄金日行情。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `DerivativeDateRangeForm`（分页） · **响应 data** `List<SgeDailyModel>`
 
@@ -6220,24 +6253,26 @@ symbol 必填（如 CU / RB / AU）。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `tsCode` | 字符串 | 上金所合约代码，如 `"Au9999.SGE"`（黄金 T+D）/ `"Ag(T+D).SGE"`（白银 T+D）。 |
+| `tsCode` | 字符串 | 上金所合约代码，如 Au(T+D)、Au99.99、Ag(T+D)。 |
 | `tradeDate` | 整数(int64) | 交易日期。 （JSON 为 Unix epoch 毫秒时间戳） |
 | `close` | 数值(decimal) | 收盘价（元/克）。 |
 | `open` | 数值(decimal) | 开盘价（元/克）。 |
 | `high` | 数值(decimal) | 最高价（元/克）。 |
 | `low` | 数值(decimal) | 最低价（元/克）。 |
-| `priceAvg` | 数值(decimal) | 加权平均价（元/克）。当日所有成交按金额加权。 |
-| `chg` | 数值(decimal) | 涨跌额（元/克）= close − preClose。 |
-| `pctChange` | 数值(decimal) | 涨跌幅（%）。 |
+| `priceAvg` | 数值(decimal) | 当日加权平均价，计价单位随合约。 |
+| `chg` | 数值(decimal) | 上游涨跌额原值。Au(T+D) 样本为当日收盘价减前一交易日加权均价。 |
+| `pctChange` | 数值(decimal) | 上游涨跌幅原值，不能直接加百分号。需按前收口径计算时，用相邻交易日收盘价之比减一再乘 100。 |
 | `vol` | 数值(decimal) | 成交量（千克）。 |
 | `amount` | 数值(decimal) | 成交额（元）。 |
 | `oi` | 数值(decimal) | 持仓量（千克）。T+D 持仓反映多空兴趣。 |
 | `settleVol` | 数值(decimal) | 当日延期补偿（递延费）成交量。 |
-| `settleDire` | 字符串 | 延期补偿方向。<br>- `"B"` —— 多头补偿（多头给空头）<br>- `"S"` —— 空头补偿（空头给多头） |
+| `settleDire` | 字符串 | 延期补偿方向，按源端文本返回，如空支付给多。 |
 
 <a id="ep-derivative-futures-settle"></a>
 
-### `/openapi/v1/derivative/futures/settle` — 期货结算费用 + 保证金率（futures_settle）。
+### `/openapi/v1/derivative/futures/settle`
+
+> 投机保证金率使用小数，0.07 表示 7%。 — 期货结算费用 + 保证金率（futures_settle）。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `DerivativeDateRangeForm`（分页） · **响应 data** `List<FuturesSettleModel>`
 
@@ -6267,10 +6302,10 @@ symbol 必填（如 CU / RB / AU）。
 | `tradingFeeRate` | 数值(decimal) | 交易手续费率（万分比） |
 | `tradingFee` | 数值(decimal) | 交易手续费（元 / 手） |
 | `deliveryFee` | 数值(decimal) | 交割手续费（元 / 手） |
-| `bHedgingMarginRate` | 数值(decimal) | 多头套保保证金率 |
-| `sHedgingMarginRate` | 数值(decimal) | 空头套保保证金率 |
-| `longMarginRate` | 数值(decimal) | 多头投机保证金率 |
-| `shortMarginRate` | 数值(decimal) | 空头投机保证金率 |
+| `bhedgingMarginRate` | 数值(decimal) | 多头套保保证金率 |
+| `shedgingMarginRate` | 数值(decimal) | 空头套保保证金率 |
+| `longMarginRate` | 数值(decimal) | 多头投机保证金率，按小数表示。 |
+| `shortMarginRate` | 数值(decimal) | 空头投机保证金率，按小数表示。 |
 | `offsetTodayFee` | 数值(decimal) | 平今手续费（元 / 手） |
 | `exchange` | 字符串 | 交易所 |
 
@@ -6278,7 +6313,9 @@ symbol 必填（如 CU / RB / AU）。
 
 <a id="ep-derivative-futures-limit"></a>
 
-### `/openapi/v1/derivative/futures/limit` — 期货合约每日涨跌停 + 保证金率（futures_limit）。
+### `/openapi/v1/derivative/futures/limit`
+
+> 保证金率使用百分数，7 表示 7%。缺失前收、前结算时不可代零。 — 期货合约每日涨跌停 + 保证金率（futures_limit）。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `DerivativeDateRangeForm`（分页） · **响应 data** `List<FuturesLimitModel>`
 
@@ -6301,14 +6338,14 @@ symbol 必填（如 CU / RB / AU）。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `tsCode` | 字符串 | TS股票代码 |
+| `tsCode` | 字符串 | 期货合约代码。 |
 | `tradeDate` | 字符串 | 交易日期 |
 | `name` | 字符串 | 合约名称 |
 | `preClose` | 数值(decimal) | 前收（夜盘最后） |
 | `preSettle` | 数值(decimal) | 前结算价 |
 | `upLimit` | 数值(decimal) | 当日涨停价 |
 | `downLimit` | 数值(decimal) | 当日跌停价 |
-| `marginRate` | 数值(decimal) | 保证金率 |
+| `marginRate` | 数值(decimal) | 保证金率（%）。 |
 | `cont` | 字符串 | 合约代码 |
 | `exchange` | 字符串 | 交易所 |
 
@@ -6318,7 +6355,7 @@ symbol 必填（如 CU / RB / AU）。
 
 ### `/openapi/v1/derivative/futures/weekly-detail` — 期货主要品种交易周报（`futures_weekly_detail`）。
 
-> 按交易所、品种和实际报告日核对覆盖。缺报时注明最近一期，不补零。
+> 按交易所、品种和实际报告日核对覆盖。缺报时注明最近一期，不补零。 周成交额及年累计成交额按亿元。
 
 **方法** GET/POST · **scope** `derivative` · **请求 form** `BasicExtQueryForm`（分页） · **响应 data** `List<FuturesWeeklyDetailModel>`
 
@@ -6357,11 +6394,11 @@ symbol 必填（如 CU / RB / AU）。
 | `name` | 字符串 | 品种名称 |
 | `vol` | 数值(decimal) | 成交量（手） |
 | `volYoy` | 数值(decimal) | 成交量同比 |
-| `amount` | 数值(decimal) | 成交额 |
+| `amount` | 数值(decimal) | 周成交额（亿元）。 |
 | `amoutYoy` | 数值(decimal) | 成交额同比 |
 | `cumvol` | 数值(decimal) | 累计成交量 |
 | `cumvolYoy` | 数值(decimal) | 累计成交量同比 |
-| `cumamt` | 数值(decimal) | 累计成交额 |
+| `cumamt` | 数值(decimal) | 年累计成交额（亿元）。 |
 | `cumamtYoy` | 数值(decimal) | 累计成交额同比 |
 | `openInterest` | 数值(decimal) | 持仓量 |
 | `interestWow` | 数值(decimal) | 持仓量周环比 |
@@ -6488,7 +6525,7 @@ ETF 列表筛选（按代码 / 名称 / 跟踪指数 / ETF 类型 / 上市状态
 | `tsCode` | 字符串 | 基金交易代码 |
 | `csName` | 字符串 | ETF 中文名（cs_name） |
 | `extName` | 字符串 | 扩展名 |
-| `cName` | 字符串 | 简称 |
+| `cname` | 字符串 | 简称 |
 | `indexCode` | 字符串 | 跟踪指数代码 |
 | `indexName` | 字符串 | 跟踪指数名称 |
 | `setupDate` | 字符串 | 成立日期 YYYYMMDD |
@@ -6507,7 +6544,9 @@ ETF 列表筛选（按代码 / 名称 / 跟踪指数 / ETF 类型 / 上市状态
 
 <a id="ep-fund-etf-kline-daily"></a>
 
-### `/openapi/v1/fund/etf/kline/daily` — ETF 日 K 线（含复权因子）。
+### `/openapi/v1/fund/etf/kline/daily`
+
+> ETF 日线 vol 为手，amount 为千元。 — ETF 日 K 线（含复权因子）。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `FundDateRangeForm`（分页） · **响应 data** `List<EtfKlineModel>`
 
@@ -6535,14 +6574,16 @@ ETF 列表筛选（按代码 / 名称 / 跟踪指数 / ETF 类型 / 上市状态
 | `chg` | 数值(decimal) | 涨跌额（元）= close − preClose。 |
 | `pctChg` | 数值(decimal) | 涨跌幅(%) |
 | `vol` | 数值(decimal) | 成交量（手） |
-| `amount` | 数值(decimal) | 成交额（元） |
+| `amount` | 数值(decimal) | 成交额（千元）。 |
 | `adjFactor` | 数值(decimal) | 复权因子（来自 etf_adj_factor，可空） |
 
 > 其中 8 个字段源码未写注释，说明补自 Tushare 接口 `fund_daily` 的同名列。
 
 <a id="ep-fund-etf-kline-minutes"></a>
 
-### `/openapi/v1/fund/etf/kline/minutes` — ETF 本地分钟 K 线。
+### `/openapi/v1/fund/etf/kline/minutes`
+
+> ETF 分钟成交量按份，成交额按元。 — ETF 本地分钟 K 线。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `EtfMinuteForm`（分页） · **响应 data** `List<EtfMinuteModel>`
 
@@ -6579,8 +6620,8 @@ ETF 本地分钟 K 线。
 | `high` | 数值(decimal) | 最高价 |
 | `low` | 数值(decimal) | 最低价 |
 | `close` | 数值(decimal) | 收盘价 |
-| `vol` | 数值(decimal) | 成交量 |
-| `amount` | 数值(decimal) | 成交额 |
+| `vol` | 数值(decimal) | 成交量（份）。 |
+| `amount` | 数值(decimal) | 成交额（元）。 |
 | `vwap` | 数值(decimal) | 平均价 |
 | `expectedMinutes` | 整数 |  |
 | `actualMinutes` | 整数 |  |
@@ -6592,7 +6633,9 @@ ETF 本地分钟 K 线。
 
 <a id="ep-fund-etf-share-history"></a>
 
-### `/openapi/v1/fund/etf/share-history` — ETF 份额 / 规模历史（含当日 NAV 与收盘价，便于评估折溢价）。
+### `/openapi/v1/fund/etf/share-history`
+
+> 总份额为万份，总规模为万元。 — ETF 份额 / 规模历史（含当日 NAV 与收盘价，便于评估折溢价）。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `FundDateRangeForm`（分页） · **响应 data** `List<EtfShareModel>`
 
@@ -6613,8 +6656,8 @@ ETF 本地分钟 K 线。
 | `tsCode` | 字符串 | ETF代码 |
 | `tradeDate` | 整数(int64) | 交易日期 （JSON 为 Unix epoch 毫秒时间戳） |
 | `etfName` | 字符串 | ETF 名称 |
-| `totalShare` | 数值(decimal) | 总份额（份） |
-| `totalSize` | 数值(decimal) | 总规模（元） |
+| `totalShare` | 数值(decimal) | 总份额（万份）。 |
+| `totalSize` | 数值(decimal) | 总规模（万元）。 |
 | `nav` | 数值(decimal) | 净值 |
 | `close` | 数值(decimal) | 收盘价 |
 | `exchange` | 字符串 | 交易所 |
@@ -6660,10 +6703,10 @@ ETF 本地分钟 K 线。
 | `issueDate` | 字符串 | 发行日期 YYYYMMDD |
 | `delistDate` | 字符串 | 退市日期 YYYYMMDD |
 | `issueAmount` | 数值(decimal) | 发行份额（亿份） |
-| `mFee` | 数值(decimal) | 管理费率（%） |
-| `cFee` | 数值(decimal) | 托管费率（%） |
+| `mfee` | 数值(decimal) | 管理费率（%） |
+| `cfee` | 数值(decimal) | 托管费率（%） |
 | `durationYear` | 数值(decimal) | 存续期（年） |
-| `pValue` | 数值(decimal) | 面值 |
+| `pvalue` | 数值(decimal) | 面值 |
 | `minAmount` | 数值(decimal) | 起购金额（万元） |
 | `expReturn` | 数值(decimal) | 预期收益率 |
 | `benchmark` | 字符串 | 业绩比较基准 |
@@ -6679,7 +6722,9 @@ ETF 本地分钟 K 线。
 
 <a id="ep-fund-nav-history"></a>
 
-### `/openapi/v1/fund/nav/history` — 基金净值历史（单位 / 累计 / 复权）。
+### `/openapi/v1/fund/nav/history`
+
+> 净资产等字段为零时先核实覆盖，避免据此推断基金资产归零。 — 基金净值历史（单位 / 累计 / 复权）。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `FundDateRangeForm`（分页） · **响应 data** `List<FundNavModel>`
 
@@ -6714,7 +6759,9 @@ ETF 本地分钟 K 线。
 
 <a id="ep-fund-dividend"></a>
 
-### `/openapi/v1/fund/dividend` — 基金分红记录（按公告日倒序）。
+### `/openapi/v1/fund/dividend`
+
+> 基准基金份额按万份。 — 基金分红记录（按公告日倒序）。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `FundDateRangeForm`（分页） · **响应 data** `List<FundDividendModel>`
 
@@ -6746,8 +6793,8 @@ ETF 本地分钟 K 线。
 | `earpayDate` | 字符串 | 收益支付日 YYYYMMDD |
 | `netExDate` | 字符串 | 净值除权日 YYYYMMDD |
 | `divCash` | 数值(decimal) | 每份分红金额（元） |
-| `baseUnit` | 数值(decimal) | 基准基金份额 |
-| `earDistr` | 数值(decimal) | 已分配收益（元） |
+| `baseUnit` | 数值(decimal) | 基准份额（万份）。 |
+| `earDistr` | 数值(decimal) | 可分配收益（元）。 |
 | `earAmount` | 数值(decimal) | 分红总额（元） |
 | `accountDate` | 字符串 | 入账日 YYYYMMDD |
 | `baseYear` | 字符串 | 分红年度（如 "2023" / "2024 上半年"） |
@@ -6787,7 +6834,9 @@ endDate 为空时自动取最新报告期。
 
 <a id="ep-fund-manager-list"></a>
 
-### `/openapi/v1/fund/manager/list` — 基金经理列表。
+### `/openapi/v1/fund/manager/list`
+
+> 任职结束日期为空或仅有空格时按缺失处理。 — 基金经理列表。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `FundListForm`（分页） · **响应 data** `List<FundManagerModel>`
 
@@ -6831,7 +6880,9 @@ endDate 为空时自动取最新报告期。
 
 <a id="ep-fund-share-history"></a>
 
-### `/openapi/v1/fund/share/history` — 基金规模份额历史（fund_share）。
+### `/openapi/v1/fund/share/history`
+
+> 基金份额为万份。 — 基金规模份额历史（fund_share）。
 
 **方法** GET/POST · **scope** `fund` · **请求 form** `FundDateRangeForm`（分页） · **响应 data** `List<FundShareModel>`
 
@@ -6854,7 +6905,7 @@ endDate 为空时自动取最新报告期。
 |---|---|---|
 | `tsCode` | 字符串 | 基金代码 |
 | `tradeDate` | 字符串 | 交易日 YYYYMMDD |
-| `fdShare` | 数值(decimal) | 基金份额（亿份） |
+| `fdShare` | 数值(decimal) | 基金份额（万份）。 |
 
 > 其中 1 个字段源码未写注释，说明补自 Tushare 接口 `fund_share` 的同名列。
 
@@ -6952,7 +7003,9 @@ endDate 为空时自动取最新报告期。
 
 <a id="ep-bond-cb-list"></a>
 
-### `/openapi/v1/bond/cb/list` — 可转债列表筛选（按代码 / 正股代码 / 简称关键字 / 评级）。
+### `/openapi/v1/bond/cb/list`
+
+> 发行规模单位为元。 — 可转债列表筛选（按代码 / 正股代码 / 简称关键字 / 评级）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondListForm`（分页） · **响应 data** `List<CbBasicInfoModel>`
 
@@ -6981,7 +7034,7 @@ endDate 为空时自动取最新报告期。
 | `maturity` | 数值(decimal) | 期限（年） |
 | `par` | 数值(decimal) | 面值 |
 | `issuePrice` | 数值(decimal) | 发行价格 |
-| `issueSize` | 数值(decimal) | 发行规模（亿元） |
+| `issueSize` | 数值(decimal) | 发行规模（元）。 |
 | `listDate` | 字符串 | 上市日期 YYYYMMDD |
 | `delistDate` | 字符串 | 摘牌日期 YYYYMMDD |
 | `convPrice` | 数值(decimal) | 当前转股价 |
@@ -6991,7 +7044,9 @@ endDate 为空时自动取最新报告期。
 
 <a id="ep-bond-cb-daily"></a>
 
-### `/openapi/v1/bond/cb/daily` — 可转债日 K 线（含纯债价值 / 转股价值 / 溢价率）。
+### `/openapi/v1/bond/cb/daily`
+
+> 日成交额按万元。 — 可转债日 K 线（含纯债价值 / 转股价值 / 溢价率）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondDateRangeForm`（分页） · **响应 data** `List<CbDailyModel>`
 
@@ -7021,7 +7076,7 @@ endDate 为空时自动取最新报告期。
 | `chg` | 数值(decimal) | 涨跌额 |
 | `pctChg` | 数值(decimal) | 涨跌幅（%） |
 | `vol` | 数值(decimal) | 成交量（手） |
-| `amount` | 数值(decimal) | 成交额（千元） |
+| `amount` | 数值(decimal) | 成交额（万元）。 |
 | `bondValue` | 数值(decimal) | 纯债价值 |
 | `bondOverRate` | 数值(decimal) | 纯债溢价率（%） |
 | `cbValue` | 数值(decimal) | 转股价值 |
@@ -7029,7 +7084,9 @@ endDate 为空时自动取最新报告期。
 
 <a id="ep-bond-cb-factor"></a>
 
-### `/openapi/v1/bond/cb/factor` — 可转债技术因子（cb_factor_pro，含 OHLCV 与 JSONB 动态因子）。
+### `/openapi/v1/bond/cb/factor`
+
+> 日成交额按万元。 — 可转债技术因子（cb_factor_pro，含 OHLCV 与 JSONB 动态因子）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondDateRangeForm`（分页） · **响应 data** `List<CbFactorProModel>`
 
@@ -7056,13 +7113,15 @@ endDate 为空时自动取最新报告期。
 | `high` | 数值(decimal) | 最高价（元）。 |
 | `low` | 数值(decimal) | 最低价（元）。 |
 | `vol` | 数值(decimal) | 成交量（手）。 |
-| `amount` | 数值(decimal) | 成交额（千元）。 |
+| `amount` | 数值(decimal) | 成交额（万元）。 |
 | `pctChange` | 数值(decimal) | 涨跌幅（%）。 |
 | `factorData` | 字符串 | PG JSONB 列原始文本，包含动态因子（如 `ma_bfq_5` / `macd` / `rsi_6` / `kdj_k`）。<br>客户端按需自行解析。例如：<br>```<br>{"ma_bfq_5": 102.3, "macd": 0.45, "rsi_6": 55.2, "kdj_k": 70.1, ...}<br>``` |
 
 <a id="ep-bond-cb-issue"></a>
 
-### `/openapi/v1/bond/cb/issue` — 可转债发行（cb_issue）。
+### `/openapi/v1/bond/cb/issue`
+
+> 计划和实际发行规模单位为元。 — 可转债发行（cb_issue）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondDateRangeForm`（分页） · **响应 data** `List<CbIssueModel>`
 
@@ -7085,8 +7144,8 @@ endDate 为空时自动取最新报告期。
 | `tsCode` | 字符串 | 转债代码 |
 | `annDate` | 字符串 | 公告日 YYYYMMDD |
 | `resAnnDate` | 字符串 | 中签结果公告日 YYYYMMDD |
-| `planIssueSize` | 数值(decimal) | 计划发行规模（亿元） |
-| `issueSize` | 数值(decimal) | 实际发行规模（亿元） |
+| `planIssueSize` | 数值(decimal) | 计划发行规模（元）。 |
+| `issueSize` | 数值(decimal) | 实际发行规模（元）。 |
 | `issuePrice` | 数值(decimal) | 发行价格 |
 | `issueType` | 字符串 | 发行方式 |
 | `issueCost` | 数值(decimal) | 发行费用 |
@@ -7099,7 +7158,9 @@ endDate 为空时自动取最新报告期。
 
 <a id="ep-bond-cb-call"></a>
 
-### `/openapi/v1/bond/cb/call` — 可转债赎回信息（cb_call）。
+### `/openapi/v1/bond/cb/call`
+
+> 赎回数量按张，赎回金额按万元。 — 可转债赎回信息（cb_call）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondDateRangeForm`（分页） · **响应 data** `List<CbCallModel>`
 
@@ -7126,8 +7187,8 @@ endDate 为空时自动取最新报告期。
 | `callDate` | 字符串 | 赎回日 YYYYMMDD |
 | `callPrice` | 数值(decimal) | 赎回价（不含税） |
 | `callPriceTax` | 数值(decimal) | 赎回价（含税） |
-| `callVol` | 数值(decimal) | 赎回数量（万张） |
-| `callAmount` | 数值(decimal) | 赎回金额（亿元） |
+| `callVol` | 数值(decimal) | 赎回数量（张）。 |
+| `callAmount` | 数值(decimal) | 赎回金额（万元）。 |
 | `paymentDate` | 字符串 | 兑付日 YYYYMMDD |
 | `callRegDate` | 字符串 | 赎回登记日 YYYYMMDD |
 
@@ -7197,7 +7258,9 @@ endDate 为空时自动取最新报告期。
 
 <a id="ep-bond-cb-share"></a>
 
-### `/openapi/v1/bond/cb/share` — 可转债转股结果（cb_share）。
+### `/openapi/v1/bond/cb/share`
+
+> 发行、剩余和累计转股金额按元，正股总股本按股。 — 可转债转股结果（cb_share）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondDateRangeForm`（分页） · **响应 data** `List<CbShareModel>`
 
@@ -7220,22 +7283,24 @@ endDate 为空时自动取最新报告期。
 | `tsCode` | 字符串 | 可转债代码（带交易所后缀），如 `"113008.SH"`。 |
 | `bondShortName` | 字符串 | 可转债简称，如 `"电气转债"`。 |
 | `publishDate` | 字符串 | 公告日 YYYYMMDD |
-| `endDate` | 字符串 | 截止日 YYYYMMDD（按 end_date 唯一） |
-| `issueSize` | 数值(decimal) | 发行规模 |
+| `endDate` | 字符串 | 截止日，兼容 YYYYMMDD 与 YYYY-MM-DD。 |
+| `issueSize` | 数值(decimal) | 发行规模（元）。 |
 | `convertPriceInitial` | 数值(decimal) | 初始转股价 |
 | `convertPrice` | 数值(decimal) | 当前转股价 |
 | `convertVal` | 数值(decimal) | 转股金额（区间内） |
 | `convertVol` | 数值(decimal) | 转股数量 |
 | `convertRatio` | 数值(decimal) | 转股比例（区间内） |
-| `accConvertVal` | 数值(decimal) | 累计转股金额 |
+| `accConvertVal` | 数值(decimal) | 累计转股金额（元）。 |
 | `accConvertVol` | 数值(decimal) | 累计转股数量 |
 | `accConvertRatio` | 数值(decimal) | 累计转股比例 |
-| `remainSize` | 数值(decimal) | 剩余规模 |
-| `totalShares` | 数值(decimal) | 总股本（正股，万股） |
+| `remainSize` | 数值(decimal) | 剩余规模（元）。 |
+| `totalShares` | 数值(decimal) | 正股总股本（股）。 |
 
 <a id="ep-bond-repo-daily"></a>
 
-### `/openapi/v1/bond/repo/daily` — 国债逆回购日行情（repo_daily）。
+### `/openapi/v1/bond/repo/daily`
+
+> 日成交额按万元。 — 国债逆回购日行情（repo_daily）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondDateRangeForm`（分页） · **响应 data** `List<RepoDailyModel>`
 
@@ -7265,7 +7330,7 @@ endDate 为空时自动取最新报告期。
 | `close` | 数值(decimal) | 收盘价。 |
 | `weight` | 数值(decimal) | 加权平均价 |
 | `weightR` | 数值(decimal) | 加权平均利率（%） |
-| `amount` | 数值(decimal) | 成交额（千元） |
+| `amount` | 数值(decimal) | 成交额（万元）。 |
 | `num` | 整数 | 成交笔数 |
 
 <a id="ep-bond-yc"></a>
@@ -7305,7 +7370,9 @@ curveType（0 到期 / 1 即期）+ curveTerm（年）可选过滤。
 
 <a id="ep-bond-blk"></a>
 
-### `/openapi/v1/bond/blk` — 债券大宗交易（bond_blk，按 trade_date+ts_code+price 唯一）。
+### `/openapi/v1/bond/blk`
+
+> 大宗成交额按万元，数量依品种按万股、万份、万张或万手。 — 债券大宗交易（bond_blk，按 trade_date+ts_code+price 唯一）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondMarketForm`（分页） · **响应 data** `List<BondBlkModel>`
 
@@ -7333,14 +7400,16 @@ curveType（0 到期 / 1 即期）+ curveTerm（年）可选过滤。
 | `tsCode` | 字符串 | 债券代码 |
 | `name` | 字符串 | 简称 |
 | `price` | 数值(decimal) | 成交价 |
-| `vol` | 数值(decimal) | 成交量（手） |
-| `amount` | 数值(decimal) | 成交额（千元） |
+| `vol` | 数值(decimal) | 成交量（按品种使用万股、万份、万张或万手）。 |
+| `amount` | 数值(decimal) | 成交额（万元）。 |
 
 > 其中 1 个字段源码未写注释，说明补自 Tushare 接口 `bond_blk` 的同名列。
 
 <a id="ep-bond-blk-detail"></a>
 
-### `/openapi/v1/bond/blk-detail` — 债券大宗交易明细（bond_blk_detail，含买卖营业部）。
+### `/openapi/v1/bond/blk-detail`
+
+> 大宗成交额按万元，数量依品种按万股、万份、万张或万手。 — 债券大宗交易明细（bond_blk_detail，含买卖营业部）。
 
 **方法** GET/POST · **scope** `bond` · **请求 form** `BondMarketForm`（分页） · **响应 data** `List<BondBlkDetailModel>`
 
@@ -7368,8 +7437,8 @@ curveType（0 到期 / 1 即期）+ curveTerm（年）可选过滤。
 | `tsCode` | 字符串 | 债券代码（带交易所后缀）。 |
 | `name` | 字符串 | 债券中文简称。 |
 | `price` | 数值(decimal) | 大宗交易成交价（元）。 |
-| `vol` | 数值(decimal) | 成交量（手）。 |
-| `amount` | 数值(decimal) | 成交金额（千元）。 |
+| `vol` | 数值(decimal) | 成交量（按品种使用万股、万份、万张或万手）。 |
+| `amount` | 数值(decimal) | 成交额（万元）。 |
 | `buyDp` | 字符串 | 买方营业部（如 `"中信证券股份有限公司北京呼家楼营业部"`）。 |
 | `sellDp` | 字符串 | 卖方营业部。 |
 
@@ -7422,7 +7491,9 @@ curveType（0 到期 / 1 即期）+ curveTerm（年）可选过滤。
 
 <a id="ep-forex-daily"></a>
 
-### `/openapi/v1/forex/daily` — 外汇日线行情（`forex_daily`）。
+### `/openapi/v1/forex/daily`
+
+> 价格变动次数很少时，请先核实当日行情覆盖。 — 外汇日线行情（`forex_daily`）。
 
 **方法** GET/POST · **scope** `forex` · **请求 form** `ForexQueryForm`（分页） · **响应 data** `List<ForexDailyModel>`
 
@@ -7607,7 +7678,7 @@ Extrapolation Factor。在 30Y 缺失时段美联储用 LTC 替代长端基准�
 | `date` | 整数(int64) | 日期 （JSON 为 Unix epoch 毫秒时间戳） |
 | `ltc` | 数值(decimal) | Long-Term Composite (>10Yrs) |
 | `cmt` | 数值(decimal) | Constant Maturity Treasury |
-| `eFactor` | 数值(decimal) | Extrapolation Factor |
+| `efactor` | 数值(decimal) | Extrapolation Factor |
 
 <a id="ep-intl-macro-us-trltr"></a>
 

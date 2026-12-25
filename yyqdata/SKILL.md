@@ -2,7 +2,7 @@
 name: yyqdata
 description: 今日 A 股涨停家数、炸板、官网东财一级板块资金流向和收盘主力榜优先直接用 query.py --market，免 Key。另可用需令牌的 OpenAPI 查询 A 股、港美股、期货期权、ETF、可转债行情与基本面。用户问某票今天/最近走势、日周月 K、1 分钟线/分时/某天某时段的分钟线、PE/PB 估值、财报、MACD/均线等技术指标、资金流/主力、龙虎榜/北向、板块/涨停/连板、ML 选股、ETF、可转债、期权/期货/主力合约（含夜盘）、CPI/LPR/美债、研报、股东持仓时使用。不要用于：下单交易、买卖点建议、实时推送、通用大模型对话/补全、非金融数据。
 author: yyqdata
-version: 3.10.1
+version: 3.10.2
 license: MIT
 metadata: {"openclaw": {"emoji": "📈", "primaryEnv": "YYQDATA_TOKEN", "homepage": "https://www.yyqyx.com/"}}
 
@@ -307,9 +307,9 @@ echo "$RESP" | jq -r '(.data[0] | keys_unsorted) as $h | $h, (.data[] | [.[$h[]]
 
 ## 数据维度索引
 
-A 股与指数分钟线使用股、元。日线使用手、千元。对照全天汇总时先统一单位，成交额从元换算成亿元除以一亿。
+A 股与指数分钟线使用股、元。A 股与境内指数日线使用手、千元。ETF 日成交额按千元，期权和可转债日成交额按万元，东财大盘净额按元。其余品种按字段说明换算。对照全天汇总时先统一单位，成交额从元换算成亿元除以一亿。
 
-v3.10.1 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。 详见[权限索引](references/data-catalog.md)、[接口目录](references/api-catalog.md)和[字段说明](references/api-full-spec.md)。
+v3.10.2 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。 详见[权限索引](references/data-catalog.md)、[接口目录](references/api-catalog.md)和[字段说明](references/api-full-spec.md)。
 
 端点速查见 [`references/api-quick-reference.md`](./references/api-quick-reference.md)。
 

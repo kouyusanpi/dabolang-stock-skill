@@ -282,7 +282,7 @@ form: `StockFinancialForm` (分页) · 同上。⚠️ **响应 `endDate` 是 YY
 form: `StockCoreFinancialsForm` (分页) · `{"tsCode": "600519.SH", "size": 8}`（仅 `tsCode` 必填，`size=8` 取近 2 年季报）。⚠️ **响应 `endDate` 是 YYYYMMDD 字符串（非毫秒！）**。完整字段（20个）：`tsCode`/`endDate`(YYYYMMDD)·[每股]`eps`(基本EPS)/`dtEps`(稀释EPS)/`bps`(每股净资产)/`ocfps`(每股经营现金流)·[盈利]`roe`(%)/`roeDt`(扣非ROE%)/`roa`(%)/`grossprofitMargin`(毛利率%)/`netprofitMargin`(净利率%)·[成长]`revenueYoy`(营收同比%)/`netprofitYoy`(净利同比%)/`dtNetprofitYoy`(扣非净利同比%)·[偿债]`currentRatio`(流动比率)/`quickRatio`(速动比率)/`debtToAssets`(资产负债率%)·[运营]`assetsTurn`(总资产周转率)/`arTurn`(应收账款周转率)/`ocfToOr`(经营现金流/营收比)
 
 ### `POST /openapi/v1/stock/financial/dividend` — 分红派息历史
-form: `StockDividendForm` (分页) · `{"tsCode": "600519.SH"}`（仅 `tsCode` 必填）。⚠️ **响应所有日期字段均为 YYYYMMDD 字符串（非毫秒！）**。完整字段（12个）：`tsCode`/`endDate`(分红年度,YYYYMMDD)/`annDate`(公告日,YYYYMMDD)/`divProc`(⚠️ 实施进度："实施"/"完成"/"预案"/...)/`stkDiv`(每股送股,股)/`stkBoRate`(⚠️ **每股转增，不是"送股比"**,股)/`stkCoRate`(⚠️ **每股配股，不是"转增比"**,股)/`cashDiv`(每股分红税前,元)/`cashDivTax`(每股分红税后,元)/`recordDate`(股权登记日,YYYYMMDD)/`exDate`(除权除息日,YYYYMMDD)/`payDate`(派息日,YYYYMMDD)
+form: `StockDividendForm` (分页) · `{"tsCode": "600519.SH"}`（仅 `tsCode` 必填）。⚠️ **响应所有日期字段均为 YYYYMMDD 字符串（非毫秒！）**。完整字段（12个）：`tsCode`/`endDate`(分红年度,YYYYMMDD)/`annDate`(公告日,YYYYMMDD)/`divProc`(⚠️ 实施进度："实施"/"完成"/"预案"/...)/`stkDiv`(每股送股,股)/`stkBoRate`(⚠️ **每股转增，不是"送股比"**,股)/`stkCoRate`(⚠️ **每股配股，不是"转增比"**,股)/`cashDiv`(每股分红税后,元)/`cashDivTax`(每股分红税前,元)/`recordDate`(股权登记日,YYYYMMDD)/`exDate`(除权除息日,YYYYMMDD)/`payDate`(派息日,YYYYMMDD)
 > 📌 **覆盖语义**：库内 = 日增量公告 + 按需回填过的股票。某票返回空 ≠ 该公司从不分红，可能只是历史未回填——报告时说"库内暂无该股分红记录（可回填）"，不要说"该公司从不分红"
 
 ### `POST /openapi/v1/stock/financial/express` — 业绩快报（14 列）
@@ -401,7 +401,7 @@ form: `StockLhbDateForm` (无分页)
 - `/openapi/v1/stock/market/kpl-list` — 开盘啦榜单（`tradeDate` 传 YYYYMMDD；响应 `tradeDate` 是字符串。完整字段：`tsCode`/`name`/`tradeDate` + `luTime` 涨停时间 / `ldTime` 炸板时间 / `openTime` 开板时间 / `lastTime` 最后涨停时间 / `status` "首板"/"N连板" / `theme` 主题概念 / `luDesc` 涨停原因 / `netChange` 封板资金净额 / `bidAmount` 竞价封板金额 / `upDays` 连板天数 / `tag` 涨停或跌停）
 - `/openapi/v1/stock/market/ths-concept` — 同花顺概念。tsCode = 概念代码（如 `885589.TI`），dataType 承载成分股代码
 - `/openapi/v1/stock/market/moneyflow-dc` — 个股东财口径资金流（`tsCode` 必填）。字段（15个）：`tsCode`/`tradeDate`(YYYYMMDD)/`name`/`pctChange`/`close`/`netAmount`(全日净流入万元，正=净买)/`netAmountRate`(%)/`buyElgAmount`(超大单≥100万净流入)/`buyElgAmountRate`(%)/`buyLgAmount`(大单20~100万)/`buyLgAmountRate`(%)/`buyMdAmount`(中单4~20万)/`buyMdAmountRate`(%)/`buySmAmount`(小单<4万)/`buySmAmountRate`(%)；⚠️ 与 `moneyflow`（标准口径）区别：**`moneyflow-dc` 只有净额**（无分开的 sell 字段），`moneyflow` 有原始 buy/sell 双份）
-- `/openapi/v1/stock/market/mainboard` — 大盘整体行情（`tradeDate` 或 `startDate`/`endDate` 至少传一个；⚠️ 响应 `tradeDate` 是 **YYYYMMDD 字符串**（非毫秒！）；完整字段（15个）：`tradeDate`(YYYYMMDD)/`closeSh`(上证收盘)/`pctChangeSh`(上证涨跌%)/`closeSz`(深证收盘)/`pctChangeSz`(深证涨跌%)/`netAmount`(⚠️ **单位：亿元**，不是元)/`netAmountRate`(%)/`buyElgAmount`(超大单净买亿元)/`buyElgAmountRate`(%)/`buyLgAmount`(大单净买亿元)/`buyLgAmountRate`(%)/`buyMdAmount`(中单净买亿元)/`buyMdAmountRate`(%)/`buySmAmount`(小单净买亿元)/`buySmAmountRate`(%)；适合"今天大盘整体资金流向怎样"类问题）
+- `/openapi/v1/stock/market/mainboard` — 大盘整体行情（`tradeDate` 或 `startDate`/`endDate` 至少传一个；⚠️ 响应 `tradeDate` 是 **YYYYMMDD 字符串**（非毫秒！）；完整字段（15个）：`tradeDate`(YYYYMMDD)/`closeSh`(上证收盘)/`pctChangeSh`(上证涨跌%)/`closeSz`(深证收盘)/`pctChangeSz`(深证涨跌%)/`netAmount`(元)/`netAmountRate`(%)/`buyElgAmount`(超大单净买，元)/`buyElgAmountRate`(%)/`buyLgAmount`(大单净买，元)/`buyLgAmountRate`(%)/`buyMdAmount`(中单净买，元)/`buyMdAmountRate`(%)/`buySmAmount`(小单净买，元)/`buySmAmountRate`(%)；适合"今天大盘整体资金流向怎样"类问题）
 - `/openapi/v1/stock/market/ths-hot` — **同花顺 App 热榜（推荐，数据最新）**。`dataType` 用中文标签过滤：`"热股"` A股热股 / `"港股"` / `"行业板块"` / `"概念板块"` / `"期货"` / `"美股"`；不传返全类型。无需传 tradeDate，默认最新。完整响应字段：`tradeDate`(⚠️ **毫秒时间戳**，展示需 ÷1000 转秒) / `dataType` 热榜类型 / `tsCode` / `tsName` / `rank` 排名 / `pctChange` 涨跌幅 / `currentPrice` 现价 / `concept`(JSON 字符串数组，含概念标签) / `hot` 热度值 / `rankTime`(**"YYYY-MM-DD HH:mm:ss" 字符串**，直接用于时间标注) / `rankReason`(可为 null)
 - `/openapi/v1/stock/market/guba-rank` — 东财股吧排名 。核实日期，不与同花顺排名混用。
 - `/openapi/v1/stock/market/news-sentiment` — 新闻日度情绪聚合（完整字段（8个）：`tradeDate`(YYYYMMDD 字符串，⚠️ 非毫秒)/`totalNewsCount`/`positiveCount`/`negativeCount`/`avgSentimentScore`（-1~1，0 为中性）/`newsVolumeMa5`（5日均量）/`newsSurgeRatio`（量比）/`srcDiversity`（来源多样性，Integer）；可用于"今天市场情绪如何"判断）
@@ -569,7 +569,7 @@ form: `FundListForm` (分页) · `tsCode` 与 `managerName` 至少一个必填
 完整字段（10个）：`tsCode`/`annDate`(公告日 YYYYMMDD)/`name`(经理姓名)/`gender`("M"/"F")/`birthYear`/`edu`(学历，如"硕士")/`nationality`/`beginDate`(任职开始日 YYYYMMDD)/`endDate`(离任日 YYYYMMDD，在任为**空字符串**而非null)/`resume`(简历长文本)
 
 ### `POST /openapi/v1/fund/etf/kline/daily` — ETF 日 K + 复权因子
-form: `FundDateRangeForm` (分页) · `{"tsCode": "510300.SH", "startDate": "20260101", "endDate": "20260430"}`。⚠️ 响应 `tradeDate` 是**毫秒时间戳**。完整字段（12个）：`tsCode`/`tradeDate`(ms)/`open`/`high`/`low`/`close`/`preClose`/`chg`/`pctChg`/`vol`(⚠️ **成交量，单位：手，非万！**)/`amount`(⚠️ **成交额，单位：元，非万元！**)/`adjFactor`(复权因子，可空)
+form: `FundDateRangeForm` (分页) · `{"tsCode": "510300.SH", "startDate": "20260101", "endDate": "20260430"}`。⚠️ 响应 `tradeDate` 是**毫秒时间戳**。完整字段（12个）：`tsCode`/`tradeDate`(ms)/`open`/`high`/`low`/`close`/`preClose`/`chg`/`pctChg`/`vol`(⚠️ **成交量，单位：手，非万！**)/`amount`(千元)/`adjFactor`(复权因子，可空)
 
 ### `POST /openapi/v1/fund/etf/kline/minutes` — ETF 分钟 K 线
 form: `EtfMinuteForm` (分页) · `tsCode` **必填**；`startTime`/`endTime` 均为上海时间 `YYYY-MM-DD HH:mm:ss`，查询区间为 **[startTime, endTime)**，单次最多 31 个自然日。合并本地 `etf_mins` 历史 1 分钟和 `etf_rt_min` 实时记录，不回源上游；同一分钟历史优先，实时记录的 `vwap` 为 null。按 `tradeTime DESC` 返回；`size` 最大 100、`page` 最大 100。分钟数据可能经缓存延迟，新增数据期间跨页结果可能变化。
@@ -584,13 +584,13 @@ form: `EtfMinuteForm` (分页) · `tsCode` **必填**；`startTime`/`endTime` �
 响应字段：`tsCode` / `tradeTime`（Unix 毫秒时间戳；输入的上海时间字符串不要照搬为输出类型）/ `open` / `high` / `low` / `close` / `vol`（股）/ `amount`（元）/ `vwap`。高周期额外返回 `expectedMinutes`、`actualMinutes`、`missingMinutes`、`invalidMinutes`、`complete`；末分钟尚未闭合或源分钟缺失、无效则 `complete=false`。09:30 单独一根，午休不跨桶，范围过滤高周期右端时标；尚未闭合的桶需把结束边界设置在其未来结束时标之后才能看到。无任何源分钟的整桶不返回，不能据此推断无缺口。处理前仍应检查实际 JSON 类型，避免把毫秒再按字符串日期解析。
 
 ### `POST /openapi/v1/fund/etf/share-history` — ETF 份额历史
-form: `FundDateRangeForm` (分页) · 字段同上。⚠️ 响应 `tradeDate` 是**毫秒时间戳**。完整字段（8个）：`tsCode`/`tradeDate`(ms)/`etfName`(ETF名称)/`totalShare`(⚠️ **总份额，单位：份，非万份！**)/`totalSize`(⚠️ **总规模，单位：元，非万元！**)/`nav`(单位净值)/`close`(收盘价)/`exchange`
+form: `FundDateRangeForm` (分页) · 字段同上。⚠️ 响应 `tradeDate` 是**毫秒时间戳**。完整字段（8个）：`tsCode`/`tradeDate`(ms)/`etfName`(ETF名称)/`totalShare`(万份)/`totalSize`(万元)/`nav`(单位净值)/`close`(收盘价)/`exchange`
 
 ### `POST /openapi/v1/fund/nav/history` — 基金净值历史
 form: `FundDateRangeForm` (分页) · 字段同上。完整字段（9个）：`tsCode`/`annDate`(公告日 YYYYMMDD)/`navDate`(净值日 YYYYMMDD)/`unitNav`(单位净值)/`accumNav`(累计净值)/`accumDiv`(累计分红)/`adjNav`(复权净值)/`netAsset`(资产净值元)/`totalNetasset`(合计净值元)；⚠️ `netAsset`/`totalNetasset` 常为 0（Tushare 不连续更新）；日期均为 YYYYMMDD 字符串
 
 ### `POST /openapi/v1/fund/dividend` — 基金分红
-form: `FundDateRangeForm` (分页) · `tsCode` 必填。⚠️ 响应所有日期字段均为 YYYYMMDD 字符串（非毫秒）。完整字段（16个）：`tsCode`/`annDate`(公告日)/`impAnndate`(⚠️ **分红实施公告日，字段名小写d**)/`baseDate`(分红基准日)/`divProc`(进度，如"实施"/"预案")/`recordDate`(权益登记日)/`exDate`(除息日)/`payDate`(派息日)/`earpayDate`(⚠️ **收益支付日，字段名小写p，不是`earPayDate`**)/`netExDate`(净值除权日)/`divCash`(每份分红,元)/`baseUnit`(基准份额)/`earDistr`(已分配收益,元)/`earAmount`(分红总额,元)/`accountDate`(入账日)/`baseYear`(分红年度，如"2023"/"2024上半年")
+form: `FundDateRangeForm` (分页) · `tsCode` 必填。⚠️ 响应所有日期字段均为 YYYYMMDD 字符串（非毫秒）。完整字段（16个）：`tsCode`/`annDate`(公告日)/`impAnndate`(⚠️ **分红实施公告日，字段名小写d**)/`baseDate`(分红基准日)/`divProc`(进度，如"实施"/"预案")/`recordDate`(权益登记日)/`exDate`(除息日)/`payDate`(派息日)/`earpayDate`(⚠️ **收益支付日，字段名小写p，不是`earPayDate`**)/`netExDate`(净值除权日)/`divCash`(每份分红,元)/`baseUnit`(基准份额，万份)/`earDistr`(可分配收益,元)/`earAmount`(分红总额,元)/`accountDate`(入账日)/`baseYear`(分红年度，如"2023"/"2024上半年")
 
 ### `POST /openapi/v1/fund/share/history` — 公募基金份额历史
 form: `FundDateRangeForm` (分页) · `tsCode` + `startDate`/`endDate`。⚠️ 实际响应字段仅 3 个：`tsCode`/`tradeDate`(YYYYMMDD 字符串)/`fdShare`(份额，单位万份)；不含净值/规模等字段（净值用 `/fund/nav/history`）
@@ -725,7 +725,7 @@ form: `OptionContractQueryForm` (分页)
 - `/openapi/v1/derivative/option/kline/daily-by-date` — 期权日 K（**全市场**，按交易日不限合约：`startDate` 必填 + 可选 `exchange`，分页 100/页）。用于「某日全部期权按价格条件筛选 / 排序」，免逐合约调几万次
 - `/openapi/v1/derivative/option/kline/minute-bars` — **期权 1 分钟历史 K（首选）**：参数同期货 `minute-bars`；本地库自 2026-08 起逐步回填，窗口返空≠上游无行情。详见 [minute-bars.md](./minute-bars.md)
 - `/openapi/v1/derivative/option/kline/minutes` — 期权一分钟 K（旧，无时间跨度上限、OFFSET 分页，不再推荐；用 `tsCode` + `startDate`/`endDate`，`YYYYMMDD`）。只返回本地 `option_minutes` 已同步记录；商品期权可含夜盘，股指期权无夜盘。空结果先检查合约、日期和分页，再结合同步检查点确认是否尚未回填，不能直接断言无行情或接口故障。
-- `/openapi/v1/derivative/sge/kline/daily` — 上金所日 K（用 `tsCode`，如 `"Au(T+D)"` / `"Au99.99"` / `"Ag(T+D)"`；⚠️ 路径是 `sge/kline/daily` 不是 `sge/daily`；⚠️ `tradeDate` 是**毫秒时间戳**；完整字段（14个）：`tsCode`/`tradeDate`(ms) · OHLC：`open`/`high`/`low`/`close` · 特有：`priceAvg`(加权均价，元/克) · 涨跌：`chg`/`pctChange` · 成交：`vol`(千克)/`amount`(元)/`oi`(持仓量，千克) · 递延：`settleVol`(递延补偿成交量)/`settleDire`(**"B"**=多头补偿/**"S"**=空头补偿)）
+- `/openapi/v1/derivative/sge/kline/daily` — 上金所日 K（用 `tsCode`，如 `"Au(T+D)"` / `"Au99.99"` / `"Ag(T+D)"`；⚠️ 路径是 `sge/kline/daily` 不是 `sge/daily`；⚠️ `tradeDate` 是**毫秒时间戳**；完整字段（14个）：`tsCode`/`tradeDate`(ms) · OHLC：`open`/`high`/`low`/`close` · 特有：`priceAvg`(加权均价，元/克) · 涨跌字段保留原值，按前收计算时用相邻收盘价复核 · 成交：`vol`(千克)/`amount`(元)/`oi`(持仓量，千克) · 递延：`settleVol`(递延补偿成交量)/`settleDire`(按源端文本返回)）
 
 ---
 
@@ -1059,7 +1059,7 @@ form: `TmtQueryForm` (分页) · 细化到公司代码 `symbol` 的月度营收 
 | `/stock/market/limit-cpt-list` | stock.sentiment | 涨停最强板块统计（`tradeDate` 传 YYYYMMDD）。字段（9个）：`tradeDate`(⚠️ **毫秒时间戳**)/`tsCode`(板块代码，如 `"885431.TI"`)/`name`/`days`（热度天数，int，如 28）/`upStat`（如 `"4天2板"`，string）/`consNums`（当前连续涨停次数，int）/`upNums`（历史总涨停次数，int）/`pctChg`（涨跌幅%，如 0.7535 = 0.75%）/`rank`（⚠️ **string 类型排名**，如 `"3"`，比较须转整数）|
 | `/stock/market/st-daily` | stock.sentiment | ST 股票每日列表。完整字段（5个）：tradeDate(ms)/tsCode/name/type("ST"/"*ST"等)/typeName("风险警示板") |
 | `/stock/market/st-warning` | stock.sentiment | ST 风险警示事件。字段（7个）：`tsCode`/`name`/`pubDate`(⚠️ **毫秒时间戳**，公告日)/`impDate`(⚠️ **毫秒时间戳**，执行日)/`stType`(风险类型，⚠️ **可为空字符串 `""` 而非 null**)/`stReason`(简短原因，一两句话)/`stExplain`(公告全文，**字段较长按需截取**) |
-| `/stock/market/bak-basic` | stock.sentiment | 备用基础数据（每日股票快照，含估值/财务/股本/股东）。完整字段（24个）：tradeDate(ms)/tsCode/name/industry(行业)/area(地区)/pe/floatShare(流通股本万股)/totalShare(总股本万股)/totalAssets(万元)/liquidAssets(万元)/fixedAssets(万元)/reserved(公积金万元)/reservedPershare/eps/bvps/pb/listDate(ms，上市日期)/undp(未分配利润万元)/perUndp/revYoy(%)/profitYoy(%)/gpr(毛利率)/npr(净利率)/holderNum(股东户数，Integer) |
+| `/stock/market/bak-basic` | stock.sentiment | 备用基础数据（每日股票快照，含估值/财务/股本/股东）。完整字段（24个）：tradeDate(ms)/tsCode/name/industry(行业)/area(地区)/pe/floatShare(流通股本亿股)/totalShare(总股本亿股)/totalAssets(亿元)/liquidAssets(亿元)/fixedAssets(亿元)/reserved(公积金)/reservedPershare/eps/bvps/pb/listDate(ms，上市日期)/undp(未分配利润)/perUndp/revYoy(%)/profitYoy(%)/gpr(毛利率)/npr(净利率)/holderNum(股东户数，Integer) |
 | `/stock/market/bak-daily` | stock.sentiment | 备用行情（⚠️ `tradeDate` 是**毫秒时间戳**；实际 31 字段，远比名字暗示的更丰富：`tsCode`/`name`/OHLC + `preClose`/`change`/`pctChange`/`vol`/`amount` + `volRatio`/`turnOver`/`swing` + `selling`/`buying` 卖买盘 + `totalShare`/`floatShare`/`pe`/`industry`/`area`/`floatMv`/`totalMv`/`avgPrice` + `strength`(强度)/`activity`(活跃度)/`avgTurnover`/`attack`(攻击)/`interval3`/`interval6` 动量；可作为轻量"全字段快照"使用） |
 | `/stock/shareholder/ccass-hold` | stock.shareholder | CCASS 持股统计（按股票汇总；`tsCode` 传港股代码如 `"00700.HK"`）。字段（6个）：`tradeDate`(⚠️ **毫秒时间戳**)/`tsCode`(港股代码)/`name`(股票名称)/`shareholding`(CCASS总持股量，股)/`holdNums`(持股机构数，int)/`holdRatio`(占已发行股份%) |
 | `/stock/shareholder/ccass-detail` | stock.shareholder | CCASS 持股明细（按机构展开；同一日期股票含多行，每行对应一个 CCASS 参与者）。字段（7个）：`tradeDate`(⚠️ **毫秒时间戳**)/`tsCode`(港股代码)/`name`(股票名称)/`colParticipantId`(机构编号)/`colParticipantName`(机构名称，如 "HSBC NOMINEES...")/`colShareholding`(该机构持股量，股)/`colShareholdingPercent`(占已发行股份%) |
@@ -1074,3 +1074,42 @@ form: `TmtQueryForm` (分页) · 细化到公司代码 `symbol` 的月度营收 
 | `/derivative/futures/weekly-detail` | derivative | 期货主要品种交易周报（核对报告日和覆盖周次）。字段（17个）：`exchange`(交易所，如 "CFFEX")/`prd`(品种代码，如 "IC"/"IF"/"IH")/`name`(品种中文名)/`vol`(当周成交量，手)/`volYoy`(成交量同比%)/`amount`(当周成交额，**亿元**)/`amoutYoy`(⚠️ **API 拼写错误**——`amout` 不是 `amount`，额同比%)/`cumvol`(年累计成交量)/`cumvolYoy`(年累计成交量同比%)/`cumamt`(年累计成交额亿元)/`cumamtYoy`(年累计额同比%)/`openInterest`(周五持仓量，手)/`interestWow`(持仓量环比%)/`mcClose`(主力合约收盘价)/`closeWow`(主力合约周涨跌%)/`week`("YYYYWW" 字符串，如 "202017" = 2020年第17周)/⚠️ `weekDate`(**毫秒时间戳**，对应该周五日期) |
 
 ---
+
+## 跨品种单位核对
+
+- `/openapi/v1/bond/cb/list` 发行规模单位为元。
+- `/openapi/v1/bond/cb/daily` 日成交额按万元。
+- `/openapi/v1/bond/cb/factor` 日成交额按万元。
+- `/openapi/v1/bond/cb/issue` 计划和实际发行规模单位为元。
+- `/openapi/v1/bond/cb/call` 赎回数量按张，赎回金额按万元。
+- `/openapi/v1/bond/cb/share` 发行、剩余和累计转股金额按元，正股总股本按股。
+- `/openapi/v1/bond/repo/daily` 日成交额按万元。
+- `/openapi/v1/bond/blk` 大宗成交额按万元，数量依品种按万股、万份、万张或万手。
+- `/openapi/v1/bond/blk-detail` 大宗成交额按万元，数量依品种按万股、万份、万张或万手。
+- `/openapi/v1/derivative/futures/list` 合约乘数可能缺失或为零，需结合每手交易单位核对。
+- `/openapi/v1/derivative/futures/holding` 会员类别汇总行应与单家期货公司分开统计。
+- `/openapi/v1/derivative/option/kline/daily` 日成交额按万元。
+- `/openapi/v1/derivative/option/kline/daily-by-date` 日成交额按万元。
+- `/openapi/v1/derivative/option/kline/minutes` 期权分钟成交额按元。
+- `/openapi/v1/derivative/sge/kline/daily` 保留上游原值。Au(T+D) 样本中 chg 以前一日均价为基准，pctChange 不能直接当百分数。需要按前收计算涨幅时，请用 (当日收盘价 / 前收盘价 − 1) × 100%。
+- `/openapi/v1/derivative/futures/settle` 投机保证金率使用小数，0.07 表示 7%。
+- `/openapi/v1/derivative/futures/limit` 保证金率使用百分数，7 表示 7%。缺失前收、前结算时不可代零。
+- `/openapi/v1/derivative/futures/weekly-detail` 周成交额及年累计成交额按亿元。
+- `/openapi/v1/forex/daily` 价格变动次数很少时，请先核实当日行情覆盖。
+- `/openapi/v1/fund/etf/kline/daily` ETF 日线 vol 为手，amount 为千元。
+- `/openapi/v1/fund/etf/kline/minutes` ETF 分钟成交量按份，成交额按元。
+- `/openapi/v1/fund/etf/share-history` 总份额为万份，总规模为万元。
+- `/openapi/v1/fund/nav/history` 净资产等字段为零时先核实覆盖，避免据此推断基金资产归零。
+- `/openapi/v1/fund/dividend` 基准基金份额按万份。
+- `/openapi/v1/fund/manager/list` 任职结束日期为空或仅有空格时按缺失处理。
+- `/openapi/v1/fund/share/history` 基金份额为万份。
+- `/openapi/v1/market/macro/cpi` 累计字段保留上游原值。示例中全国为累计涨幅，城市和农村为基期 100 的指数，比较前请核对基期。
+- `/openapi/v1/market/macro/pmi` 部分细分指标缺失或为零，分析前请核对该月份的分项覆盖情况。
+- `/openapi/v1/stock/financial/dividend` cashDiv 为税后每股分红，cashDivTax 为税前每股分红，单位为元。
+- `/openapi/v1/stock/market/mainboard` 大盘各档净流入金额均为元，转为亿元除以一亿。
+- `/openapi/v1/stock/market/tdx-daily` 总股本与流通股本按亿股，市值按亿元。bmBuyNet 为主买净额，bmNet 为主力净额，不用于判断北向资金。
+- `/openapi/v1/stock/market/ci-daily` 成交量按万股，成交额按万元。
+- `/openapi/v1/stock/market/hm-detail` 买入、卖出和净买入金额按元。
+- `/openapi/v1/stock/market/bak-basic` 股本按亿股，总资产、流动资产、固定资产按亿元。
+- `/openapi/v1/stock/market/bak-daily` 股本按亿股。
+- `/openapi/v1/stock/research/report-rc` 营业收入、营业利润、利润总额和净利润预测均为万元。

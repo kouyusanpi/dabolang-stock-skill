@@ -18,8 +18,8 @@ DOCS: dict[str, str] = {str(p.relative_to(ROOT)): p.read_text(encoding="utf-8")
 
 class ReleaseContract(unittest.TestCase):
     def test_catalog(self) -> None:
-        self.assertEqual(SPEC["info"]["version"], "3.10.1")
-        self.assertIn("version: 3.10.1\n", DOCS["yyqdata/SKILL.md"])
+        self.assertEqual(SPEC["info"]["version"], "3.10.2")
+        self.assertIn("version: 3.10.2\n", DOCS["yyqdata/SKILL.md"])
         endpoints: dict[str, Any] = {k: v for k, v in PATHS.items()
                                     if k not in ("/openapi/v1/token/info", "/openapi/v1/whoami")}
         self.assertEqual(len(endpoints), 209)
@@ -32,6 +32,40 @@ class ReleaseContract(unittest.TestCase):
             if k.endswith("/execute"):
                 self.assertTrue(v["post"]["x-mutating"])
                 self.assertIn("重算", v["get"]["description"])
+
+    def test_cross_asset_units(self) -> None:
+        schemas = SPEC["components"]["schemas"]
+        for model, field, unit in (
+            ("CbDailyModel", "amount", "万元"), ("CbFactorProModel", "amount", "万元"),
+            ("BondBlkModel", "amount", "万元"), ("BondBlkDetailModel", "amount", "万元"),
+            ("BondBlkModel", "vol", "万手"), ("BondBlkDetailModel", "vol", "万手"),
+            ("OptionDailyModel", "amount", "万元"), ("OptionDailyModel", "vol", "手"),
+            ("EtfKlineModel", "amount", "千元"), ("EtfShareModel", "totalShare", "万份"),
+            ("EtfShareModel", "totalSize", "万元"), ("FundShareModel", "fdShare", "万份"),
+            ("SgeDailyModel", "pctChange", "前收"), ("SgeDailyModel", "chg", "均价"),
+            ("MacroCpiModel", "townAccu", "基期"), ("MacroCpiModel", "cntAccu", "基期"),
+        ):
+            with self.subTest(model=model, field=field):
+                description = schemas[model]["properties"][field]["description"]
+                self.assertIn(unit, description)
+                self.assertIn(description, DOCS["yyqdata/references/api-full-spec.md"])
+        for op in ("get", "post"):
+            for endpoint in ("/fund/etf/kline/daily", "/derivative/sge/kline/daily", "/market/macro/cpi",
+                             "/bond/cb/daily", "/bond/blk-detail", "/derivative/option/kline/daily"):
+                info = PATHS["/openapi/v1" + endpoint][op]
+                self.assertTrue(info.get("x-usage-note"))
+                self.assertEqual(info["responses"]["401"]["description"].count("231="), 1)
+
+    def test_live_response_fields(self) -> None:
+        models = SPEC["components"]["schemas"]
+        self.assertEqual(models["StockSwClassifyHeatMapModel"]["properties"]["details"]["type"], "array")
+        for m, f in [("StockKLineTypeInfoModel", "klineType"), ("FundBasicModel", "mfee"),
+                     ("FuturesBasicModel", "dmodeDesc"), ("SgeBasicModel", "punit")]:
+            self.assertIn(f, models[m]["properties"])
+        for model, field, unit in [("MainboardMarketDataModel", "netAmount", "（元）"),
+                                   ("TdxDailyModel", "bmNet", "主力"), ("BakBasicModel", "totalAssets", "亿元"),
+                                   ("StockDividendModel", "cashDiv", "税后"), ("StockDividendModel", "cashDivTax", "税前")]:
+            self.assertIn(unit, models[model]["properties"][field]["description"])
 
     def test_subscription(self) -> None:
         text: str = json.dumps(SPEC, ensure_ascii=False)
