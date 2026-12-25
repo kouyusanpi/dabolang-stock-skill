@@ -30,7 +30,11 @@ v3.10.3 收录 209 个数据接口（206 个只读查询、3 个选股执行入�
 
 ## 直接查今日 A 股行情
 
-[直接下载 yyqdata 安装包](https://www.yyqyx.com/skill-direct.zip) · [安装到 Agent](yyqdata/INSTALL-AGENT.md)
+[下载最新版](https://www.yyqyx.com/skill-direct.zip) · [下载 v3.10.3](https://www.yyqyx.com/yyqdata-3.10.3.zip) · [安装到 Agent](yyqdata/INSTALL-AGENT.md)
+
+v3.10.3 安装包的 SHA-256 为 `597f2c723e47a045f3d4cba5b697ffffc7e9d2def4d72f14162146f81e85e11c`。
+
+查询股东持仓时，请将 `calAvgPrice` 设为 `0`。当前均价选项可能报错。个股所属板块如果缺少代码、名称或类型，请将该条标为待核实，不能只按返回行数统计板块数量。
 
 解压后在包含 `yyqdata` 目录的位置运行以下命令。需要 Python 3.9 或更高版本，无需安装第三方库。
 
