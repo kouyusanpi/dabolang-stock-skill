@@ -12,6 +12,14 @@ BASE: str = "https://www.yyqyx.com"
 
 
 class PublicDefaults(unittest.TestCase):
+    def test_metadata_is_a_mapping_for_codex_and_openclaw(self) -> None:
+        frontmatter: str = (SKILL / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
+        value: str = next(line for line in frontmatter.splitlines() if line.startswith("metadata:"))
+        # A one-line JSON object is also a YAML mapping. Quoting it breaks Codex discovery.
+        raw: str = value.partition(":")[2].strip()
+        self.assertTrue(raw.startswith("{") and raw.endswith("}"))
+        self.assertEqual(json.loads(raw)["openclaw"]["homepage"], BASE + "/")
+
     def test_version_and_address(self) -> None:
         config = json.loads((SKILL / "config.json.example").read_text(encoding="utf-8"))
         self.assertEqual(config["token"], "")

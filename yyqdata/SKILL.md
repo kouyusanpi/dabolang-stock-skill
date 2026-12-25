@@ -2,9 +2,9 @@
 name: yyqdata
 description: 查询 A 股/港股/美股及期货期权、ETF、可转债的行情与基本面（本平台自有 REST 数据 API，/openapi/v1/**，需 stk_live_ token；非 LLM 兼容端点，token 自查用 POST /openapi/v1/whoami）。用户问某票今天/最近走势、日周月 K、1 分钟线/分时/某天某时段的分钟线、PE/PB 估值、财报、MACD/均线等技术指标、资金流/主力、龙虎榜/北向、板块/涨停/连板、ML 选股、ETF、可转债、期权/期货/主力合约（含夜盘）、CPI/LPR/美债、研报、股东持仓时使用。不要用于：下单交易、买卖点建议、实时推送、通用大模型对话/补全、非金融数据。
 author: yyqdata
-version: 3.8.1
+version: 3.8.2
 license: MIT
-metadata: '{"openclaw": {"emoji": "📈", "primaryEnv": "YYQDATA_TOKEN", "homepage": "https://www.yyqyx.com/"}}'
+metadata: {"openclaw": {"emoji": "📈", "primaryEnv": "YYQDATA_TOKEN", "homepage": "https://www.yyqyx.com/"}}
 
 requirements:
   authentication:

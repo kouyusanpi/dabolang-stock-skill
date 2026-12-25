@@ -6,7 +6,7 @@
 
 在 Claude Code、OpenClaw、Cursor 或 Codex 中用中文提问，`yyqdata` 会先确认股票代码、交易日和可用权限，再查询行情，列出数据日期与来源。它使用 Markdown 和 REST API，无需运行 MCP 服务。
 
-**v3.8.1** 收录 209 个数据查询接口和 1 个权限自查接口，涵盖 23 个数据维度。首次申请可免费试用。试用期可用的数据维度可能多于常规套餐，包括 ETF、期货期权和宏观数据。具体以 `whoami` 返回的 `scopes` 和 `allowedPaths` 为准。
+**v3.8.2** 收录 209 个数据查询接口和 1 个权限自查接口，涵盖 23 个数据维度。首次申请可免费试用。试用期可用的数据维度可能多于常规套餐，包括 ETF、期货期权和宏观数据。具体以 `whoami` 返回的 `scopes` 和 `allowedPaths` 为准。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Endpoints](https://img.shields.io/badge/OpenAPI_Endpoints-210-brightgreen.svg)](yyqdata/references/api-catalog.md)
