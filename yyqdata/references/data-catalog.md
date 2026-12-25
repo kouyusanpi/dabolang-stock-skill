@@ -2,7 +2,9 @@
 
 [大波浪数据](https://www.yyqyx.com/) · [接口清单](api-catalog.md) · [参数和响应](api-full-spec.md)
 
-v3.8.2 共 209 个数据查询接口。权限自查 `/openapi/v1/whoami` 和别名 `/openapi/v1/token/info` 算同一个接口，不计入下表。请同时核对 `scopes` 与 `allowedPaths`。Ultra 为内部权限，公开文档不授予访问权。
+`python3 query.py --market` 使用两条免 Key 的公开行情接口，无需试用或权限自查，独立于下表。
+
+v3.9.0 的 OpenAPI 共 209 个数据查询接口。权限自查 `/openapi/v1/whoami` 和别名 `/openapi/v1/token/info` 算同一个接口，不计入下表。请同时核对 `scopes` 与 `allowedPaths`。Ultra 为内部权限，公开文档不授予访问权。
 
 | 数据维度 | 接口数 | 最低档位 | 内容 |
 |---|---:|---|---|

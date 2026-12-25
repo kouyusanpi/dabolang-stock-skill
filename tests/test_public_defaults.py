@@ -3,6 +3,7 @@
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from yyqdata import query
 
@@ -45,3 +46,39 @@ class PublicDefaults(unittest.TestCase):
     def test_success_contract(self) -> None:
         self.assertFalse(any("0/200 成功" in line or "0 / 200 成功" in line for line in
                              query.SPEC.read_text(encoding="utf-8").splitlines()))
+
+    def test_dc_plate_amounts_are_signed_yuan_in_all_references(self) -> None:
+        spec: dict[str, Any] = json.loads(query.SPEC.read_text(encoding="utf-8"))
+        full: str = (query.SPEC.parent / "api-full-spec.md").read_text(encoding="utf-8")
+        quick: str = (query.SPEC.parent / "api-quick-reference.md").read_text(encoding="utf-8")
+        amounts: tuple[str, ...] = ("netAmount", "buyElgAmount", "buyLgAmount", "buyMdAmount", "buySmAmount")
+        for suffix in ("", "/list", "/cash-flow"):
+            path: str = "/openapi/v1/stock/market/plate" + suffix
+            ok: dict[str, Any] = spec["paths"][path]["post"]["responses"]["200"]
+            schema: dict[str, Any] = ok["content"]["application/json"]["schema"]
+            ref: str = schema["allOf"][1]["properties"]["data"]["items"]["$ref"]
+            model: str = ref.rsplit("/", 1)[1]
+            fields: dict[str, dict[str, str]] = spec["components"]["schemas"][model]["properties"]
+            table: str = full.split(f"### `{path}`", 1)[1].split("\n### ", 1)[0]
+            summary: str = quick.split(f"### `POST {path}`", 1)[1].split("\n### ", 1)[0]
+            with self.subTest(endpoint=path):
+                for name in (amounts[:1] if suffix == "/list" else amounts):
+                    description: str = fields[name]["description"]
+                    self.assertIn("（元）", description)
+                    self.assertIn("净流入", description)
+                    self.assertIn("净流出", description)
+                    self.assertIn(f"| `{name}` | 数值(decimal) | {description} |", table)
+                    self.assertIn(f"{name}(元)", summary)
+                    self.assertIn("%", fields[name + "Rate"]["description"])
+                    self.assertIn(f"{name}Rate(%)", summary)
+
+    def test_today_market_route_precedes_openapi_authorization(self) -> None:
+        instructions: str = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertLess(instructions.index("query.py --market"), instructions.index("query.py --whoami"))
+        for path in (ROOT / "README.md", SKILL / "SKILL.md", SKILL / "INSTALL-AGENT.md", SKILL / "README.md"):
+            text: str = path.read_text(encoding="utf-8")
+            self.assertIn("query.py --market", text)
+            self.assertIn("免 Key", text)
+        self.assertIn("market/limit-sentiment", instructions)
+        self.assertIn("sector-flow/animation", instructions)
+        self.assertNotIn("netAmount=净流入万元", instructions)

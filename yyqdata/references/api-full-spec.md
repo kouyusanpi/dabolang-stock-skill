@@ -2705,16 +2705,16 @@ tradeDate 或 tsCode 至少传一个。
 | `name` | 字符串 | 股票名称 |
 | `pctChange` | 数值(decimal) | 涨跌幅 |
 | `close` | 数值(decimal) | 收盘价 |
-| `netAmount` | 数值(decimal) | 净流入金额 |
-| `netAmountRate` | 数值(decimal) | 净流入比例 |
-| `buyElgAmount` | 数值(decimal) | 超大单买入金额 |
-| `buyElgAmountRate` | 数值(decimal) | 超大单买入比例 |
-| `buyLgAmount` | 数值(decimal) | 大单买入金额 |
-| `buyLgAmountRate` | 数值(decimal) | 大单买入比例 |
-| `buyMdAmount` | 数值(decimal) | 中单买入金额 |
-| `buyMdAmountRate` | 数值(decimal) | 中单买入比例 |
-| `buySmAmount` | 数值(decimal) | 小单买入金额 |
-| `buySmAmountRate` | 数值(decimal) | 小单买入比例 |
+| `netAmount` | 数值(decimal) | 主力（特大单与大单合计）净额（元）。正数表示净流入，负数表示净流出。 |
+| `netAmountRate` | 数值(decimal) | 主力（特大单与大单合计）净流入占比（%）。 |
+| `buyElgAmount` | 数值(decimal) | 特大单净额（元）。正数表示净流入，负数表示净流出。 |
+| `buyElgAmountRate` | 数值(decimal) | 特大单净流入占比（%）。 |
+| `buyLgAmount` | 数值(decimal) | 大单净额（元）。正数表示净流入，负数表示净流出。 |
+| `buyLgAmountRate` | 数值(decimal) | 大单净流入占比（%）。 |
+| `buyMdAmount` | 数值(decimal) | 中单净额（元）。正数表示净流入，负数表示净流出。 |
+| `buyMdAmountRate` | 数值(decimal) | 中单净流入占比（%）。 |
+| `buySmAmount` | 数值(decimal) | 小单净额（元）。正数表示净流入，负数表示净流出。 |
+| `buySmAmountRate` | 数值(decimal) | 小单净流入占比（%）。 |
 | `buySmAmountStock` | 字符串 | 小单买入股票 |
 | `rankNum` | 整数 | 排名 |
 
@@ -2747,7 +2747,7 @@ tradeDate 或 tsCode 至少传一个。
 | `name` | 字符串 | 板块中文名，如 `"半导体"` / `"新能源车"`。 |
 | `pctChange` | 数值(decimal) | 板块当日涨跌幅（%）。 |
 | `close` | 数值(decimal) | 板块当日收盘指数。 |
-| `netAmount` | 数值(decimal) | 板块当日资金净流入（万元）。`> 0` 净流入，`< 0` 净流出。<br>口径 = 主力（大单 + 特大单）净流入。 |
+| `netAmount` | 数值(decimal) | 主力（特大单与大单合计）净额（元）。正数表示净流入，负数表示净流出。 |
 | `netAmountRate` | 数值(decimal) | 板块净流入率（%）= netAmount / 板块总成交额 × 100。 |
 | `rankNum` | 整数 | 当日板块排名（按 pctChange 降序，1 = 涨幅最大）。 |
 
@@ -3628,7 +3628,7 @@ tradeDate 或 tsCode 至少传一个。
 | `contentType` | 字符串 |  |  | 内容类型：`"概念"` / `"行业"` / `"地域"`。<br>不传时默认 `"概念"`。 |
 | `netInflowAndPctChangeGtZero` | 布尔 |  |  | 是否仅返回"净流入 且 涨跌幅 > 0"的板块（量价齐升的强势板块）。<br>`true` = 过滤；`false` 或 null = 不过滤，返回全部。 |
 
-**响应 `data`**：数组，每个元素为 `StockDcPlateMarketCashFlowModel` — 板块资金流详细模型（4 档资金流入分解）。
+**响应 `data`**：数组，每个元素为 `StockDcPlateMarketCashFlowModel` — 东财板块资金流（按四档订单拆分净额）。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -3639,16 +3639,16 @@ tradeDate 或 tsCode 至少传一个。
 | `name` | 字符串 | 板块中文名，如 `"半导体"`。 |
 | `pctChange` | 数值(decimal) | 板块当日涨跌幅（%）。 |
 | `close` | 数值(decimal) | 板块当日收盘指数。 |
-| `netAmount` | 数值(decimal) | 净流入金额（万元）= 主力买入 − 主力卖出。 |
+| `netAmount` | 数值(decimal) | 主力（特大单与大单合计）净额（元）。正数表示净流入，负数表示净流出。 |
 | `netAmountRate` | 数值(decimal) | 净流入占比（%）= netAmount / 当日总成交额 × 100。 |
-| `buyElgAmount` | 数值(decimal) | 特大单买入额（万元）。订单金额 ≥ 100 万。 |
-| `buyElgAmountRate` | 数值(decimal) | 特大单买入占比（%）。 |
-| `buyLgAmount` | 数值(decimal) | 大单买入额（万元）。订单金额 20 万 ~ 100 万。 |
-| `buyLgAmountRate` | 数值(decimal) | 大单买入占比（%）。 |
-| `buyMdAmount` | 数值(decimal) | 中单买入额（万元）。订单金额 4 万 ~ 20 万。 |
-| `buyMdAmountRate` | 数值(decimal) | 中单买入占比（%）。 |
-| `buySmAmount` | 数值(decimal) | 小单买入额（万元）。订单金额 < 4 万。 |
-| `buySmAmountRate` | 数值(decimal) | 小单买入占比（%）。 |
+| `buyElgAmount` | 数值(decimal) | 特大单净额（元）。正数表示净流入，负数表示净流出。订单金额 ≥ 100 万。 |
+| `buyElgAmountRate` | 数值(decimal) | 特大单净流入占比（%）。 |
+| `buyLgAmount` | 数值(decimal) | 大单净额（元）。正数表示净流入，负数表示净流出。订单金额 20 万 ~ 100 万。 |
+| `buyLgAmountRate` | 数值(decimal) | 大单净流入占比（%）。 |
+| `buyMdAmount` | 数值(decimal) | 中单净额（元）。正数表示净流入，负数表示净流出。订单金额 4 万 ~ 20 万。 |
+| `buyMdAmountRate` | 数值(decimal) | 中单净流入占比（%）。 |
+| `buySmAmount` | 数值(decimal) | 小单净额（元）。正数表示净流入，负数表示净流出。订单金额 < 4 万。 |
+| `buySmAmountRate` | 数值(decimal) | 小单净流入占比（%）。 |
 | `buySmAmountStock` | 字符串 | 板块龙头股代码（小单跟风最热的成分股，可能为 ts_code 或简称）。 |
 | `rankNum` | 整数 | 当日板块排名（1 = 净流入最大）。 |
 

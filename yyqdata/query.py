@@ -11,6 +11,11 @@ from datetime import datetime, timedelta, timezone
 from http.client import HTTPException, HTTPResponse, HTTPSConnection
 from pathlib import Path
 
+if __package__:
+    from .market import MarketError, market_snapshot
+else:
+    from market import MarketError, market_snapshot
+
 HOST: str = "www.yyqyx.com"
 BASE: str = "https://" + HOST
 LOCAL_CONFIG: Path = Path(__file__).with_name("config.json")
@@ -127,11 +132,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--apply-free", action="store_true", help="无令牌时申请并保存在个人配置目录")
     target = parser.add_mutually_exclusive_group()
+    target.add_argument("--market", action="store_true", help="今日涨跌停与申万行业资金前五，免 Key")
     target.add_argument("--whoami", action="store_true", help="仅检查权限和频率限制")
     target.add_argument("--path", default=DAILY, help="OpenAPI 文档中的接口路径")
     parser.add_argument("--body", help="JSON 请求对象")
     args: argparse.Namespace = parser.parse_args(argv)
     try:
+        if args.market:
+            if args.apply_free or args.body is not None:
+                raise QueryError("--market 无需令牌或请求体，请单独使用。")
+            snapshot = market_snapshot(datetime.now(timezone(timedelta(hours=8))), HTTPSConnection, HOST)
+            print(json.dumps({"code": 0, "data": snapshot}, ensure_ascii=False, allow_nan=False))
+            return 0
         path: str = WHOAMI if args.whoami else args.path
         paths: dict[str, object] = json.loads(SPEC.read_text(encoding="utf-8"))["paths"]
         if not path.startswith("/openapi/v1/") or path not in paths:
@@ -154,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
         result: str = json.dumps({"code": 0, "data": data}, ensure_ascii=False)
         print(result.replace(token, "[已隐藏]"))
         return 0
-    except QueryError as error:
+    except (QueryError, MarketError) as error:
         print(error, file=sys.stderr)
     except ValueError:
         print("请检查 JSON 请求或本地配置格式。", file=sys.stderr)

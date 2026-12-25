@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "yyqdata OpenAPI v1",
-    "version": "3.8.2",
+    "version": "3.9.0",
     "description": "A 股 / 港股 / 美股及宏观、基金、债券、衍生品数据 REST API（非 OpenAI 兼容端点）。\n\n由 stock/skill/gen-api-docs.py 从 Java 源码生成，请勿手改。\n\n- 同一端点 GET（查询参数）/ POST（JSON body）都可调，字段名严格 camelCase。\n- 鉴权：Authorization: Bearer <token>（优先）或 X-Api-Key。不要把令牌写入 URL。\n- 鉴权/限流失败 HTTP 一律 401，信封 code：205 超限速、206 缺 scope、203 过期（全表见各 operation 的 401 描述）。\n- 分页端点 page 默认 1、size 默认 50、硬上限 100。\n- 套餐累进 free ⊂ plus ⊂ pro ⊂ max ⊂ ultra；每个 operation 的 x-scope / x-min-plan 标注了所需 scope 与最低套餐。",
     "x-generated-at": "2026-11-25",
     "x-source": "stock/controller/.../openapi/OpenApiV1*Controller.java + ScopeRegistry.java"
@@ -44960,43 +44960,43 @@
           },
           "netAmount": {
             "type": "number",
-            "description": "净流入金额"
+            "description": "主力（特大单与大单合计）净额（元）。正数表示净流入，负数表示净流出。"
           },
           "netAmountRate": {
             "type": "number",
-            "description": "净流入比例"
+            "description": "主力（特大单与大单合计）净流入占比（%）。"
           },
           "buyElgAmount": {
             "type": "number",
-            "description": "超大单买入金额"
+            "description": "特大单净额（元）。正数表示净流入，负数表示净流出。"
           },
           "buyElgAmountRate": {
             "type": "number",
-            "description": "超大单买入比例"
+            "description": "特大单净流入占比（%）。"
           },
           "buyLgAmount": {
             "type": "number",
-            "description": "大单买入金额"
+            "description": "大单净额（元）。正数表示净流入，负数表示净流出。"
           },
           "buyLgAmountRate": {
             "type": "number",
-            "description": "大单买入比例"
+            "description": "大单净流入占比（%）。"
           },
           "buyMdAmount": {
             "type": "number",
-            "description": "中单买入金额"
+            "description": "中单净额（元）。正数表示净流入，负数表示净流出。"
           },
           "buyMdAmountRate": {
             "type": "number",
-            "description": "中单买入比例"
+            "description": "中单净流入占比（%）。"
           },
           "buySmAmount": {
             "type": "number",
-            "description": "小单买入金额"
+            "description": "小单净额（元）。正数表示净流入，负数表示净流出。"
           },
           "buySmAmountRate": {
             "type": "number",
-            "description": "小单买入比例"
+            "description": "小单净流入占比（%）。"
           },
           "buySmAmountStock": {
             "type": "string",
@@ -45104,7 +45104,7 @@
           },
           "netAmount": {
             "type": "number",
-            "description": "净流入金额（万元）= 主力买入 − 主力卖出。"
+            "description": "主力（特大单与大单合计）净额（元）。正数表示净流入，负数表示净流出。"
           },
           "netAmountRate": {
             "type": "number",
@@ -45112,35 +45112,35 @@
           },
           "buyElgAmount": {
             "type": "number",
-            "description": "特大单买入额（万元）。订单金额 ≥ 100 万。"
+            "description": "特大单净额（元）。正数表示净流入，负数表示净流出。订单金额 ≥ 100 万。"
           },
           "buyElgAmountRate": {
             "type": "number",
-            "description": "特大单买入占比（%）。"
+            "description": "特大单净流入占比（%）。"
           },
           "buyLgAmount": {
             "type": "number",
-            "description": "大单买入额（万元）。订单金额 20 万 ~ 100 万。"
+            "description": "大单净额（元）。正数表示净流入，负数表示净流出。订单金额 20 万 ~ 100 万。"
           },
           "buyLgAmountRate": {
             "type": "number",
-            "description": "大单买入占比（%）。"
+            "description": "大单净流入占比（%）。"
           },
           "buyMdAmount": {
             "type": "number",
-            "description": "中单买入额（万元）。订单金额 4 万 ~ 20 万。"
+            "description": "中单净额（元）。正数表示净流入，负数表示净流出。订单金额 4 万 ~ 20 万。"
           },
           "buyMdAmountRate": {
             "type": "number",
-            "description": "中单买入占比（%）。"
+            "description": "中单净流入占比（%）。"
           },
           "buySmAmount": {
             "type": "number",
-            "description": "小单买入额（万元）。订单金额 < 4 万。"
+            "description": "小单净额（元）。正数表示净流入，负数表示净流出。订单金额 < 4 万。"
           },
           "buySmAmountRate": {
             "type": "number",
-            "description": "小单买入占比（%）。"
+            "description": "小单净流入占比（%）。"
           },
           "buySmAmountStock": {
             "type": "string",
@@ -45152,7 +45152,7 @@
             "description": "当日板块排名（1 = 净流入最大）。"
           }
         },
-        "description": "板块资金流详细模型（4 档资金流入分解）。"
+        "description": "东财板块资金流（按四档订单拆分净额）。"
       },
       "StockDcPlateModel": {
         "type": "object",
@@ -45202,7 +45202,7 @@
           },
           "netAmount": {
             "type": "number",
-            "description": "板块当日资金净流入（万元）。`> 0` 净流入，`< 0` 净流出。\n\n口径 = 主力（大单 + 特大单）净流入。"
+            "description": "主力（特大单与大单合计）净额（元）。正数表示净流入，负数表示净流出。"
           },
           "netAmountRate": {
             "type": "number",

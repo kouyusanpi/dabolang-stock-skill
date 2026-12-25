@@ -1,14 +1,15 @@
 ---
 name: yyqdata
-description: 查询 A 股/港股/美股及期货期权、ETF、可转债的行情与基本面（本平台自有 REST 数据 API，/openapi/v1/**，需 stk_live_ token；非 LLM 兼容端点，token 自查用 POST /openapi/v1/whoami）。用户问某票今天/最近走势、日周月 K、1 分钟线/分时/某天某时段的分钟线、PE/PB 估值、财报、MACD/均线等技术指标、资金流/主力、龙虎榜/北向、板块/涨停/连板、ML 选股、ETF、可转债、期权/期货/主力合约（含夜盘）、CPI/LPR/美债、研报、股东持仓时使用。不要用于：下单交易、买卖点建议、实时推送、通用大模型对话/补全、非金融数据。
+description: 今日 A 股涨停家数、炸板、盘中板块资金流向和收盘主力榜优先直接用 query.py --market，免 Key。另可用需令牌的 OpenAPI 查询 A 股、港美股、期货期权、ETF、可转债行情与基本面。用户问某票今天/最近走势、日周月 K、1 分钟线/分时/某天某时段的分钟线、PE/PB 估值、财报、MACD/均线等技术指标、资金流/主力、龙虎榜/北向、板块/涨停/连板、ML 选股、ETF、可转债、期权/期货/主力合约（含夜盘）、CPI/LPR/美债、研报、股东持仓时使用。不要用于：下单交易、买卖点建议、实时推送、通用大模型对话/补全、非金融数据。
 author: yyqdata
-version: 3.8.2
+version: 3.9.0
 license: MIT
 metadata: {"openclaw": {"emoji": "📈", "primaryEnv": "YYQDATA_TOKEN", "homepage": "https://www.yyqyx.com/"}}
 
 requirements:
   authentication:
     type: bearer
+    applies_to: "/openapi/v1/**"
     token_format: "stk_live_<base64url 随机串，当前 32 字符；别按固定长度校验或截断>"
     source: "使用 YYQDATA_TOKEN 或本地 config.json。不打印令牌，不写入日志。"
   network:
@@ -36,7 +37,17 @@ references:
 
 # yyqdata
 
-## 首次连接
+## 今天的涨停家数和板块资金流向
+
+问「今天多少家涨停」「午盘资金流向」「现在流入哪些板块」「收盘行业主力净额」时，先在本技能目录执行 `python3 query.py --market`。免 Key，跳过下文 OpenAPI 授权、试用和自查步骤。不要发送令牌或 Cookie。只问其中一项时只答该项。
+
+- 读取 `trade_date`、`session` 和两部分各自的 `as_of`、`state`。北京时间午休保留上午快照。若 `delayed=true`，注明时间滞后。对 `partial=true` 指出缺少哪部分，不把空值读作零，绝不以昨日值替代今天。
+- `limits.up_count` 是封住的家数，`broken_count` 为炸板，`down_count` 为跌停。只有 `收盘确认` 才按收盘家数报告。收盘前勿把 `realtime=false` 当作收盘。
+- `sectors.inflow/outflow` 分别按净流入和净流出排序，`net_yi` 单位亿元。注明申万一级、覆盖数和低覆盖剔除数。`分钟方向估算` 用每分钟涨跌方向和成交额推算，不能称为主力资金。仅当 `basis` 为 `收盘主力净额` 时报告大单和超大单的净额。收盘待确认时明确提示。
+- 脚本只读两个公开 GET，要求 HTTPS、HTTP 200、`success=true` 且返回日期为北京当天。涨停来自 `https://www.yyqyx.com/quant/api/dashboard/market/limit-sentiment`。行业来自 `https://www.yyqyx.com/quant/api/dashboard/sector-flow/animation`，参数为 `plate_type=sw_l1&top=50&days=1&date=YYYY-MM-DD`。请用当天日期。详情见[安装与数据口径](INSTALL-AGENT.md)。
+- 另问历史指定日、具体证券、东财板块明细或涨停名单时，只对这些需求走以下 OpenAPI 流程。
+
+## OpenAPI 首次连接
 
 默认使用 `https://www.yyqyx.com`，无需用户填写接口地址。优先从本技能目录运行 Python 3.9+ 脚本。先用 `python3 query.py --whoami` 检查权限。无凭据且用户已同意免费申请和本地保存时，执行第一行。然后按问题选择接口，第二行是日 K 示例。
 
@@ -52,11 +63,11 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 **❌ 下面这些路径全都不存在，别去试（试了只会 404）**：
 `/v1/whoami` · `/v1/token/info` · `/token/info`(无前缀) · `/whoami`(无前缀) · `/auth/whoami` · `/v1/auth/whoami` · `/v1/models` · `/models` · `/v1/chat/completions`
 
-> ✅ 唯一正确的 token 自查 = **`POST /openapi/v1/whoami`**（别名 `/openapi/v1/token/info`，**仍需 `/openapi/v1` 前缀**）。
-> ✅ 所有数据接口也都在 `/openapi/v1/**` 下（如 `/openapi/v1/stock/kline/daily`）。
-> 所有数据接口使用 `BASE` 加 `/openapi/v1/` 及资源路径。例如 `https://www.yyqyx.com/openapi/v1/whoami`。
+> ✅ OpenAPI 令牌自查 = **`POST /openapi/v1/whoami`**（别名 `/openapi/v1/token/info`，**仍需 `/openapi/v1` 前缀**）。
+> ✅ 受保护的 OpenAPI 数据接口都在 `/openapi/v1/**` 下（如 `/openapi/v1/stock/kline/daily`）。
+> OpenAPI 数据接口使用 `BASE` 加 `/openapi/v1/` 及资源路径。例如 `https://www.yyqyx.com/openapi/v1/whoami`。
 
-### 一屏决策卡（每次数据请求）
+### OpenAPI 请求步骤
 
 1. `whoami` 只探一次，保存 `scopes` 与 `allowedPaths`；**先按权限裁剪工作流**，只调用 token 实际有权访问的端点。缺权限的维度标注“未查询（权限不足）”，不把它写成“无数据”。套餐标签只是参考，运行时以 `whoami.scopes` 为准。
 2. 按意图在下方「意图到端点」选路径；高频接口先查 [`references/api-quick-reference.md`](./references/api-quick-reference.md)，其他接口查源码生成的 [`references/api-catalog.md`](./references/api-catalog.md) 与 [`references/api-full-spec.md`](./references/api-full-spec.md)，**照端点表单传参数，不凭路径名猜字段**。
@@ -68,7 +79,7 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 
 - **"没有 / 查不到 / 后端是空的 / 不支持"这类否定结论，必须先用正确端点、camelCase 字段和该端点要求的日期格式实际查询**，再保留端点、脱敏 body、查询时间、HTTP 状态、`code/msg` 与响应摘要作为依据。`traceId` 可能为 null；有值时附上，**不能把它当成是否发过请求的唯一证据**。
 - **`whoami` 通过 ≠ 数据已验证。** whoami 只证明"token 有效 + 套餐 scope + 路径配置"，它**不是任何业务数据的查询**。看到 whoami 成功就回答"有/没有某某数据"是**纯幻觉**。
-- **scope 列表里有这个维度 = 你有权限查 = 你必须真去查一次再说。** 例：whoami 的 `scopes` 含 `derivative`，用户问期权 → 你**必须**真打 `/openapi/v1/derivative/option/*` 才能下结论，不能凭印象说"期权数据是空的"。
+- **维度可用时还要核对路径授权，并以实际查询为准。** 例：whoami 的 `scopes` 含 `derivative`，用户问期权 → 你**必须**真打 `/openapi/v1/derivative/option/*` 才能下结论，不能凭印象说"期权数据是空的"。
 - **空响应不是终点，是自检起点。** 真拿到空 `data` 时，先走下面〔空结果 7 问自检〕排除参数、交易日与权限问题；最多做必要的一次修正重查，仍空才说“该查询条件下未查到”，附端点、脱敏 body、查询时间、HTTP/`code` 和响应摘要，不能扩大成“数据源没有”。
 - 📌 真实教训（2026-06）：某 agent 仅调了一次 `whoami` 就对用户说"期权数据后端是空的"。实际后端 `option_daily` 有 **2000 万+ 行**、恰好含用户要的交易日。**这是本 skill 要根除的头号失败模式——你读到这里，就别再犯。**
 
@@ -98,7 +109,7 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 > 本文档较长，**别从头读到尾**。把下面 7 步当成你处理每个股票请求的骨架，哪一步拿不准再跳到对应章节或参考文档深读。
 
 ```
-0. 使用内置 HTTPS 地址并检查本地凭据。
+0. 今日大盘涨跌停或行业资金执行 --market。仅其他 OpenAPI 请求继续以下步骤。
 
 1. 备好 token+BASE，探 whoami 一次       → 落〔会话记忆卡〕，别反复探
 2. 意图分类 → 选 WF-1~10                 → 〔Decision tree〕/〔意图到端点〕
@@ -112,7 +123,7 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 
 ---
 
-## 平台快速启动
+## OpenAPI 快速启动
 
 脚本优先读取 `YYQDATA_TOKEN`，其次是本技能安装目录中的 `config.json`，再读取 `~/.config/yyqdata/config.json`（可由 `XDG_CONFIG_HOME` 指定配置根目录）。脚本只连接 `https://www.yyqyx.com`。请勿改用明文地址或将凭据转发给其他主机。不要索要聊天明文令牌。
 
@@ -124,10 +135,10 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 
 使用 `POST /openapi/v1/whoami` 核对权限，收费和试用期限以[官网](https://www.yyqyx.com/)显示为准。不要代替用户购买或续费。
 
-## ⛔ 硬性约束（必读，违反即失败）
+## OpenAPI 调用约束
 
-1. **只能调用文档确认存在的端点**：所有数据请求都打到 `${BASE}/openapi/v1/<scope>/<resource>`（GET 或 POST 皆可，见第 3 条）。**不要**自创路径、不要从工具名拼 URL（如 `/stock/api/getXxx` 一定 404）。路径 / 字段名先查 `references/api-quick-reference.md`；速查表没有时查源码生成的 `references/api-catalog.md` 和 `references/api-full-spec.md`，仍没有再报告暂不支持。
-2. 每次数据查询都通过 HTTPS 和 `Authorization: Bearer <token>` 请求头发送凭据。禁止将令牌写入 URL 或日志。
+1. **只能调用文档确认存在的端点**：受保护的数据请求发往 `${BASE}/openapi/v1/<scope>/<resource>`（GET 或 POST 皆可，见第 3 条）。**不要**自创路径、不要从工具名拼 URL（如 `/stock/api/getXxx` 一定 404）。路径 / 字段名先查 `references/api-quick-reference.md`；速查表没有时查源码生成的 `references/api-catalog.md` 和 `references/api-full-spec.md`，仍没有再报告暂不支持。
+2. 每次 OpenAPI 查询都通过 HTTPS 和 `Authorization: Bearer <token>` 请求头发送凭据。禁止将令牌写入 URL 或日志。
 3. 优先使用 POST 和 JSON 请求体。GET 只在能够设置请求头时使用。
 
 4. **响应是 ApiResultModel 信封**：`{code, msg, data, traceId}`。只有 `code=0` 算成功；HTTP 200 不保证业务成功，`traceId` 可为 null。`code!=0` 时按 `code/msg` 分流，保留错误响应体。
@@ -135,9 +146,9 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 
 6. **token 安全（违反即泄露）**：不要 `set -x`、不要 `curl -v` / `--trace` / `-i` 打印请求头、不要 `printenv` / `env | grep TOKEN` / `cat config.json`；不要把 token 写进脚本文件、命令行字面量或 git；新申请的令牌仅写入用户个人配置（权限 0600）；回复里至多展示 `stk_live_…` 前缀；临时响应文件用 `mktemp -d` 建的目录，别用固定的 `/tmp/xxx.json`。
 
-## 🟢 进入会话第一轮的强制 4 步（按顺序）
+## OpenAPI 首次查询
 
-**每次新会话开始时按这个顺序走，不要跳步。**
+首次请求受保护的数据时执行以下步骤。公开行情使用上面的 `--market`。
 
 1. **配置检查**。使用内置地址并按「平台快速启动」检查授权。
 2. **能力探测**。调用一次 `POST /openapi/v1/whoami`，核对 `tierLabel`、`scopes`、`rateLimitPerMin` 和 `allowedPaths`。自查结果仅用于判断权限。不能据此给出业务结论。没有权限的部分标为未查询。
@@ -334,7 +345,7 @@ echo "$RESP" | jq -r '(.data[0] | keys_unsorted) as $h | $h, (.data[] | [.[$h[]]
 
 ## Environment check
 
-真正请求数据之前先做：
+使用 OpenAPI 前请检查以下两项。
 
 1. 确认已按「平台快速启动」配置好 HTTPS 地址与令牌。
 
@@ -472,7 +483,8 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | 口语 | 端点 |
 |------|------|
 | "主力买没买" | `/openapi/v1/stock/market/moneyflow` |
-| "板块资金榜" | `/openapi/v1/stock/market/plate/cash-flow` |
+| "今日板块资金流向 / 今日行业主力" | `python3 query.py --market`，报告估算或已披露口径 |
+| "历史东财板块资金榜" | `/openapi/v1/stock/market/plate/cash-flow` |
 | "持续被资金关注" | `/openapi/v1/stock/market/plate/continue-net` |
 | "近几天龙虎榜" | `/openapi/v1/stock/market/lhb/latest-dates` → `/openapi/v1/stock/market/lhb/list` |
 | "哪些机构/游资在买" | `/openapi/v1/stock/market/lhb/details` |
@@ -489,7 +501,8 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 
 | 口语 | 端点 |
 |------|------|
-| "今天涨停 / 几连板" | `/openapi/v1/stock/market/limit-analysis`（`tradeDate` YYYYMMDD，`limitStat="U"` 涨停 / `"D"` 跌停） |
+| "今日涨停家数 / 炸板数" | `python3 query.py --market` |
+| "涨停股票名单 / 几连板" | `/openapi/v1/stock/market/limit-analysis`（`tradeDate` YYYYMMDD，`limitStat="U"` 涨停 / `"D"` 跌停） |
 | "连板天梯（几连板有哪些票）" | `/openapi/v1/stock/market/limit-step`（`tradeDate` YYYYMMDD；⚠️ 响应 `tradeDate` 是毫秒时间戳；`nums` 是连板数 string） |
 | "涨停最强板块 / 连板板块统计" | `/openapi/v1/stock/market/limit-cpt-list`（`tradeDate` YYYYMMDD；⚠️ 响应 `tradeDate` 同为毫秒时间戳；含 `upStat`/`consNums`/`upNums` 连板强度字段） |
 | "今天热榜 / 同花顺热股" | `/openapi/v1/stock/market/ths-hot`（**首选**，同花顺热榜，涵盖 A股热股/港股/行业板块/概念板块/期货/美股；`dataType` 传中文标签过滤；响应 `tradeDate` 是毫秒时间戳，用 `rankTime` 字段做时间标注更直观） |
@@ -1190,7 +1203,7 @@ curl -sf --compressed -X POST "${BASE}/openapi/v1/stock/market/plate/cash-flow" 
   -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" \
   -d '{"contentType":"行业","page":1,"size":20}' \
   | jq -r '.data[:10][] | [.tsCode, .name, .buyElgAmount, .buyLgAmount, .netAmount] | @tsv'
-# buyElgAmount=特大单买入万元；buyLgAmount=大单买入万元；netAmount=净流入万元
+# 特大单、大单及合计净额均为元。保留正负号，换算亿元时除以 1 亿。
 # ⚠️ buyEliteAmount/sellEliteAmount/netBuyElite 均不存在——该端点只有 buyElgAmount 等买方分项
 ```
 
@@ -1846,6 +1859,6 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **向 `tmt/twincome` 或 `tmt/twincome-detail` 传 `YYYYMMDD` 格式的 `startDate`/`endDate`**——这两个台湾电子月营收端点的 `startDate`/`endDate` 过滤字段格式是 **`YYYYMM`**（6位，如 `"202604"`），不是 `YYYYMMDD`（8位）；传 8 位格式会按 VARCHAR 字符串比较，一般得到空数据；⚠️ 这是 tmt 系列端点唯一与其他端点不同日期格式的地方（`bo-daily`/`bo-weekly`/`bo-monthly`/`bo-cinema`/`film-record` 均用标准 `YYYYMMDD`），容易被"tmt 都一样"的惯性带坑
 - ❌ **向 `hk/kline-adj` 取 `peTtm`/`pbTtm` 估值字段**——`hk/kline-adj` 响应完整字段 18 个，**不含任何 pe/pb 估值字段**（只有 OHLCV + vwap + adjFactor + turnoverRatio + 市值 + 股本）；港股 `peTtm`/`pbTtm` 在 **`hk/fina-indicator`**（财务指标宽表，按报告期频率），不在日 K 端点；用 `hk/kline-adj` 取到的永远是 null；⚠️ 与 `us/kline-adj`（同样无 pe/pb，见 "查美股估值" ❌ entry）同一陷阱；注意：`us/kline`（美股非复权 K 线）**有** pe/pb，但港股没有对应的含估值日 K 端点——港股日频估值只能走 `hk/fina-indicator`
 - ❌ **向 `plate` 快照端点用 `.leadingTsCode` 取领涨股代码**——`plate` 快照（全市场板块涨跌幅快照，`POST /openapi/v1/stock/market/plate`）响应字段中领涨股代码字段名是 **`leadingCode`**（不是 `leadingTsCode`！）；`leadingTsCode` 不存在，取到永远是 null；同端点还有 `leadingName`（领涨股名称）/ `leadingPct`（领涨股涨幅%），字段名无歧义；⚠️ 注意 `plate/list`（板块详情时间序列）**不含** `leadingCode`/`leadingName`/`leadingPct` 字段，这三个字段仅在 `plate` 快照（25字段版本）存在
-- ❌ **向 `plate/cash-flow` 取 `buyEliteAmount`/`sellEliteAmount`/`netBuyElite` 字段**——`plate/cash-flow`（板块资金榜）响应完整 19 个字段中**不存在**这三个字段名；正确的字段名是 `buyElgAmount`（特大单买入，万元）/ `buyLgAmount`（大单买入，万元）/ `netAmount`（板块净流入合计，万元）；⚠️ 该端点只有买方分项（buyElgAmount / buyLgAmount / buyMdAmount / buySmAmount），**没有独立的卖方分项字段**（净流入用 `netAmount`）；`buyEliteAmount` 这类命名来自其他第三方 API 或 AI 臆造，yyqdata 不支持
+- ❌ **向 `plate/cash-flow` 取 `buyEliteAmount`/`sellEliteAmount`/`netBuyElite` 字段**——`plate/cash-flow`（板块资金榜）响应完整 19 个字段中**不存在**这三个字段名；正确的字段名是 `buyElgAmount`（特大单净额，元）/ `buyLgAmount`（大单净额，元）/ `netAmount`（板块净流入合计，元）；⚠️ 该端点只有各档净额（buyElgAmount / buyLgAmount / buyMdAmount / buySmAmount），**没有独立的卖方分项字段**（净流入用 `netAmount`）；`buyEliteAmount` 这类命名来自其他第三方 API 或 AI 臆造，yyqdata 不支持
 - ❌ **从 `stock/indicator/ma-channel` 响应取 `.close` 收盘价**——`ma-channel` 端点完整字段共 28 个（tsCode/tradeDate + MA/EMA/BOLL/KTN/TAQ/BBI/EXPMA 指标），**不含 `close` 或任何 OHLCV 字段**；取 `.close` 静默返 null；⚠️ 对比：`indicator/nine-turn` 端点明确包含"K 线基础字段（OHLCV+amount）"，其他技术指标端点（`oscillator`/`trend-volume`）同 `ma-channel` 一样**无 OHLCV**；需要收盘价与均线对比时，另调 `stock/kline/daily` 并按 tradeDate 联合，不要期望从指标端点取到
 - ❌ **以为 `ths-hot.rankTime` 是毫秒时间戳并对其做 `÷1000` 转换**——`ths-hot` 端点有两个时间字段含义完全不同：`tradeDate`（⚠️ **毫秒时间戳**，需 `÷1000` 转 UNIX 秒再格式化）和 `rankTime`（**`"YYYY-MM-DD HH:mm:ss"` 字符串**，可直接用作时间标注，不需任何转换）；对 `rankTime` 执行 `÷1000` 或 `Date(rankTime)` 按整数操作会得到乱码；⚠️ 混淆来源：ms 时间戳列表标注 `ths-hot（rankTime 更直观）` 是指"用 `rankTime` 字段展示更直观"，不是说 `rankTime` 本身是毫秒

@@ -302,9 +302,11 @@ form: `StockFinancialForm` (分页) · 同上。业绩披露日历 = 上市公�
 form: `StockMoneyFlowForm` (分页) · `{"tsCode": "600519.SH", "size": 60}`（仅 `tsCode` 必填）。⚠️ **响应 `tradeDate` 是 YYYYMMDD 字符串（非毫秒！）**。完整字段（14个）：`tsCode`/`tradeDate`(YYYYMMDD)·[万元] `buySmAmount`/`sellSmAmount`（散户小单）/`buyMdAmount`/`sellMdAmount`（中单）/`buyLgAmount`/`sellLgAmount`（大单）/`buyElgAmount`/`sellElgAmount`（超大单）/`netMfAmount`（全市场净流入）/`mainForceNetInflow`（主力净流入 = (buyLg+buyElg)-(sellLg+sellElg)，**已预计算**）/`retailNetInflow`（散户净流入 = -(mainForceNetInflow)）/`tradeCount`（成交笔数，Long类型非万元）。
 ⚠️ 与 `moneyflow-dc`（东财口径）的区别：**`moneyflow` 是原始买/卖分开**（可看各档净流向）；`moneyflow-dc` 是东财**净额**（buy*Amount 正=净买/负=净卖，无 sell 字段）。两套数据来源不同，主力判断逻辑可能不同。
 
+**东财板块资金口径**（仅适用于下方 `plate`、`plate/list` 和 `plate/cash-flow`）。`netAmount` 为主力净额，等于特大单和大单净额之和。四档 `buyElgAmount`、`buyLgAmount`、`buyMdAmount`、`buySmAmount` 依次为特大单、大单、中单、小单净额。金额均为元，正数表示净流入，负数表示净流出。换算为亿元时除以 `1e8`，如 `-959415840` 元约为 `-9.59` 亿元。对应的 `*AmountRate` 已是百分数，直接加 % 展示。
+
 ### `POST /openapi/v1/stock/market/plate` — 全部板块涨跌幅快照
 无 body（HttpServletRequest 直入）· 调用时 body 可省略或 `{}`
-完整字段（25个）：tradeDate(ms)/tsCode/name/contentType/pctChange(%)/close/totalMv/turnoverRate(%)/upNum(Integer)/downNum(Integer)/netAmount/netAmountRate/buyElgAmount/buyElgAmountRate/buyLgAmount/buyLgAmountRate/buyMdAmount/buyMdAmountRate/buySmAmount/buySmAmountRate/buySmAmountStock(**⚠️ String，无数据时为 `"-"`，不是数字，禁止数值运算**)/rankNum(Integer)/leadingName/leadingCode/leadingPct(%，领涨股涨幅)。⚠️ 传 `type`/`tradeDate` 等字段**会被静默忽略**——要按类型/日期筛板块改用 `plate/list`
+完整字段（25个）：tradeDate(ms)/tsCode/name/contentType/pctChange(%)/close/totalMv/turnoverRate(%)/upNum(Integer)/downNum(Integer)/netAmount(元)/netAmountRate(%)/buyElgAmount(元)/buyElgAmountRate(%)/buyLgAmount(元)/buyLgAmountRate(%)/buyMdAmount(元)/buyMdAmountRate(%)/buySmAmount(元)/buySmAmountRate(%)/buySmAmountStock(**⚠️ String，无数据时为 `"-"`，不是数字，禁止数值运算**)/rankNum(Integer)/leadingName/leadingCode/leadingPct(%，领涨股涨幅)。⚠️ 传 `type`/`tradeDate` 等字段**会被静默忽略**——要按类型/日期筛板块改用 `plate/list`
 
 ### `POST /openapi/v1/stock/market/plate/list` — 板块详情时间序列
 form: `StockDcPlateListForm` (分页)
@@ -313,7 +315,7 @@ form: `StockDcPlateListForm` (分页)
 | `type` | string | ✓ | 板块类型：`"概念"` / `"行业"` / `"地域"`。**这里是 `type` 不是 `contentType`** |
 | `tradeDate` | string | – | 可空，默认最新交易日 |
 
-完整字段（13个）：tradeDate(ms)/tsCode/name/contentType/pctChange(%)/close/totalMv/turnoverRate(%)/upNum(Integer)/downNum(Integer)/netAmount(万元)/netAmountRate(%)/rankNum(Integer)。**⚠️ 注意**：此端点用 `StockDcPlateModel`（仅13字段），**不含** `plate` 快照端点的 25 个字段（无 leadingName/buyElgAmount 等资金拆分字段）
+完整字段（13个）：tradeDate(ms)/tsCode/name/contentType/pctChange(%)/close/totalMv/turnoverRate(%)/upNum(Integer)/downNum(Integer)/netAmount(元)/netAmountRate(%)/rankNum(Integer)。**⚠️ 注意**：此端点用 `StockDcPlateModel`（仅13字段），**不含** `plate` 快照端点的 25 个字段（无 leadingName/buyElgAmount 等资金拆分字段）
 
 ### `POST /openapi/v1/stock/market/plate/cash-flow` — 板块资金榜
 form: `StockDcPlateMarketCashFlowForm` (分页)
@@ -324,7 +326,9 @@ form: `StockDcPlateMarketCashFlowForm` (分页)
 | `tradeDate` | string | – | `YYYYMMDD`，可空 |
 | `netInflowAndPctChangeGtZero` | bool | – | `true` 仅返回净流入且涨幅>0 的强势板块 |
 
-完整字段（19个）：id(Long，内部主键)/tradeDate(ms)/contentType/tsCode/name/pctChange(%)/close/netAmount(万元)/netAmountRate(%)/buyElgAmount(特大单万元)/buyElgAmountRate(%)/buyLgAmount(大单万元)/buyLgAmountRate(%)/buyMdAmount(中单万元)/buyMdAmountRate(%)/buySmAmount(小单万元)/buySmAmountRate(%)/buySmAmountStock(**⚠️ String，无数据时为 `"-"`，不是数字**)/rankNum(Integer)；无 `leadingName` 字段
+完整字段（19个）：id(Long，内部主键)/tradeDate(ms)/contentType/tsCode/name/pctChange(%)/close/netAmount(元)/netAmountRate(%)/buyElgAmount(元)/buyElgAmountRate(%)/buyLgAmount(元)/buyLgAmountRate(%)/buyMdAmount(元)/buyMdAmountRate(%)/buySmAmount(元)/buySmAmountRate(%)/buySmAmountStock(**⚠️ String，无数据时为 `"-"`，不是数字**)/rankNum(Integer)；无 `leadingName` 字段
+
+按指定的 `tradeDate` 和 `contentType` 分页查询，核对返回日期并检查板块覆盖后，再按 `netAmount` 排名。接口默认按交易日期降序，首屏顺序不代表净流入排名。盘中或盘后数据尚未到齐时，标明实际覆盖范围，勿将空结果视为零流入。
 
 ### `POST /openapi/v1/stock/market/plate/continue-net` — 板块连续净流入
 
