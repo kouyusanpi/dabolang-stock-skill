@@ -6,11 +6,11 @@
 
 ## 调用约定
 
-- Base URL 使用 `YYQDATA_API_BASE_URL`，由服务方提供 HTTPS 接口根地址。
+- 默认 Base URL 为 `https://www.yyqyx.com`。
 - 使用 `Authorization: Bearer <token>` 或 `X-Api-Key: <token>` 请求头鉴权。
 
 - 同一端点 **GET / POST 都能调**：GET 把字段拼成查询参数；POST 用 `Content-Type: application/json` 传 JSON。字段名严格 **camelCase**（`tsCode` / `startDate` / `endDate` / `tradeDate`）。
-- 统一信封：`{code, msg, data, traceId}`，`code` 为 `0` 或 `200` 表示成功，业务数据在 `data`。
+- 统一信封：`{code, msg, data, traceId}`，仅 `code=0` 表示成功，业务数据在 `data`。
 - 分页：请求 form 继承 `OpenApiPageForm` 的端点接受 `page`（默认 1）+ `size`（默认 50，硬上限 100，超出静默截断）；继承 `OpenApiBaseForm` 的端点不分页，传了 page/size 也无效。
 - 套餐累进：`free ⊂ plus ⊂ pro ⊂ max ⊂ ultra`，高档自动含低档全部 scope；token 自查用 `/openapi/v1/whoami`。
 - 鉴权 / 限流失败 HTTP 一律 401，看信封 `code`：205 = 超限速、206 = 缺 scope（不是没数据）、203 = 过期，完整表见 [api-full-spec.md](./api-full-spec.md#共享约定)。

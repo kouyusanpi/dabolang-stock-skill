@@ -1,6 +1,8 @@
 # 安装和更新 yyqdata
 
-从 [GitHub](https://github.com/kouyusanpi/dabolang-stock-skill) · [Gitee](https://gitee.com/kouyusanpi/dabolang-stock-skill) 任选一个来源。下例适用于 macOS 或 Linux 首次安装到 Claude Code。
+[下载独立安装包](https://www.yyqyx.com/skill-direct.zip)，解压后复制整个 `yyqdata` 目录到下表的目标目录即可。默认 HTTPS 地址已经配好。使用 Python 3.9+ 可直接查询，无需 pip。支持 HTTPS 请求的 Agent 也可以按 [SKILL.md](SKILL.md) 调用。
+
+也可以从 [GitHub](https://github.com/kouyusanpi/dabolang-stock-skill) · [Gitee](https://gitee.com/kouyusanpi/dabolang-stock-skill) 任选一个来源。下例适用于 macOS 或 Linux 首次安装到 Claude Code。
 
 ```bash
 git clone https://github.com/kouyusanpi/dabolang-stock-skill.git
@@ -21,23 +23,26 @@ cp -R yyqdata/. ~/.claude/skills/yyqdata/
 | Codex | `~/.agents/skills` |
 | Cursor | `~/.cursor/skills` |
 
-## 配置访问
+## 首次使用
 
-到[大波浪金融数据工作台](https://www.yyqyx.com/data-client/)查看接入指南和令牌权限。请使用服务方确认的 HTTPS 接口根地址，不含末尾的 `/openapi/v1`。若只有 HTTP 地址，请先联系服务方确认加密接入方式。不要向明文地址发送令牌。
-
-- 托管环境可通过密钥管理器注入 `YYQDATA_TOKEN`，并设置 `YYQDATA_API_BASE_URL`。
-- 自行安装时，也可以在安装后的 `yyqdata` 目录中运行下面的命令。把服务地址和本人令牌填入本地 `config.json`。切勿把实际配置放到公开仓库、聊天记录或 Issue 中。
+进入安装好的 `yyqdata` 目录。默认服务地址为 `https://www.yyqyx.com`。以下命令无需配置环境变量。
 
 ```bash
-(umask 077 && test ! -e config.json && cp config.json.example config.json)
-chmod 600 config.json
+# 有令牌则复用，没有时申请免费试用并查询贵州茅台最近 5 根日 K
+python3 query.py --apply-free
+# 确认当前权限和限频
+python3 query.py --whoami
+# 查询另一只股票最近 3 根日 K
+python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"000001.SZ","type":11,"page":1,"size":3}'
 ```
 
-已配置可信地址、服务支持试用且本人同意时，可让 Agent 申请免费令牌。试用时长和频率限制以服务返回为准。
+在 Agent 中可以直接说「用 yyqdata 查询 600519.SH 最近五个交易日的收盘价，缺少令牌时帮我申请并保存免费试用」。使用前请确认客户端允许调用本地工具并访问官网。
 
-## 验证与更新
+## 令牌与排错
 
-1. 请 Agent「检查 yyqdata 权限，只展示可用数据维度和每分钟次数」。它应访问 `POST /openapi/v1/whoami`。请勿打印完整响应或令牌。
-2. 如有 `stock.kline` 权限，再问「列出 600519.SH 最近 5 个交易日的收盘价和成交额，标出日期和单位」。权限自查成功不代表行情查询成功。
-3. 若出现 401，请核对连接地址、令牌有效期、允许的出口 IP 和权限。遇到限流请等待配额恢复。
-4. 更新时，在克隆的仓库中运行 `git pull --ff-only`，备份已有安装目录后重新复制 `yyqdata/.`。保留本地 `config.json`，不要把它复制回源码目录。
+- 脚本依次检查环境变量 `YYQDATA_TOKEN`、安装目录的 `config.json` 和个人配置 `~/.config/yyqdata/config.json`。设置了 `XDG_CONFIG_HOME` 时，个人配置在该目录的 `yyqdata/config.json`。
+- `--apply-free` 只在无令牌时向官网申请。新令牌仅存入个人配置，文件权限为 0600。不要把令牌发到聊天、Issue 或代码仓库。
+- 同一出口 IP 在 24 小时内只能匿名申请一次。如果已经领取，复用已有令牌或到[金融数据工作台](https://www.yyqyx.com/data-client/)查看授权。脚本不会自动替换失效令牌或付费。
+- 脚本仅连接 `https://www.yyqyx.com`。若旧配置仍指向其他地址，请先核实凭据归属并移除旧地址。勿把第三方令牌用于本服务。
+- 只有业务码 `0` 表示成功。HTTP 401 时查看业务码，`200` 表示缺少令牌，`203` 表示过期，`204` 表示出口 IP 不匹配，`205` 表示限流，`206` 表示权限不足。
+- 更新前备份安装目录，再复制新版 `yyqdata`。保留原有个人配置。若使用源码，先在仓库运行 `git pull --ff-only`。

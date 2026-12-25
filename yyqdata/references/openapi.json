@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "yyqdata OpenAPI v1",
-    "version": "3.8.0",
+    "version": "3.8.1",
     "description": "A 股 / 港股 / 美股及宏观、基金、债券、衍生品数据 REST API（非 OpenAI 兼容端点）。\n\n由 stock/skill/gen-api-docs.py 从 Java 源码生成，请勿手改。\n\n- 同一端点 GET（查询参数）/ POST（JSON body）都可调，字段名严格 camelCase。\n- 鉴权：Authorization: Bearer <token>（优先）或 X-Api-Key。不要把令牌写入 URL。\n- 鉴权/限流失败 HTTP 一律 401，信封 code：205 超限速、206 缺 scope、203 过期（全表见各 operation 的 401 描述）。\n- 分页端点 page 默认 1、size 默认 50、硬上限 100。\n- 套餐累进 free ⊂ plus ⊂ pro ⊂ max ⊂ ultra；每个 operation 的 x-scope / x-min-plan 标注了所需 scope 与最低套餐。",
     "x-generated-at": "2026-11-25",
     "x-source": "stock/controller/.../openapi/OpenApiV1*Controller.java + ScopeRegistry.java"
@@ -10,10 +10,10 @@
   "servers": [
     {
       "url": "{baseUrl}",
-      "description": "替换为服务方确认的 HTTPS 地址 YYQDATA_API_BASE_URL，默认值仅为占位符",
+      "description": "大波浪数据 HTTPS 服务",
       "variables": {
         "baseUrl": {
-          "default": "https://api.example.invalid"
+          "default": "https://www.yyqyx.com"
         }
       }
     }
@@ -309,7 +309,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -366,7 +366,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -466,7 +466,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -523,7 +523,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -623,7 +623,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -680,7 +680,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -780,7 +780,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -837,7 +837,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -937,7 +937,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -994,7 +994,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1094,7 +1094,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1151,7 +1151,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1251,7 +1251,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1308,7 +1308,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1408,7 +1408,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1465,7 +1465,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1565,7 +1565,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1622,7 +1622,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1749,7 +1749,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1806,7 +1806,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1933,7 +1933,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -1990,7 +1990,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2117,7 +2117,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2174,7 +2174,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2292,7 +2292,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2349,7 +2349,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2476,7 +2476,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2533,7 +2533,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2660,7 +2660,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2717,7 +2717,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2844,7 +2844,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -2901,7 +2901,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3028,7 +3028,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3085,7 +3085,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3212,7 +3212,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3269,7 +3269,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3396,7 +3396,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3453,7 +3453,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3580,7 +3580,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3637,7 +3637,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3780,7 +3780,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3837,7 +3837,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -3964,7 +3964,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4021,7 +4021,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4148,7 +4148,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4205,7 +4205,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4332,7 +4332,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4389,7 +4389,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4507,7 +4507,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4564,7 +4564,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4691,7 +4691,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4748,7 +4748,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4875,7 +4875,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4932,7 +4932,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5059,7 +5059,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5116,7 +5116,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5309,7 +5309,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5366,7 +5366,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5484,7 +5484,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5541,7 +5541,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5659,7 +5659,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5716,7 +5716,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5861,7 +5861,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -5918,7 +5918,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6018,7 +6018,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6075,7 +6075,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6184,7 +6184,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6241,7 +6241,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6341,7 +6341,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6398,7 +6398,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6543,7 +6543,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6600,7 +6600,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6700,7 +6700,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6757,7 +6757,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6857,7 +6857,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -6914,7 +6914,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7005,7 +7005,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7062,7 +7062,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7207,7 +7207,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7264,7 +7264,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7364,7 +7364,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7421,7 +7421,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7614,7 +7614,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7671,7 +7671,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7864,7 +7864,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -7921,7 +7921,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8021,7 +8021,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8078,7 +8078,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8178,7 +8178,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8235,7 +8235,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8335,7 +8335,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8392,7 +8392,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8492,7 +8492,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8549,7 +8549,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8649,7 +8649,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8706,7 +8706,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8806,7 +8806,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8863,7 +8863,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8963,7 +8963,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9020,7 +9020,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9120,7 +9120,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9177,7 +9177,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9277,7 +9277,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9334,7 +9334,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9444,7 +9444,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9501,7 +9501,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9592,7 +9592,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9649,7 +9649,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9740,7 +9740,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9797,7 +9797,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9888,7 +9888,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -9945,7 +9945,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10036,7 +10036,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10093,7 +10093,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10184,7 +10184,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10241,7 +10241,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10332,7 +10332,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10389,7 +10389,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10480,7 +10480,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10537,7 +10537,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10628,7 +10628,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10685,7 +10685,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10776,7 +10776,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10833,7 +10833,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10882,7 +10882,7 @@
         "description": "新闻类型字典（type → name）。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10932,7 +10932,7 @@
         "description": "新闻类型字典（type → name）。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11128,7 +11128,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11185,7 +11185,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11378,7 +11378,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11435,7 +11435,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11560,7 +11560,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11614,7 +11614,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11736,7 +11736,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11790,7 +11790,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11912,7 +11912,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -11966,7 +11966,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12023,7 +12023,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12080,7 +12080,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12130,7 +12130,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12187,7 +12187,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12247,7 +12247,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12301,7 +12301,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12348,7 +12348,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12405,7 +12405,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12476,7 +12476,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12533,7 +12533,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12726,7 +12726,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12783,7 +12783,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12894,7 +12894,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -12951,7 +12951,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13025,7 +13025,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13082,7 +13082,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13191,7 +13191,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13248,7 +13248,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13357,7 +13357,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13414,7 +13414,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13523,7 +13523,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13580,7 +13580,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13689,7 +13689,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13746,7 +13746,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13855,7 +13855,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -13912,7 +13912,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14021,7 +14021,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14078,7 +14078,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14187,7 +14187,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14244,7 +14244,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14326,7 +14326,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14383,7 +14383,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14465,7 +14465,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14522,7 +14522,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14631,7 +14631,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14688,7 +14688,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14797,7 +14797,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14854,7 +14854,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -14963,7 +14963,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15020,7 +15020,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15165,7 +15165,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15222,7 +15222,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15367,7 +15367,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15424,7 +15424,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15569,7 +15569,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15626,7 +15626,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15771,7 +15771,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15828,7 +15828,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15973,7 +15973,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16030,7 +16030,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16175,7 +16175,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16232,7 +16232,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16377,7 +16377,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16434,7 +16434,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16579,7 +16579,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16636,7 +16636,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16781,7 +16781,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16838,7 +16838,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16983,7 +16983,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17040,7 +17040,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17167,7 +17167,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17224,7 +17224,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17324,7 +17324,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17381,7 +17381,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17481,7 +17481,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17538,7 +17538,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17638,7 +17638,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17695,7 +17695,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17745,7 +17745,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17802,7 +17802,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17852,7 +17852,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17912,7 +17912,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -17965,7 +17965,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18022,7 +18022,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18149,7 +18149,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18206,7 +18206,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18333,7 +18333,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18390,7 +18390,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18517,7 +18517,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18574,7 +18574,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18701,7 +18701,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18758,7 +18758,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18885,7 +18885,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -18942,7 +18942,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19052,7 +19052,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19109,7 +19109,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19219,7 +19219,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19276,7 +19276,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19386,7 +19386,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19443,7 +19443,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19553,7 +19553,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19610,7 +19610,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19720,7 +19720,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19777,7 +19777,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19887,7 +19887,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -19944,7 +19944,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20046,7 +20046,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20103,7 +20103,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20177,7 +20177,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20234,7 +20234,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20345,7 +20345,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20402,7 +20402,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20502,7 +20502,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20559,7 +20559,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20659,7 +20659,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20716,7 +20716,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20816,7 +20816,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20873,7 +20873,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20982,7 +20982,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21039,7 +21039,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21130,7 +21130,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21187,7 +21187,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21278,7 +21278,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21335,7 +21335,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21444,7 +21444,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21501,7 +21501,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21628,7 +21628,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21685,7 +21685,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21812,7 +21812,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21869,7 +21869,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -21996,7 +21996,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22053,7 +22053,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22189,7 +22189,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22246,7 +22246,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22382,7 +22382,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22439,7 +22439,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22575,7 +22575,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22632,7 +22632,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22768,7 +22768,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22825,7 +22825,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -22961,7 +22961,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23018,7 +23018,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23154,7 +23154,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23211,7 +23211,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23347,7 +23347,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23404,7 +23404,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23540,7 +23540,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23597,7 +23597,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23733,7 +23733,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23790,7 +23790,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23926,7 +23926,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -23983,7 +23983,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24119,7 +24119,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24176,7 +24176,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24312,7 +24312,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24369,7 +24369,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24505,7 +24505,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24562,7 +24562,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24698,7 +24698,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24755,7 +24755,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24891,7 +24891,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -24948,7 +24948,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25084,7 +25084,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25141,7 +25141,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25277,7 +25277,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25334,7 +25334,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25383,7 +25383,7 @@
         "description": "板块列表（涨跌幅 / 资金净流入）。\n不带筛选参数；返回当前活跃板块快照。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25430,7 +25430,7 @@
         "description": "板块列表（涨跌幅 / 资金净流入）。\n不带筛选参数；返回当前活跃板块快照。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25521,7 +25521,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25578,7 +25578,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25647,7 +25647,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25704,7 +25704,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25764,7 +25764,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25821,7 +25821,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25871,7 +25871,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25928,7 +25928,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -25988,7 +25988,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26045,7 +26045,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26094,7 +26094,7 @@
         "description": "实时放量上涨突破信号。\n注意是 GET 端点（无 body）。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26141,7 +26141,7 @@
         "description": "实时放量上涨突破信号。\n注意是 GET 端点（无 body）。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26223,7 +26223,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26280,7 +26280,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26389,7 +26389,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26446,7 +26446,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26516,7 +26516,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26573,7 +26573,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26642,7 +26642,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26699,7 +26699,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26826,7 +26826,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -26883,7 +26883,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27010,7 +27010,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27067,7 +27067,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27194,7 +27194,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27251,7 +27251,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27378,7 +27378,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27435,7 +27435,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27562,7 +27562,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27619,7 +27619,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27746,7 +27746,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27803,7 +27803,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27930,7 +27930,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -27987,7 +27987,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28114,7 +28114,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28171,7 +28171,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28298,7 +28298,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28355,7 +28355,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28482,7 +28482,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28539,7 +28539,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28666,7 +28666,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28723,7 +28723,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28850,7 +28850,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -28907,7 +28907,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29034,7 +29034,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29091,7 +29091,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29218,7 +29218,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29275,7 +29275,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29402,7 +29402,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29459,7 +29459,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29586,7 +29586,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29643,7 +29643,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29770,7 +29770,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29827,7 +29827,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29945,7 +29945,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30002,7 +30002,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30120,7 +30120,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30177,7 +30177,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30295,7 +30295,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30352,7 +30352,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30470,7 +30470,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30524,7 +30524,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30639,7 +30639,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30696,7 +30696,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30797,7 +30797,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30851,7 +30851,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -30949,7 +30949,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31006,7 +31006,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31106,7 +31106,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31160,7 +31160,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31257,7 +31257,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31314,7 +31314,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31388,7 +31388,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31445,7 +31445,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31524,7 +31524,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31581,7 +31581,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31631,7 +31631,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31688,7 +31688,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31806,7 +31806,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31863,7 +31863,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31981,7 +31981,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32038,7 +32038,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32156,7 +32156,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32213,7 +32213,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32331,7 +32331,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32388,7 +32388,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32506,7 +32506,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32563,7 +32563,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32681,7 +32681,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32738,7 +32738,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32865,7 +32865,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -32922,7 +32922,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33049,7 +33049,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33106,7 +33106,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33233,7 +33233,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33290,7 +33290,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33417,7 +33417,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33474,7 +33474,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33601,7 +33601,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33658,7 +33658,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33785,7 +33785,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33842,7 +33842,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -33969,7 +33969,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34026,7 +34026,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34153,7 +34153,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34210,7 +34210,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34337,7 +34337,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34394,7 +34394,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34539,7 +34539,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34596,7 +34596,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34741,7 +34741,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34798,7 +34798,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -34943,7 +34943,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35000,7 +35000,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35145,7 +35145,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35202,7 +35202,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35347,7 +35347,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35404,7 +35404,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35549,7 +35549,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35606,7 +35606,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35751,7 +35751,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35808,7 +35808,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -35953,7 +35953,7 @@
         ],
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -36010,7 +36010,7 @@
         },
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -36059,7 +36059,7 @@
         "description": "Token 自查：返回当前 token 的所有者、套餐档位、已展开的 scope 列表、限速、到期与体验期状态，\n以及一段给 LLM 用的中文权限说明。任何有效 token 都能调（不校验 scope），agent 启动时先调它再取数。\n\n`/token/info` 为 `/whoami` 的别名：部分 agent 习惯按 OpenAI 风格拼 token/info，统一指向 whoami（仍受 token 校验）。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -36103,7 +36103,7 @@
         "description": "Token 自查：返回当前 token 的所有者、套餐档位、已展开的 scope 列表、限速、到期与体验期状态，\n以及一段给 LLM 用的中文权限说明。任何有效 token 都能调（不校验 scope），agent 启动时先调它再取数。\n\n`/token/info` 为 `/whoami` 的别名：部分 agent 习惯按 OpenAI 风格拼 token/info，统一指向 whoami（仍受 token 校验）。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -36149,7 +36149,7 @@
         "description": "Token 自查：返回当前 token 的所有者、套餐档位、已展开的 scope 列表、限速、到期与体验期状态，\n以及一段给 LLM 用的中文权限说明。任何有效 token 都能调（不校验 scope），agent 启动时先调它再取数。\n\n`/token/info` 为 `/whoami` 的别名：部分 agent 习惯按 OpenAI 风格拼 token/info，统一指向 whoami（仍受 token 校验）。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -36193,7 +36193,7 @@
         "description": "Token 自查：返回当前 token 的所有者、套餐档位、已展开的 scope 列表、限速、到期与体验期状态，\n以及一段给 LLM 用的中文权限说明。任何有效 token 都能调（不校验 scope），agent 启动时先调它再取数。\n\n`/token/info` 为 `/whoami` 的别名：部分 agent 习惯按 OpenAI 风格拼 token/info，统一指向 whoami（仍受 token 校验）。",
         "responses": {
           "200": {
-            "description": "统一信封；code=0/200 成功，非 0 为业务错误（看 msg）",
+            "description": "统一信封；仅 code=0 成功，非 0 为业务错误（看 msg）",
             "content": {
               "application/json": {
                 "schema": {
@@ -48893,7 +48893,7 @@
         "properties": {
           "code": {
             "type": "integer",
-            "description": "0 / 200 成功，其他失败"
+            "description": "仅 0 成功，其他失败"
           },
           "msg": {
             "type": "string",

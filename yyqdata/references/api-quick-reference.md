@@ -4,7 +4,7 @@
 > **每个参数 / 返回字段的含义、单位、格式**见 [api-full-spec.md](./api-full-spec.md)（两者都从后端源码生成，与本文冲突时以它们为准；
 > 但本文里标 ⚠️ 的"实测"坑是真跑出来的，源码注释没写的以本文为准）。
 
-数据接口支持 GET 和 POST。以下示例使用 POST 及 JSON 请求体。
+默认将 `YYQDATA_API_BASE_URL` 设为 `https://www.yyqyx.com`。数据接口支持 GET 和 POST。以下示例使用 POST 及 JSON 请求体。
 
 ## 共享约定
 
@@ -74,7 +74,7 @@
 | "Q1 / 第一季度" | 财务用 `endDate="<年>0331"`；GDP 用 `quarter="<年>Q1"` |
 
 ### 响应
-统一信封 `ApiResultModel<T>` = `{code, msg, data, traceId}`。`code != 0/200` 视为失败。
+统一信封 `ApiResultModel<T>` = `{code, msg, data, traceId}`。`code != 0` 视为失败。
 
 ---
 
@@ -124,7 +124,7 @@ form: `StockCandlesDailyForm` (分页)
 | `startDate` | string | – | `YYYYMMDD`，可空 |
 | `endDate` | string | – | `YYYYMMDD`，可空（不传取最新交易日） |
 
-`startDate` 和 `endDate` 可以同时传来筛选历史区间；跨多页时递增 `page`，直到返回不足 `size` 条，并核对首末交易日。响应字段（12个）：`tsCode`/`tradeDate`(**"YYYY-MM-DD" 横杠字符串**)/`time`(毫秒时间戳)/`open`/`high`/`low`/`close`/`preClose`/`chg`/`pctChg`/`vol`(手)/`amount`(元)
+查询最近日 K 时请明确传入北京时间当日的 `endDate`（YYYYMMDD），避免返回过期快照。`startDate` 和 `endDate` 可以同时传来筛选历史区间；跨多页时递增 `page`，直到返回不足 `size` 条，并核对首末交易日。响应字段（12个）：`tsCode`/`tradeDate`(**"YYYY-MM-DD" 横杠字符串**)/`time`(毫秒时间戳)/`open`/`high`/`low`/`close`/`preClose`/`chg`/`pctChg`/`vol`(手)/`amount`(元)
 
 ### `POST /openapi/v1/stock/kline/minute-bars` — A 股 1 分钟历史 K 线（**首选**，stock.minute — Plus）
 form: `MinuteBarQueryForm`（**不用 `page/size`**，用 `limit` + `cursor`）。**只读本地库，不回源上游**；单次时间跨度 ≤ **31 天**、单页 `limit` ≤ **500**（默认 240），超限报错（`code=212` 跨度 / `213` limit / `214` 游标），**不静默截断**；热窗口带缓存。完整说明与 6 个可复制示例见 [minute-bars.md](./minute-bars.md)。
@@ -1066,7 +1066,7 @@ form: `TmtQueryForm` (分页) · 细化到公司代码 `symbol` 的月度营收 
 ## 套餐 → scope 累进式映射
 
 > 由低到高 free < plus < pro < max < ultra；对外 4 档纯股票，付费 3 档 ↔ claw LOW/MID/HIGH。
-> 2026-09-16 线上 whoami 实测与后端 `ScopeRegistry` 一致（免费领取的 token 自带 15 天 MAX 体验，10 次/分钟）。
+> 首次试用的实际权限与限频请查看 `whoami`。临时开放的维度可能多于常规套餐。
 > 以 `/openapi/v1/whoami` 返回的 `tier`/`scopes` 为准——先 whoami 再决定调哪些端点。端点数见 [api-catalog.md](./api-catalog.md)。
 
 | 套餐 | 含 Scope（累进） |

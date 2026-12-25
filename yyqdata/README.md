@@ -2,7 +2,7 @@
 
 [大波浪数据](https://www.yyqyx.com/) · [安装与配置](INSTALL-AGENT.md) · [金融数据工作台](https://www.yyqyx.com/data-client/)
 
-使用前请按安装指南设置可信的 HTTPS 接口地址和本地令牌。下列示例供查询参数参考。可用范围以 `whoami` 的返回值为准。完整的 23 个数据维度见[权限索引](references/data-catalog.md)。
+默认连接 `https://www.yyqyx.com`。在本目录运行 `python3 query.py --apply-free` 可申请免费试用并查询最近五根日 K。查询最近 A 股日 K 时使用北京时间当日作为 `endDate`，脚本会自动补齐。下列示例供查询参数参考。可用范围以 `whoami` 的返回值为准。完整的 23 个数据维度见[权限索引](references/data-catalog.md)。
 
 ## 🟢 stock.basic — 股票基础信息（5 个示例 / 免费档）
 

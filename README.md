@@ -6,7 +6,7 @@
 
 在 Claude Code、OpenClaw、Cursor 或 Codex 中用中文提问，`yyqdata` 会先确认股票代码、交易日和可用权限，再查询行情，列出数据日期与来源。它使用 Markdown 和 REST API，无需运行 MCP 服务。
 
-**v3.8.0** 收录 209 个数据查询接口和 1 个权限自查接口，涵盖 23 个数据维度。在线查询需要单独的 API 授权。个人套餐最多覆盖股票相关的 14 个维度，ETF、期货期权、宏观等属于内部权限。具体以 `whoami` 返回的 `scopes` 和 `allowedPaths` 为准。
+**v3.8.1** 收录 209 个数据查询接口和 1 个权限自查接口，涵盖 23 个数据维度。首次申请可免费试用。试用期可用的数据维度可能多于常规套餐，包括 ETF、期货期权和宏观数据。具体以 `whoami` 返回的 `scopes` 和 `allowedPaths` 为准。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Endpoints](https://img.shields.io/badge/OpenAPI_Endpoints-210-brightgreen.svg)](yyqdata/references/api-catalog.md)
@@ -14,7 +14,21 @@
 
 ---
 
-## 快速体验（无需写代码）
+## 下载后查第一组行情
+
+[直接下载 yyqdata 安装包](https://www.yyqyx.com/skill-direct.zip) · [安装到 Agent](yyqdata/INSTALL-AGENT.md)
+
+解压后在包含 `yyqdata` 目录的位置运行以下命令。需要 Python 3.9 或更高版本，无需安装第三方库。
+
+```bash
+python3 yyqdata/query.py --apply-free
+```
+
+这条命令会优先使用已有令牌。没有令牌时，它会申请免费的个人试用，保存在用户配置目录，然后返回贵州茅台（600519.SH）最近 5 根日 K。后续运行 `python3 yyqdata/query.py` 即可。数据接口默认使用 `https://www.yyqyx.com`，无需填写地址。试用有频次、来源 IP 和权限限制。
+
+也可以复制整个 `yyqdata` 目录到 Agent 的技能目录，重新加载后对它说「用 yyqdata 查询贵州茅台最近五个交易日的收盘价。没有令牌时，帮我申请并保存免费试用」。
+
+## 直接浏览市场数据
 
 可以直接在浏览器里查行情、看复盘或做练习。
 
@@ -43,7 +57,7 @@
 
 ---
 
-## 安装
+## 从源码安装
 
 仓库镜像 [GitHub](https://github.com/kouyusanpi/dabolang-stock-skill) · [Gitee](https://gitee.com/kouyusanpi/dabolang-stock-skill)
 
@@ -58,7 +72,7 @@ mkdir -p ~/.claude/skills
 cp -R yyqdata/. ~/.claude/skills/yyqdata/
 ```
 
-在运行 Agent 的环境中设置服务方提供的可信 HTTPS 地址 `YYQDATA_API_BASE_URL`，通过密钥管理器注入 `YYQDATA_TOKEN`。也可按安装指南配置本地文件。请在[金融数据工作台](https://www.yyqyx.com/data-client/)核对接入信息。仓库不包含令牌，官网首页地址不能直接当作 API 地址。
+已有个人令牌时，可通过密钥管理器设置 `YYQDATA_TOKEN`。权限和续期可在[金融数据工作台](https://www.yyqyx.com/data-client/)查看。
 
 ## 试着问
 
