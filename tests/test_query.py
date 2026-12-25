@@ -90,13 +90,35 @@ class QueryTests(unittest.TestCase):
 
     def test_whoami_and_alias_only_return_safe_fields(self) -> None:
         os.environ["YYQDATA_TOKEN"] = TOKEN
-        safe = {"tierLabel": "Free", "scopes": ["stock.kline"], "rateLimitPerMin": 10, "allowedPaths": DAILY}
+        safe = {"products": ["STOCK"], "expireAt": None, "trialActive": False, "trialDaysLeft": 0, "scopes": ["stock.kline"], "rateLimitPerMin": 10, "allowedPaths": DAILY}
         self.http.getresponse.return_value = self.reply(
-            dict(safe, ownerName="private", clientIp="private", tokenPrefix=TOKEN[:13])
+            dict(safe, tierLabel="old", ownerName="private", clientIp="private", tokenPrefix=TOKEN[:13])
         )
         for args in (["--whoami"], ["--path", "/openapi/v1/token/info"]):
             self.assertEqual(json.loads(self.cli(*args)), {"code": 0, "data": safe})
         self.assertFalse(self.saved.exists())
+
+    def test_execute_is_never_sent_by_query_client(self) -> None:
+        os.environ["YYQDATA_TOKEN"] = TOKEN
+        for kind in ("ml", "momentum", "value"):
+            path = f"/openapi/v1/stock/selection/{kind}/execute"
+            self.assertIn("只读", self.cli("--path", path, ok=False))
+        self.connect.assert_not_called()
+
+    def test_empty_result_and_historical_data_are_labeled(self) -> None:
+        os.environ["YYQDATA_TOKEN"] = TOKEN
+        self.http.getresponse.side_effect = [self.reply([]), self.reply([{"year": 2019}])]
+        for path, expected in [("tmt/bo-daily", "无记录"), ("fund/sales/ratio", "历史")]:
+            data = json.loads(self.cli("--path", "/openapi/v1/" + path))
+            self.assertIn(expected, data["notice"])
+            self.assertIn("数据源", data["notice"])
+            self.assertEqual(data["code"], 0)
+
+    def test_authorization_errors(self) -> None:
+        os.environ["YYQDATA_TOKEN"] = TOKEN
+        for code, expected in [(230, "暂停"), (231, "订阅"), (235, "登记")]:
+            self.http.getresponse.return_value = self.reply(None, code)
+            self.assertIn(expected, self.cli(ok=False))
 
     def test_token_priority_and_custom_query(self) -> None:
         self.saved.parent.mkdir(parents=True)

@@ -1,17 +1,18 @@
 # 1 分钟历史 K 线（minute-bars）—— 股票 / 期货 / 期权
 
-> 查某只票 / 某合约的 1 分钟 K 线（**历史和盘中实时都用这三个端点**）时优先用它们。
+按北京时间区分历史和当日。A 股与期货的实时 1 分钟数据需核对实时分钟权益，跨日窗口可能同时涉及历史和实时授权。期权分钟线按历史覆盖范围查询。 按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。
+
+> 查某只票 / 某合约的 1 分钟 K 线（股票和期货含盘中实时，期权只查历史）时优先用它们。
 > 特点：按时间窗口查、**游标翻页**、单次限量（超限报错不静默截断）、只读本地库（不回源上游）、带热缓存、响应带 **`freshness` 新鲜度**（数据截至何时、是否在交易时段、是否过期）。
-> 设计与线上实测数据见仓库 `docs/openapi-minute-bars-design.md`。
-> 字段级说明（自动生成，勿手改）：[api-full-spec.md](./api-full-spec.md) 里搜 `minute-bars`。
+> 字段级说明：[api-full-spec.md](./api-full-spec.md) 里搜 `minute-bars`。
 
 ## 一眼选端点
 
-| 标的 | 端点 | scope · 最低套餐 | 数据起点 | 备注 |
+| 标的 | 端点 | scope | 数据起点 | 备注 |
 |---|---|---|---|---|
-| A 股 | `POST /openapi/v1/stock/kline/minute-bars` | `stock.minute` · **Plus** | 2016-08 | 每日 241 根（09:30 起、15:00 止） |
-| 期货 | `POST /openapi/v1/derivative/futures/kline/minute-bars` | `derivative` · **Ultra（内部）** | 2022-09 | 含夜盘；历史表 + 盘中实时表合并，同一分钟实时表优先 |
-| 期权 | `POST /openapi/v1/derivative/option/kline/minute-bars` | `derivative` · **Ultra（内部）** | 2026-08 | 历史自 2026-08 起逐步回填；窗口为空≠无行情 |
+| A 股 | `POST /openapi/v1/stock/kline/minute-bars` | `stock.minute` | 2016-08 | 每日 241 根（09:30 起、15:00 止） |
+| 期货 | `POST /openapi/v1/derivative/futures/kline/minute-bars` | `derivative` | 2022-09 | 含夜盘；历史表 + 盘中实时表合并，同一分钟实时表优先 |
+| 期权 | `POST /openapi/v1/derivative/option/kline/minute-bars` | `derivative` | 2026-08 | 历史自 2026-08 起逐步回填；窗口为空≠无行情 |
 
 GET（query 参数）和 POST（JSON body）都支持，下面示例用 POST。
 指数 / ETF / 港股的分钟线**不在**这三个端点里：指数 `stock/kline/index-minute`，ETF `fund/etf/kline/minutes`，港股 `stock/hk/minute`（见 SKILL.md「1 分钟 K 线统一选路」）。
@@ -150,8 +151,8 @@ curl -sS --compressed -X POST "${BASE}/openapi/v1/derivative/option/kline/minute
 | **213** | `limit`（或 `latest`）> 500 | 降到 ≤500；要更多历史数据用 `nextCursor` 翻页 |
 | **214** | `cursor` 非法 / 不在窗口内 | 去掉 `cursor` 从首页重来；翻页时别改 `startTime/endTime/order` |
 | 16 | 数据库暂时不可用 | 等 1 分钟重试一次 |
-| 205 | 超过套餐每分钟限速 | 等下一分钟；**别加大 `limit` 硬撑**（已经是上限） |
-| 206 | token 没有这个端点的 scope | 告诉用户需要升级套餐（期货 / 期权是 Ultra 内部档），不是没数据 |
+| 205 | 当前 Key 超出限频 | 按服务端限频等待后再查 |
+| 206 | 当前 Key 缺少权限 | 检查 scope、订阅和额度，标明本次未获授权 |
 
 **不要一次拉全历史。** 单次最多 31 天、每页最多 500 根；要更长的历史，按月分段 + 逐页翻页，并且边拉边落盘（见下面的循环），别把几万行塞进对话上下文。
 
@@ -210,7 +211,7 @@ curl -sS --compressed -X POST "${BASE}/openapi/v1/derivative/option/kline/minute
 ### 6. 「拉一个月并落盘」（逐页翻页，边拉边写文件）
 
 ```bash
-OUT=/tmp/minute_600519_202611.jsonl; : > "$OUT"
+OUT=$(mktemp) || exit 1
 CUR=""
 while :; do
   BODY=$(python3 - "$CUR" <<'PY'
@@ -235,7 +236,7 @@ with open("'"$OUT"'", "a") as f:
 print(d.get("nextCursor") or "")
 ') || break
   [ -z "$CUR" ] && break
-  sleep 1   # Plus 档 60 次/分钟，别打满
+  sleep "${REQUEST_INTERVAL:?请按 Key 频率设置请求间隔秒数}"
 done
 wc -l "$OUT"
 ```

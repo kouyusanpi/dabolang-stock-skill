@@ -1,7 +1,7 @@
-# yyqdata OpenAPI v1 端点清单（自动生成）
+# yyqdata OpenAPI v1 端点清单
 
-> 生成于 2026-11-25 · 来源 `stock/controller/.../openapi/OpenApiV1*Controller.java + ScopeRegistry.java` · **210 个接口（含权限自查） / 23 个 scope / 5 档套餐**
-> 本文由 `stock/skill/gen-api-docs.py` 从 Java 源码生成，**请勿手改**；改了控制器 / Form / Model 后重跑生成即可。
+v3.10.0 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。
+
 > 字段级说明（每个参数、每个返回字段的含义与单位）见 [api-full-spec.md](./api-full-spec.md)；机器可读版见 [openapi.json](./openapi.json)。
 
 ## 调用约定
@@ -12,45 +12,33 @@
 - 同一端点 **GET / POST 都能调**：GET 把字段拼成查询参数；POST 用 `Content-Type: application/json` 传 JSON。字段名严格 **camelCase**（`tsCode` / `startDate` / `endDate` / `tradeDate`）。
 - 统一信封：`{code, msg, data, traceId}`，仅 `code=0` 表示成功，业务数据在 `data`。
 - 分页：请求 form 继承 `OpenApiPageForm` 的端点接受 `page`（默认 1）+ `size`（默认 50，硬上限 100，超出静默截断）；继承 `OpenApiBaseForm` 的端点不分页，传了 page/size 也无效。
-- 套餐累进：`free ⊂ plus ⊂ pro ⊂ max ⊂ ultra`，高档自动含低档全部 scope；token 自查用 `/openapi/v1/whoami`。
-- 鉴权 / 限流失败 HTTP 一律 401，看信封 `code`：205 = 超限速、206 = 缺 scope（不是没数据）、203 = 过期，完整表见 [api-full-spec.md](./api-full-spec.md#共享约定)。
-
-## 套餐 → scope → 端点数
-
-| 套餐 | 默认限速 | 本档新增 scope | 累计 scope | 累计端点 | 说明 |
-|---|---|---|---|---|---|
-| 🟢 **free** | 30 次/分钟 | `stock.basic`(6) `stock.kline`(8) `stock.indicator`(11) | 3 | 25 | 免费 · 行情技术面（指数及以上需付费/订阅智能体） |
-| 🔵 **plus** | 60 次/分钟 | `stock.index`(12) `stock.minute`(3) `stock.financial`(12) `stock.research`(3) `stock.shareholder`(9) | 8 | 64 | Plus（入门）· A 股个股基本面：分钟 K + 财务 + 研报 + 股东 |
-| 🟣 **pro** | 120 次/分钟 | `stock.plate`(15) `stock.lhb`(8) `stock.moneyflow`(7) `stock.sentiment`(15) | 12 | 109 | Pro（中级）· Plus + A 股盘口资金面四细分：板块 + 龙虎榜 + 资金流 + 情绪/筹码/涨停 |
-| 🟡 **max** | 300 次/分钟 | `stock.hk`(10) `stock.us`(9) | 14 | 128 | Max（高级）· Pro + 全球股票：港股 + 美股（plus/pro/max 只含股票数据） |
-| 🔒 **ultra** | 600 次/分钟 | `stock.selection`(6) `market`(11) `derivative`(19) `fund`(12) `bond`(12) `forex`(2) `intl-macro`(9) `news`(2) `tmt`(8) | 23 | 209 | Ultra（内部 · 不外卖）· 全开 23 scope（Max + ML 选股 + 全部非股票数据：宏观/期货期权/基金/债券/外汇/国际宏观/新闻/TMT） |
-
-> 每 scope 端点数：`stock.basic` 6 / `stock.kline` 8 / `stock.indicator` 11 / `stock.index` 12 / `stock.minute` 3 / `stock.financial` 12 / `stock.research` 3 / `stock.shareholder` 9 / `stock.plate` 15 / `stock.lhb` 8 / `stock.moneyflow` 7 / `stock.sentiment` 15 / `stock.hk` 10 / `stock.us` 9 / `stock.selection` 6 / `market` 11 / `derivative` 19 / `fund` 12 / `bond` 12 / `forex` 2 / `intl-macro` 9 / `news` 2 / `tmt` 8 / 无 scope 1（whoami）。累计端点 = 该档 scope 各自端点数之和。
+- 按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。
+- 按北京时间区分历史和当日。A 股与期货的实时 1 分钟数据需核对实时分钟权益，跨日窗口可能同时涉及历史和实时授权。期权分钟线按历史覆盖范围查询。
+- 仅查询已有结果。`execute` 会触发重算，可能覆盖已有结果。不得用它补空、验权、试连接或自动重试。
+- 按 [数据维度](./data-catalog.md) 查 scope。鉴权或限频失败请检查业务码，不要把无权限解释成无数据。
 
 ## 端点总表
 
 每行：HTTP 方法 · 路径 · 一句话说明 · 请求字段（`*` = 说明里标了必填；`page,size` 表示分页）· 响应 `data` 类型。点路径可跳到字段说明。
 
-### 🟢 free — 免费 · 行情技术面（指数及以上需付费/订阅智能体）（30 次/分钟）
-
-#### （无需 scope · 任何有效 token）（1 端点）
+### （无需 scope · 任何有效 token）（1 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
-| GET/POST | [`/openapi/v1/whoami`](./api-full-spec.md#ep-whoami)<br>别名 `/openapi/v1/token/info` | Token 自查：返回当前 token 的所有者、套餐档位、已展开的 scope 列表、限速、到期与体验期状态， 以及一段给 LLM 用的中文权限说明。 | （无参数） | `WhoamiModel` |
+| GET/POST | [`/openapi/v1/whoami`](./api-full-spec.md#ep-whoami)<br>别名 `/openapi/v1/token/info` | Key 权限自查。 | （无参数） | `WhoamiModel` |
 
-#### `stock.basic` — 股票/公司基础、交易日历、停复牌、IPO、管理层、调研、BSE 映射（6 端点）
+### `stock.basic` — 股票/公司基础、交易日历、停复牌、IPO、管理层、调研、BSE 映射（6 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
 | GET/POST | [`/openapi/v1/stock/basic/search`](./api-full-spec.md#ep-stock-basic-search) | 按代码 / 简称 / 拼音模糊搜索股票。 | `nameOrCode` | `List<StockSimpleModel>` |
-| GET/POST | [`/openapi/v1/stock/basic/list`](./api-full-spec.md#ep-stock-basic-list) | 全市场股票精简列表（通常 5000+ 条；MCP 端会截断到 200）。 | — | `List<StockSimpleModel>` |
+| GET/POST | [`/openapi/v1/stock/basic/list`](./api-full-spec.md#ep-stock-basic-list) | 全市场股票精简列表。 | — | `List<StockSimpleModel>` |
 | GET/POST | [`/openapi/v1/stock/basic/detail`](./api-full-spec.md#ep-stock-basic-detail) | 单只股票详情（公司简介级：名称、上市日、注册地、行业、交易所、currType）。 | `tsCode` | `StockBaseInfoModel` |
 | GET/POST | [`/openapi/v1/stock/basic/classify`](./api-full-spec.md#ep-stock-basic-classify) | 行业 / 主题分类目录（一级 / 二级）。 | — | `List<StockClassifyModel>` |
 | GET/POST | [`/openapi/v1/stock/basic/classify/list`](./api-full-spec.md#ep-stock-basic-classify-list) | 按分类拿成分股（id + level）。 | `id`, `level` | `List<StockSwClassifyNameModel>` |
 | GET/POST | [`/openapi/v1/stock/basic/bse-mapping`](./api-full-spec.md#ep-stock-basic-bse-mapping) | 北交所新旧代码对照（`bse_mapping`）。 | `keyword`, `year`, `startYear`, `endYear`, `quarter`, `startDate`, `endDate`, `country`, `currency`, `ptype`, `puborg`, `exchange`, `prd`，`page`,`size` | `List<BseMappingModel>` |
 
-#### `stock.kline` — 日/周/月 K 线、复权因子、多周期涨跌幅、涨跌停、形态匹配、备用日线（8 端点）
+### `stock.kline` — 日/周/月 K 线、复权因子、多周期涨跌幅、涨跌停、形态匹配、备用日线（8 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -59,19 +47,19 @@
 | GET/POST | [`/openapi/v1/stock/kline/limits`](./api-full-spec.md#ep-stock-kline-limits) | 股票每日涨跌停价（stock_limits）。 | `tsCode`\*, `startDate`, `endDate`，`page`,`size` | `List<StockLimitsModel>` |
 | GET/POST | [`/openapi/v1/stock/kline/percentage-change`](./api-full-spec.md#ep-stock-kline-percentage-change) | 多周期涨跌幅（stock_percentage_change）。 | `tsCode`, `orderBy`, `direction`, `exchange`，`page`,`size` | `List<StockPercentageChangeModel>` |
 | GET/POST | [`/openapi/v1/stock/kline/limit-up`](./api-full-spec.md#ep-stock-kline-limit-up) | 涨停股票筛选（按近 N 个交易日内连板数）。 | `tadeDays`, `limitUpNum`, `type`, `lineType` | `List<String>` |
-| GET/POST | [`/openapi/v1/stock/kline/graph-type`](./api-full-spec.md#ep-stock-kline-graph-type) | 按 K 线形态查找股票（箱体震荡 / 突破等）。 | `tadeDays`, `limitUpNum`, `type`, `lineType` | `List<StockKLineTypeInfoModel>` |
+| GET/POST | [`/openapi/v1/stock/kline/graph-type`](./api-full-spec.md#ep-stock-kline-graph-type) | 按 K 线形态查找股票（核实支持的形态）。 | `tadeDays`, `limitUpNum`, `type`, `lineType` | `List<StockKLineTypeInfoModel>` |
 | GET/POST | [`/openapi/v1/stock/kline/weekly-monthly`](./api-full-spec.md#ep-stock-kline-weekly-monthly) | 股票周/月线一体（`stk_weekly_monthly`）—— 不复权。 | `tsCode`, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<WeeklyMonthlyModel>` |
 | GET/POST | [`/openapi/v1/stock/kline/week-month-adj`](./api-full-spec.md#ep-stock-kline-week-month-adj) | 股票周/月线复权一体（`stk_week_month_adj`）—— 同时含 BFQ / QFQ / HFQ 三套 OHLC。 | `tsCode`, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<WeekMonthAdjModel>` |
 
-#### `stock.indicator` — 技术指标 (MA/MACD/KDJ/RSI 等) + 估值 (PE/PB/换手/市值) + 短线因子 + 九转 + 指数因子宽表（11 端点）
+### `stock.indicator` — 技术指标 (MA/MACD/KDJ/RSI 等) + 估值 (PE/PB/换手/市值) + 短线因子 + 九转 + 指数因子宽表（11 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
-| GET/POST | [`/openapi/v1/stock/indicator/latest`](./api-full-spec.md#ep-stock-indicator-latest) | 批量获取最新估值指标快照（PE / PB / 换手 / 市值 / ROE 等）。 | `tsCodes`, `tradeDate` | `List<StockIndicatorModel>` |
+| GET/POST | [`/openapi/v1/stock/indicator/latest`](./api-full-spec.md#ep-stock-indicator-latest) | 批量获取最新估值指标快照（PE / PB / 换手 / 市值等）。 | `tsCodes`, `tradeDate` | `List<StockIndicatorModel>` |
 | GET/POST | [`/openapi/v1/stock/indicator/ma-channel`](./api-full-spec.md#ep-stock-indicator-ma-channel) | MA / EMA / BOLL / BBI / KTN / TAQ / EXPMA 均线与通道指标。 | `tsCode`\*, `startDate`, `endDate`, `adjType`，`page`,`size` | `List<StockTechMaChannelModel>` |
 | GET/POST | [`/openapi/v1/stock/indicator/oscillator`](./api-full-spec.md#ep-stock-indicator-oscillator) | MACD / KDJ / RSI / BIAS / DMI / CCI / WR / BRAR / CR 振荡与情绪指标。 | `tsCode`\*, `startDate`, `endDate`, `adjType`，`page`,`size` | `List<StockTechOscillatorModel>` |
 | GET/POST | [`/openapi/v1/stock/indicator/trend-volume`](./api-full-spec.md#ep-stock-indicator-trend-volume) | ATR / OBV / ASI / TRIX / VR / PSY / MTM / ROC / EMV / DFMA / DPO / MASS / MFI / XSII 趋势、量… | `tsCode`\*, `startDate`, `endDate`, `adjType`，`page`,`size` | `List<StockTechTrendVolumeModel>` |
-| GET/POST | [`/openapi/v1/stock/indicator/short-term`](./api-full-spec.md#ep-stock-indicator-short-term) | 19 个短线量化因子（动量、波动、量能、位置、情绪、盘中）。 | `tsCode`\*, `startDate`, `endDate`, `adjType`，`page`,`size` | `List<StockShortTermTechModel>` |
+| GET/POST | [`/openapi/v1/stock/indicator/short-term`](./api-full-spec.md#ep-stock-indicator-short-term) | 短线技术因子（动量、波动、量能、价格位置、情绪和日内振幅）。 | `tsCode`\*, `startDate`, `endDate`, `adjType`，`page`,`size` | `List<StockShortTermTechModel>` |
 | GET/POST | [`/openapi/v1/stock/indicator/valuation/history`](./api-full-spec.md#ep-stock-indicator-valuation-history) | 估值指标历史时间序列（PE / PB / 换手率 / 市值 等）。 | `tsCode`\*, `startDate`, `endDate`, `adjType`，`page`,`size` | `List<StockIndicatorModel>` |
 | GET/POST | [`/openapi/v1/stock/indicator/nine-turn`](./api-full-spec.md#ep-stock-indicator-nine-turn) | DeMark 九转序列信号（识别趋势衰竭与反转点）。 | `tsCode`\*, `startDate`, `endDate`, `adjType`，`page`,`size` | `List<StockNineTurnModel>` |
 | GET/POST | [`/openapi/v1/stock/indicator/last`](./api-full-spec.md#ep-stock-indicator-last) | 估值 / 资金面最新快照（按板块或行业拿全部成分股的当前 PE/PB/换手率/市值/量比/涨跌幅 等）。 | `id`, `name`, `level`，`page`,`size` | `List<StockIndicatorModel>` |
@@ -79,9 +67,7 @@
 | GET/POST | [`/openapi/v1/stock/indicator/roe`](./api-full-spec.md#ep-stock-indicator-roe) | 单只股票 ROE 历史时间序列。 | `startDate`, `endDate`, `type`, `tsCode`\*，`page`,`size` | `List<RoeDataModel>` |
 | GET/POST | [`/openapi/v1/stock/indicator/idx-factor-pro`](./api-full-spec.md#ep-stock-indicator-idx-factor-pro) | 指数因子（专业版）—— 88 列宽表（OHLCV + 88 个技术指标，全部 BFQ 不复权）。 | `tsCode`\*, `startDate`, `endDate`，`page`,`size` | `List<IdxFactorProModel>` |
 
-### 🔵 plus — Plus（入门）· A 股个股基本面：分钟 K + 财务 + 研报 + 股东（60 次/分钟）
-
-#### `stock.index` — 指数 K 线、申万行业、指数估值、申万周月、权重、国际指数（12 端点）
+### `stock.index` — 指数 K 线、申万行业、指数估值、申万周月、权重、国际指数（12 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -89,24 +75,24 @@
 | GET/POST | [`/openapi/v1/stock/index/kline/daily`](./api-full-spec.md#ep-stock-index-kline-daily) | 指数日 K 线。 | `tsCode`\*, `startDate`, `endDate`，`page`,`size` | `List<StockIndexCandlesDailyModel>` |
 | GET/POST | [`/openapi/v1/stock/index/kline/minutes`](./api-full-spec.md#ep-stock-index-kline-minutes) | 指数分钟 K 线。 | `tsCode`\*, `startDate`, `endDate`，`page`,`size` | `List<StockIndexCandlesMinuteModel>` |
 | GET/POST | [`/openapi/v1/stock/index/sw-industry-quo`](./api-full-spec.md#ep-stock-index-sw-industry-quo) | 申万行业日 K 线 + 估值（pe/pb/total_mv/float_mv/weight）。 | `tsCode`\*, `startDate`, `endDate`，`page`,`size` | `List<SwIndustryQuoDailyModel>` |
-| GET/POST | [`/openapi/v1/stock/index/main/snapshot`](./api-full-spec.md#ep-stock-index-main-snapshot) | 主要指数最新行情快照（上证 / 深证 / 沪深 300 / 中证 500 / 创业板等约 8-10 个）。 | — | `List<StockIndexKLineModel>` |
+| GET/POST | [`/openapi/v1/stock/index/main/snapshot`](./api-full-spec.md#ep-stock-index-main-snapshot) | 主要指数最新行情快照。 | — | `List<StockIndexKLineModel>` |
 | GET/POST | [`/openapi/v1/stock/index/main/history`](./api-full-spec.md#ep-stock-index-main-history) | 主要指数历史 K 线（外层 list 是不同指数，内层 list 是该指数的近期 K 线序列）。 | — | `List<List<StockIndexKLineModel>>` |
-| GET/POST | [`/openapi/v1/stock/index/sw-heatmap`](./api-full-spec.md#ep-stock-index-sw-heatmap) | 申万一级行业涨跌热力图（28 个一级行业，每个含名称 + 当日涨跌幅 + 资金净流入）。 | — | `List<StockSwClassifyHeatMapModel>` |
+| GET/POST | [`/openapi/v1/stock/index/sw-heatmap`](./api-full-spec.md#ep-stock-index-sw-heatmap) | 申万一级行业涨跌热力图（按申万一级分类核实覆盖）。 | — | `List<StockSwClassifyHeatMapModel>` |
 | GET/POST | [`/openapi/v1/stock/index/dailybasic`](./api-full-spec.md#ep-stock-index-dailybasic) | 指数每日估值快照（`index_dailybasic`）。 | `tsCode`, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<IndexDailybasicModel>` |
 | GET/POST | [`/openapi/v1/stock/index/kline/weekly`](./api-full-spec.md#ep-stock-index-kline-weekly) | 指数周线行情（`index_weekly`）。 | `tsCode`, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<IndexWeeklyModel>` |
 | GET/POST | [`/openapi/v1/stock/index/kline/monthly`](./api-full-spec.md#ep-stock-index-kline-monthly) | 指数月线行情（`index_monthly`）。 | `tsCode`, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<IndexMonthlyModel>` |
 | GET/POST | [`/openapi/v1/stock/index/weight`](./api-full-spec.md#ep-stock-index-weight) | 指数成分股与权重（`index_weight`）。 | `tsCode`, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<IndexWeightModel>` |
 | GET/POST | [`/openapi/v1/stock/index/global`](./api-full-spec.md#ep-stock-index-global) | 全球指数日 K 线（`index_global`）。 | `tsCode`, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<IndexGlobalModel>` |
 
-#### `stock.minute` — 分钟 K 线（实时 + 历史）、分钟成交快照、盘前数据、指数分钟（3 端点）
+### `stock.minute` — 分钟 K 线（实时 + 历史）、分钟成交快照、盘前数据、指数分钟（3 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
 | GET/POST | [`/openapi/v1/stock/kline/minute-bars`](./api-full-spec.md#ep-stock-kline-minute-bars) | A 股 1 分钟历史 K 线（本地库 `stock_candles_minutes`，2016-08 起）。 | `tsCode`\*, `date`, `startTime`, `endTime`, `order`, `limit`, `cursor`, `latest` | `MinuteBarPageVO` |
 | GET/POST | [`/openapi/v1/stock/kline/minute`](./api-full-spec.md#ep-stock-kline-minute) | 分钟 K 线（1min / 5min / 15min / 30min / 60min）。 | `tsCode`\*, `freq`\*, `startDate`, `endDate`，`page`,`size` | `List<StockCandlesMinutesModel>` |
-| GET/POST | [`/openapi/v1/stock/kline/index-minute`](./api-full-spec.md#ep-stock-kline-index-minute) | 指数历史分钟 K 线（PG `index-minute`，上游 Tushare `idx_mins`）—— 10 核心指数，2026-06-05 起逐日积累（更早历史暂缺）。 | `tsCode`, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<IdxMinsModel>` |
+| GET/POST | [`/openapi/v1/stock/kline/index-minute`](./api-full-spec.md#ep-stock-kline-index-minute) | 指数分钟 K 线（1 分钟数据含历史与最新记录）。 | `tsCode`\*, `conCode`, `tradeDate`, `startDate`, `endDate`, `freq`，`page`,`size` | `List<IdxMinsModel>` |
 
-#### `stock.financial` — 利润表 / 资产负债表 / 现金流 / 财务指标 / 分红 / 回购 / 质押（12 端点）
+### `stock.financial` — 利润表 / 资产负债表 / 现金流 / 财务指标 / 分红 / 回购 / 质押（12 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -123,7 +109,7 @@
 | GET/POST | [`/openapi/v1/stock/financial/express`](./api-full-spec.md#ep-stock-financial-express) | 业绩快报（stock_express）—— 正式财报前的预披露数据。 | `tsCode`\*, `startDate`, `endDate`, `reportType`，`page`,`size` | `List<ExpressModel>` |
 | GET/POST | [`/openapi/v1/stock/financial/forecast`](./api-full-spec.md#ep-stock-financial-forecast) | 业绩预告（stock_forecast）—— 未来 1 个报告期业绩预测。 | `tsCode`\*, `startDate`, `endDate`, `reportType`，`page`,`size` | `List<ForecastModel>` |
 
-#### `stock.research` — 券商研报 + 卖方评级 + 月度推荐（3 端点）
+### `stock.research` — 券商研报 + 卖方评级 + 月度推荐（3 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -131,23 +117,21 @@
 | GET/POST | [`/openapi/v1/stock/research/report-rc`](./api-full-spec.md#ep-stock-research-report-rc) | 券商盈利预测 + 评级 + 目标价（`stock_report_rc`）。 | `tsCode`, `startDate`, `endDate`, `org`, `rating`，`page`,`size` | `List<ReportRcModel>` |
 | GET/POST | [`/openapi/v1/stock/research/broker-recommend`](./api-full-spec.md#ep-stock-research-broker-recommend) | 券商月度金股推荐（`stock_broker_recommend`）。 | `tsCode`, `startDate`, `endDate`, `org`, `rating`，`page`,`size` | `List<BrokerRecommendModel>` |
 
-#### `stock.shareholder` — 股东持仓、机构持仓、流通股东、增减持、港股通持股（9 端点）
+### `stock.shareholder` — 股东持仓、机构持仓、流通股东、增减持、港股通持股（9 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
-| GET/POST | [`/openapi/v1/stock/shareholder/holder/find-stocks`](./api-full-spec.md#ep-stock-shareholder-holder-find-stocks) | 通过股东名反查持仓股票列表（支持多名联合查询）。 | `holders`\*, `endDate`\* | `List<StockBaseInfoModel>` |
-| GET/POST | [`/openapi/v1/stock/shareholder/holder/holdings`](./api-full-spec.md#ep-stock-shareholder-holder-holdings) | 某股东在指定报告期的全量持仓明细（个股 + 持股数 + 比例）。 | `holder`\*, `endDate`\*, `calAvgPrice` | `List<StockShareholderHoldingModel>` |
-| GET/POST | [`/openapi/v1/stock/shareholder/classify/list`](./api-full-spec.md#ep-stock-shareholder-classify-list) | 股东类别分组目录（用于 holder filter 字典）。 | — | `List<StockShareholderClassifyGroupedModel>` |
+| GET/POST | [`/openapi/v1/stock/shareholder/holder/find-stocks`](./api-full-spec.md#ep-stock-shareholder-holder-find-stocks) | 按十大流通股东名称反查股票，支持多名联合查询。 | `holders`\*, `endDate`\* | `List<StockBaseInfoModel>` |
+| GET/POST | [`/openapi/v1/stock/shareholder/holder/holdings`](./api-full-spec.md#ep-stock-shareholder-holder-holdings) | 按股东全名查询十大流通股东持仓明细。 | `holder`\*, `endDate`\*, `calAvgPrice` | `List<StockShareholderHoldingModel>` |
+| GET/POST | [`/openapi/v1/stock/shareholder/classify/list`](./api-full-spec.md#ep-stock-shareholder-classify-list) | 十大流通股东分类与名称目录。 | — | `List<StockShareholderClassifyGroupedModel>` |
 | GET/POST | [`/openapi/v1/stock/shareholder/ccass-hold`](./api-full-spec.md#ep-stock-shareholder-ccass-hold) | CCASS 持股统计（按股票汇总）。 | `tsCode`\*, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<CcassHoldModel>` |
 | GET/POST | [`/openapi/v1/stock/shareholder/ccass-detail`](./api-full-spec.md#ep-stock-shareholder-ccass-detail) | CCASS 持股明细（按机构维度展开）。 | `tsCode`\*, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<CcassHoldDetailModel>` |
-| GET/POST | [`/openapi/v1/stock/shareholder/hk-hold`](./api-full-spec.md#ep-stock-shareholder-hk-hold) | 沪深港通持股明细（北向 / 南向资金对个股的持仓）。 | `tsCode`\*, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<HkHoldModel>` |
+| GET/POST | [`/openapi/v1/stock/shareholder/hk-hold`](./api-full-spec.md#ep-stock-shareholder-hk-hold) | 沪深港通持股明细（按实际覆盖的市场与日期查询）。 | `tsCode`\*, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<HkHoldModel>` |
 | GET/POST | [`/openapi/v1/stock/shareholder/hsgt-list`](./api-full-spec.md#ep-stock-shareholder-hsgt-list) | 沪深港通可交易股票名单（4 通道：HK_SH/HK_SZ/SH_HK/SZ_HK）。 | `tsCode`\*, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<HsgtListModel>` |
-| GET/POST | [`/openapi/v1/stock/shareholder/ggt-daily`](./api-full-spec.md#ep-stock-shareholder-ggt-daily) | 港股通每日成交统计（市场级，无 tsCode）。 | `tsCode`\*, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<GgtDailyModel>` |
-| GET/POST | [`/openapi/v1/stock/shareholder/ggt-monthly`](./api-full-spec.md#ep-stock-shareholder-ggt-monthly) | 港股通每月成交统计（市场级，无 tsCode）。 | `tsCode`\*, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<GgtMonthlyModel>` |
+| GET/POST | [`/openapi/v1/stock/shareholder/ggt-daily`](./api-full-spec.md#ep-stock-shareholder-ggt-daily) | 港股通每日成交统计（市场级，无 tsCode）。 | `tsCode`, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<GgtDailyModel>` |
+| GET/POST | [`/openapi/v1/stock/shareholder/ggt-monthly`](./api-full-spec.md#ep-stock-shareholder-ggt-monthly) | 港股通每月成交统计（市场级，无 tsCode）。 | `tsCode`, `startDate`, `endDate`, `type`, `exchange`，`page`,`size` | `List<GgtMonthlyModel>` |
 
-### 🟣 pro — Pro（中级）· Plus + A 股盘口资金面四细分：板块 + 龙虎榜 + 资金流 + 情绪/筹码/涨停（120 次/分钟）
-
-#### `stock.plate` — 板块/概念/行业分类（东财 DC / 申万 SW / 同花顺 THS / 通达信 TDX / 中信 CI / 开盘啦 KPL）+ 成分股 + 板块行情（15 端点）
+### `stock.plate` — 板块/概念/行业分类（东财 DC / 申万 SW / 同花顺 THS / 通达信 TDX / 中信 CI / 开盘啦 KPL）+ 成分股 + 板块行情（15 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -167,7 +151,7 @@
 | GET/POST | [`/openapi/v1/stock/market/ci-index-member`](./api-full-spec.md#ep-stock-market-ci-index-member) | 中信行业成分（`stock_ci_index_member`）。 | `tsCode`, `tradeDate`, `startDate`, `endDate`, `dataType`, `nameKeyword`，`page`,`size` | `List<CiIndexMemberModel>` |
 | GET/POST | [`/openapi/v1/stock/market/kpl-concept-cons`](./api-full-spec.md#ep-stock-market-kpl-concept-cons) | 开盘啦题材成分（`stock_kpl_concept_cons`）。 | `tsCode`, `tradeDate`, `startDate`, `endDate`, `dataType`, `nameKeyword`，`page`,`size` | `List<KplConceptConsModel>` |
 
-#### `stock.lhb` — 龙虎榜（上榜清单/单股详情）+ 机构席位 + 券商营业部 + 游资名录/明细 + 开盘啦榜单（8 端点）
+### `stock.lhb` — 龙虎榜（上榜清单/单股详情）+ 机构席位 + 券商营业部 + 游资名录/明细 + 开盘啦榜单（8 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -180,7 +164,7 @@
 | GET/POST | [`/openapi/v1/stock/market/lhb/details`](./api-full-spec.md#ep-stock-market-lhb-details) | 龙虎榜单股详情（按日期 + 股票代码）。 | `tradeDate`\*, `tsCode`\* | `List<StockLhbDetailModel>` |
 | GET/POST | [`/openapi/v1/stock/market/hm-detail`](./api-full-spec.md#ep-stock-market-hm-detail) | 游资交易明细（`stock_hm_detail`）。 | `tsCode`, `tradeDate`, `startDate`, `endDate`, `dataType`, `nameKeyword`，`page`,`size` | `List<HmDetailModel>` |
 
-#### `stock.moneyflow` — 个股资金流（东财/Tushare 多口径）+ 板块资金流 + 板块连续净流入 + 北向/沪深港通资金（7 端点）
+### `stock.moneyflow` — 个股资金流（东财/Tushare 多口径）+ 板块资金流 + 板块连续净流入 + 北向/沪深港通资金（7 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -192,7 +176,7 @@
 | GET/POST | [`/openapi/v1/stock/market/plate/cash-flow`](./api-full-spec.md#ep-stock-market-plate-cash-flow) | 板块资金流（按内容类型 + 排序）。 | `tsCode`, `tradeDate`, `contentType`, `netInflowAndPctChangeGtZero`，`page`,`size` | `List<StockDcPlateMarketCashFlowModel>` |
 | GET/POST | [`/openapi/v1/stock/market/plate/continue-net`](./api-full-spec.md#ep-stock-market-plate-continue-net) | 板块连续净流入榜（lastDate 持续天数 + 累计净流入 + 日均流入）。 | `continueNum`, `type` | `List<StockDcPlateContinueNetAmountModel>` |
 
-#### `stock.sentiment` — 热度榜/股吧排名/新闻情绪 + 筹码 cyq + 涨跌停连板天梯 + ST 警示 + 集合竞价 + 大宗交易 + 备用行情 + 放量突破（15 端点）
+### `stock.sentiment` — 热度榜/股吧排名/新闻情绪 + 筹码 cyq + 涨跌停连板天梯 + ST 警示 + 集合竞价 + 大宗交易 + 备用行情 + 放量突破（15 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -212,9 +196,7 @@
 | GET/POST | [`/openapi/v1/stock/market/bak-basic`](./api-full-spec.md#ep-stock-market-bak-basic) | 备用基础数据（`stock_bak_basic`）。 | `tsCode`, `tradeDate`, `startDate`, `endDate`, `dataType`, `nameKeyword`，`page`,`size` | `List<BakBasicModel>` |
 | GET/POST | [`/openapi/v1/stock/market/bak-daily`](./api-full-spec.md#ep-stock-market-bak-daily) | 备用行情（`stock_bak_daily`）。 | `tsCode`, `tradeDate`, `startDate`, `endDate`, `dataType`, `nameKeyword`，`page`,`size` | `List<BakDailyModel>` |
 
-### 🟡 max — Max（高级）· Pro + 全球股票：港股 + 美股（plus/pro/max 只含股票数据）（300 次/分钟）
-
-#### `stock.hk` — 港股基础 / 日线 / 复权 / 财务 / 指标 / AH 比价（10 端点）
+### `stock.hk` — 港股基础 / 日线 / 复权 / 财务 / 指标 / AH 比价（10 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -229,7 +211,7 @@
 | GET/POST | [`/openapi/v1/stock/hk/cash-flow`](./api-full-spec.md#ep-stock-hk-cash-flow) | 港股现金流量表（long format，`stock_hk_cashflow`）。 | `tsCode`\*, `startDate`, `endDate`, `startTime`, `endTime`, `freq`, `reportType`, `listStatus`，`page`,`size` | `List<HkFinanceItemModel>` |
 | GET/POST | [`/openapi/v1/stock/hk/fina-indicator`](./api-full-spec.md#ep-stock-hk-fina-indicator) | 港股财务指标（精简 30 核心列，`stock_hk_fina_indicator`）。 | `tsCode`\*, `startDate`, `endDate`, `startTime`, `endTime`, `freq`, `reportType`, `listStatus`，`page`,`size` | `List<HkFinaIndicatorModel>` |
 
-#### `stock.us` — 美股基础 / 日线 / 复权 / 财务 / 指标（9 端点）
+### `stock.us` — 美股基础 / 日线 / 复权 / 财务 / 指标（9 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -243,9 +225,7 @@
 | GET/POST | [`/openapi/v1/stock/us/cash-flow`](./api-full-spec.md#ep-stock-us-cash-flow) | 美股现金流量表（long format，`stock_us_cashflow`）。 | `tsCode`\*, `startDate`, `endDate`, `reportType`, `listStatus`, `classify`，`page`,`size` | `List<UsFinanceItemModel>` |
 | GET/POST | [`/openapi/v1/stock/us/fina-indicator`](./api-full-spec.md#ep-stock-us-fina-indicator) | 美股财务指标（精简 22 核心列，`stock_us_fina_indicator`）。 | `tsCode`\*, `startDate`, `endDate`, `reportType`, `listStatus`, `classify`，`page`,`size` | `List<UsFinaIndicatorModel>` |
 
-### 🔒 ultra — Ultra（内部 · 不外卖）· 全开 23 scope（Max + ML 选股 + 全部非股票数据：宏观/期货期权/基金/债券/外汇/国际宏观/新闻/TMT）（600 次/分钟）
-
-#### `stock.selection` — ML 智能选股 / 价值选股 / 动量选股 / 回测摘要（内部）（6 端点）
+### `stock.selection` — ML 智能选股 / 价值选股 / 动量选股，含三个执行入口（6 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -256,7 +236,7 @@
 | GET/POST | [`/openapi/v1/stock/selection/value/execute`](./api-full-spec.md#ep-stock-selection-value-execute) | 触发价值选股。 | `tradeDate`, `l1Code`, `minScore`，`page`,`size` | `Void` |
 | GET/POST | [`/openapi/v1/stock/selection/value/results`](./api-full-spec.md#ep-stock-selection-value-results) | 拉取价值选股结果。 | `tradeDate`, `l1Code`, `minScore`，`page`,`size` | `List<StockValueSelectionResultModel>` |
 
-#### `market` — 宏观经济（CPI/PPI/PMI/GDP/M0M1M2/社融/Shibor/LPR）+ 政策档案 + 经济事件日历（11 端点）
+### `market` — 宏观经济（CPI/PPI/PMI/GDP/M0M1M2/社融/Shibor/LPR）+ 政策档案 + 经济事件日历（11 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -268,11 +248,11 @@
 | GET/POST | [`/openapi/v1/market/macro/social-finance`](./api-full-spec.md#ep-market-macro-social-finance) | 社会融资规模增量（月度）。 | `startDate`, `endDate`，`page`,`size` | `List<MacroSocialFinanceModel>` |
 | GET/POST | [`/openapi/v1/market/macro/shibor`](./api-full-spec.md#ep-market-macro-shibor) | Shibor 上海银行间同业拆放利率（日度，YYYYMMDD 字符串）。 | `startDate`, `endDate`，`page`,`size` | `List<MacroShiborModel>` |
 | GET/POST | [`/openapi/v1/market/macro/lpr`](./api-full-spec.md#ep-market-macro-lpr) | LPR 贷款基础利率（每月公布，YYYYMMDD 字符串）。 | `startDate`, `endDate`，`page`,`size` | `List<MacroLprModel>` |
-| GET/POST | [`/openapi/v1/market/macro/monthly`](./api-full-spec.md#ep-market-macro-monthly) | 宏观月度综合（CPI/PPI/PMI/M2/LPR/社融拼一行）。 | `startDate`, `endDate`，`page`,`size` | `List<MacroMonthlyModel>` |
+| GET/POST | [`/openapi/v1/market/macro/monthly`](./api-full-spec.md#ep-market-macro-monthly) | 宏观月度综合数据（CPI、PPI、PMI、M2、LPR、社融）。 | `startDate`, `endDate`，`page`,`size` | `List<MacroMonthlyModel>` |
 | GET/POST | [`/openapi/v1/market/macro/eco-cal`](./api-full-spec.md#ep-market-macro-eco-cal) | 全球财经事件日历（`macro_eco_cal`）。 | `keyword`, `year`, `startYear`, `endYear`, `quarter`, `startDate`, `endDate`, `country`, `currency`, `ptype`, `puborg`, `exchange`, `prd`，`page`,`size` | `List<EcoCalModel>` |
 | GET/POST | [`/openapi/v1/market/macro/policy-npr`](./api-full-spec.md#ep-market-macro-policy-npr) | 国家政策档案（`macro_policy_npr`）。 | `keyword`, `year`, `startYear`, `endYear`, `quarter`, `startDate`, `endDate`, `country`, `currency`, `ptype`, `puborg`, `exchange`, `prd`，`page`,`size` | `List<PolicyNprModel>` |
 
-#### `derivative` — 期货 + 期权 + SGE 上海黄金（不含可转债，可转债在 bond）（19 端点）
+### `derivative` — 期货 + 期权 + SGE 上海黄金（不含可转债，可转债在 bond）（19 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -296,7 +276,7 @@
 | GET/POST | [`/openapi/v1/derivative/futures/kline/minute-bars`](./api-full-spec.md#ep-derivative-futures-kline-minute-bars) | 期货 1 分钟历史 K 线（历史表 `futures_minutes` 2022-09 起 + 盘中实时表 `futures_rt_min`，同一分钟实时表优先）。 | `tsCode`\*, `date`, `startTime`, `endTime`, `order`, `limit`, `cursor`, `latest` | `MinuteBarPageVO` |
 | GET/POST | [`/openapi/v1/derivative/option/kline/minute-bars`](./api-full-spec.md#ep-derivative-option-kline-minute-bars) | 期权 1 分钟历史 K 线（本地库 `option_minutes`，2026-08 起逐步回填；区间内为空不等于上游无行情）。 | `tsCode`\*, `date`, `startTime`, `endTime`, `order`, `limit`, `cursor`, `latest` | `MinuteBarPageVO` |
 
-#### `fund` — ETF + 公募基金（NAV / 持仓 / 规模 / 因子 / 分红 / 销售）（12 端点）
+### `fund` — ETF + 公募基金（NAV / 持仓 / 规模 / 因子 / 分红 / 销售）（12 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -313,7 +293,7 @@
 | GET/POST | [`/openapi/v1/fund/sales/ratio`](./api-full-spec.md#ep-fund-sales-ratio) | 各渠道公募基金销售保有规模占比（`fund_sales_ratio`，年度）。 | `keyword`, `year`, `startYear`, `endYear`, `quarter`, `startDate`, `endDate`, `country`, `currency`, `ptype`, `puborg`, `exchange`, `prd`，`page`,`size` | `List<FundSalesRatioModel>` |
 | GET/POST | [`/openapi/v1/fund/sales/vol`](./api-full-spec.md#ep-fund-sales-vol) | 销售机构公募基金保有规模 + 排名（`fund_sales_vol`，季度）。 | `keyword`, `year`, `startYear`, `endYear`, `quarter`, `startDate`, `endDate`, `country`, `currency`, `ptype`, `puborg`, `exchange`, `prd`，`page`,`size` | `List<FundSalesVolModel>` |
 
-#### `bond` — 可转债 + 国债逆回购 + 国债收益率曲线 + 债券大宗（12 端点）
+### `bond` — 可转债 + 国债逆回购 + 国债收益率曲线 + 债券大宗（12 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -330,14 +310,14 @@
 | GET/POST | [`/openapi/v1/bond/blk`](./api-full-spec.md#ep-bond-blk) | 债券大宗交易（bond_blk，按 trade_date+ts_code+price 唯一）。 | `tradeDate`, `startDate`, `endDate`, `tsCode`, `curveType`, `curveTerm`，`page`,`size` | `List<BondBlkModel>` |
 | GET/POST | [`/openapi/v1/bond/blk-detail`](./api-full-spec.md#ep-bond-blk-detail) | 债券大宗交易明细（bond_blk_detail，含买卖营业部）。 | `tradeDate`, `startDate`, `endDate`, `tsCode`, `curveType`, `curveTerm`，`page`,`size` | `List<BondBlkDetailModel>` |
 
-#### `forex` — 外汇基础 + 日线（2 端点）
+### `forex` — 外汇基础 + 日线（2 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
 | GET/POST | [`/openapi/v1/forex/obasic`](./api-full-spec.md#ep-forex-obasic) | 外汇产品基础信息（`forex_obasic`）。 | `tsCode`, `startDate`, `endDate`, `classify`, `exchange`，`page`,`size` | `List<ForexObasicModel>` |
 | GET/POST | [`/openapi/v1/forex/daily`](./api-full-spec.md#ep-forex-daily) | 外汇日线行情（`forex_daily`）。 | `tsCode`, `startDate`, `endDate`, `classify`, `exchange`，`page`,`size` | `List<ForexDailyModel>` |
 
-#### `intl-macro` — 国际宏观（US 利率、HK HIBOR、国际 LIBOR、民间利率 GZ/WZ）（9 端点）
+### `intl-macro` — 国际宏观（US 利率、HK HIBOR、国际 LIBOR、民间利率 GZ/WZ）（9 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
@@ -351,14 +331,14 @@
 | GET/POST | [`/openapi/v1/intl-macro/gz-index`](./api-full-spec.md#ep-intl-macro-gz-index) | 广州民间借贷利率（`macro_gz_index`）。 | `startDate`, `endDate`, `currType`，`page`,`size` | `List<GzIndexModel>` |
 | GET/POST | [`/openapi/v1/intl-macro/wz-index`](./api-full-spec.md#ep-intl-macro-wz-index) | 温州民间借贷利率指数（`macro_wz_index`）。 | `startDate`, `endDate`, `currType`，`page`,`size` | `List<WzIndexModel>` |
 
-#### `news` — 实时新闻 / 资讯（news_list，按类型 / 关键字 / 时间筛选）（2 端点）
+### `news` — 实时新闻 / 资讯（news_list，按类型 / 关键字 / 时间筛选）（2 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|
 | GET/POST | [`/openapi/v1/market/news/list`](./api-full-spec.md#ep-market-news-list) | 新闻列表（按类型 / 关键字 / 时间范围筛选）。 | `type`, `titleKeyword`, `startDate`, `endDate`，`page`,`size` | `List<MarketNewsModel>` |
 | GET/POST | [`/openapi/v1/market/news/types`](./api-full-spec.md#ep-market-news-types) | 新闻类型字典（type → name）。 | （无参数） | `List<Map<String, String>>` |
 
-#### `tmt` — TMT 票房 / 影视备案 / TW 电子（数据待补齐，暂不外卖）（8 端点）
+### `tmt` — TMT 票房 / 影视备案 / TW 电子（请核实覆盖期）（8 端点）
 
 | 方法 | 路径 | 说明 | 请求字段 | 响应 data |
 |---|---|---|---|---|

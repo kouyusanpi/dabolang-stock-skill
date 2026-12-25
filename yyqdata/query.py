@@ -52,8 +52,10 @@ def post(path: str, body: bytes, token: str = "") -> object:
     code: int = result["code"]
     if status != 200 or code != 0:
         hint: str = {
-            200: "缺少令牌。", 203: "令牌已过期。", 204: "请核对出口 IP。",
+            2: "参数校验失败，请核对字段类型和日期。", 200: "缺少令牌。", 203: "令牌已过期。", 204: "请核对出口 IP。",
             205: "请稍后重试。", 206: "缺少数据权限。", 208: "此路径未授权。",
+            230: "该数据产品已暂停。", 231: "请检查对应品类的订阅或试用期限。",
+            235: "请先在金融数据工作台完成账户登记。",
         }.get(code, "请核对参数和服务状态。")
         if not token:
             hint = "请检查是否已领过免费令牌，或在金融数据工作台查看授权。"
@@ -153,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
         paths: dict[str, object] = json.loads(SPEC.read_text(encoding="utf-8"))["paths"]
         if not path.startswith("/openapi/v1/") or path not in paths:
             raise QueryError("请提供 OpenAPI 文档内的完整路径，不含域名或查询参数。")
+        if path.endswith("/execute"):
+            raise QueryError("本工具只读，不能执行或重算选股。")
         body: object = json.loads(args.body) if args.body is not None else (SAMPLE if path == DAILY else {})
         if not isinstance(body, dict):
             raise QueryError("--body 必须是 JSON 对象。")
@@ -166,9 +170,24 @@ def main(argv: list[str] | None = None) -> int:
         if path in (WHOAMI, "/openapi/v1/token/info"):
             if not isinstance(data, dict) or not isinstance(data.get("scopes"), list):
                 raise QueryError("权限自查响应缺少数据维度。")
-            fields: tuple[str, ...] = ("tierLabel", "scopes", "rateLimitPerMin", "allowedPaths")
+            fields: tuple[str, ...] = ("products", "trialActive", "trialDaysLeft", "expireAt",
+                                       "scopes", "rateLimitPerMin", "allowedPaths")
             data = {key: data.get(key) for key in fields}
-        result: str = json.dumps({"code": 0, "data": data}, ensure_ascii=False)
+        response: dict[str, object] = {"code": 0, "data": data}
+        notices: list[str] = []
+        if data is None or data == [] or data == {}:
+            notices.append("本次无记录，不能推断数值为零。")
+        if path.startswith(("/openapi/v1/fund/sales/", "/openapi/v1/tmt/")):
+            notices.append("数据源最近一次同步未成功，仅供核对已有历史记录。")
+        elif path.endswith("/guba-rank") and not data:
+            notices.append("股吧排名暂无可核实的采集结果。")
+        operation: dict = paths[path]["post"]
+        note: str = operation.get("x-usage-note", "")
+        if note:
+            notices.append(note)
+        if notices:
+            response["notice"] = " ".join(notices)
+        result: str = json.dumps(response, ensure_ascii=False)
         print(result.replace(token, "[已隐藏]"))
         return 0
     except (QueryError, MarketError) as error:

@@ -4,9 +4,9 @@
 
 在本目录执行 `python3 query.py --market` 可免 Key 查看今日 A 股涨停家数和东财一级行业资金。默认与[官网板块分时](https://www.yyqyx.com/sector-flow)同口径，收盘主力榜单列在 `sectors.close_main`。需要申万一级时执行 `python3 query.py --market --plate-type sw_l1`。详见[安装与口径](INSTALL-AGENT.md)。
 
-以下 OpenAPI 默认连接 `https://www.yyqyx.com`。在本目录运行 `python3 query.py --apply-free` 可申请免费试用并查询最近五根日 K。查询最近 A 股日 K 时使用北京时间当日作为 `endDate`，脚本会自动补齐。下列示例供查询参数参考。可用范围以 `whoami` 的返回值为准。完整的 23 个数据维度见[权限索引](references/data-catalog.md)。
+以下 OpenAPI 默认连接 `https://www.yyqyx.com`。在本目录运行 `python3 query.py --apply-free` 可申请免费试用并查询最近五根日 K。查询最近 A 股日 K 时使用北京时间当日作为 `endDate`，脚本会自动补齐。下列示例供查询参数参考。按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。完整的 23 个数据维度见[权限索引](references/data-catalog.md)。
 
-## 🟢 stock.basic — 股票基础信息（5 个示例 / 免费档）
+## 🟢 stock.basic — 股票基础信息（5 个示例）
 
 > 把"茅台 / 600519 / GZMT"统一成 `tsCode`，是几乎所有研究流程的第一步。
 
@@ -45,7 +45,7 @@
 
 ---
 
-## 🟢 stock.kline — K 线 + 价格层（6 个示例 / 免费档）
+## 🟢 stock.kline — K 线 + 价格层（6 个示例）
 
 ### `POST /openapi/v1/stock/kline/daily` — 日 / 周 / 月 K 线 ⭐⭐
 
@@ -121,7 +121,7 @@ ST 加挂 5%、北交所 30%、创业 / 科创板 20% 已按板块规则算好�
 ## 🔗 链接
 
 - [SKILL.md](SKILL.md) — agent 必读的核心指令集（高频端点编排）
-- [references/api-catalog.md](references/api-catalog.md) — 210 接口清单（套餐 → scope → 端点，从源码生成）
+- [references/api-catalog.md](references/api-catalog.md) — 210 接口清单（按 scope 列出查询和执行入口）
 - [references/openapi.json](references/openapi.json) — OpenAPI 3.0.3 规范
 - [INSTALL-AGENT.md](INSTALL-AGENT.md) — 给最终用户的 agent 安装指引
 - [references/api-quick-reference.md](references/api-quick-reference.md) — 高频端点调用范式 + 实测坑

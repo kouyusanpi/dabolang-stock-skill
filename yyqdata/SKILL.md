@@ -2,7 +2,7 @@
 name: yyqdata
 description: 今日 A 股涨停家数、炸板、官网东财一级板块资金流向和收盘主力榜优先直接用 query.py --market，免 Key。另可用需令牌的 OpenAPI 查询 A 股、港美股、期货期权、ETF、可转债行情与基本面。用户问某票今天/最近走势、日周月 K、1 分钟线/分时/某天某时段的分钟线、PE/PB 估值、财报、MACD/均线等技术指标、资金流/主力、龙虎榜/北向、板块/涨停/连板、ML 选股、ETF、可转债、期权/期货/主力合约（含夜盘）、CPI/LPR/美债、研报、股东持仓时使用。不要用于：下单交易、买卖点建议、实时推送、通用大模型对话/补全、非金融数据。
 author: yyqdata
-version: 3.9.1
+version: 3.10.0
 license: MIT
 metadata: {"openclaw": {"emoji": "📈", "primaryEnv": "YYQDATA_TOKEN", "homepage": "https://www.yyqyx.com/"}}
 
@@ -28,7 +28,7 @@ requirements:
       required: false
       description: "解析 ApiResultModel 信封"
 references:
-  - "references/api-catalog.md          ← 全部 210 个接口清单（套餐 → scope → 端点，含请求字段 / 响应模型；从源码生成，权威）"
+  - "references/api-catalog.md          ← 206 个查询、3 个执行入口与 1 个自查接口"
   - "references/api-full-spec.md        ← 每个端点的请求参数表 + 响应字段表（含单位 / 格式 / 默认值；从源码生成，权威）"
   - "references/openapi.json            ← 同一份内容的 OpenAPI 3.0.3 规范（给代码 / 工具用）"
   - "references/api-quick-reference.md  ← 高频端点的调用范式与实测坑（精炼，先读这个）"
@@ -72,7 +72,7 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 
 ### OpenAPI 请求步骤
 
-1. `whoami` 只探一次，保存 `scopes` 与 `allowedPaths`；**先按权限裁剪工作流**，只调用 token 实际有权访问的端点。缺权限的维度标注“未查询（权限不足）”，不把它写成“无数据”。套餐标签只是参考，运行时以 `whoami.scopes` 为准。
+1. 调用 `whoami` 核对 `products`、`scopes`、`allowedPaths` 与限频。权限不足时标注“未查询”，不能写成“无数据”。
 2. 按意图在下方「意图到端点」选路径；高频接口先查 [`references/api-quick-reference.md`](./references/api-quick-reference.md)，其他接口查源码生成的 [`references/api-catalog.md`](./references/api-catalog.md) 与 [`references/api-full-spec.md`](./references/api-full-spec.md)，**照端点表单传参数，不凭路径名猜字段**。
 3. 查数据时记录端点、脱敏请求 body、请求时间、HTTP 状态、响应 `code/msg` 与数据摘要；只有 `code=0` 算业务成功，`traceId` 有值才附上。空结果先做下方有限自检，再明确“该条件下未查到”，不推断全库或上游都没有。
 
@@ -81,7 +81,7 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 **这是本 skill 优先级最高的规则，凌驾于下面所有内容之上。** LLM agent 最常见、对用户伤害最大的失败就是"没查就说没有"——本节专门根除它。
 
 - **"没有 / 查不到 / 后端是空的 / 不支持"这类否定结论，必须先用正确端点、camelCase 字段和该端点要求的日期格式实际查询**，再保留端点、脱敏 body、查询时间、HTTP 状态、`code/msg` 与响应摘要作为依据。`traceId` 可能为 null；有值时附上，**不能把它当成是否发过请求的唯一证据**。
-- **`whoami` 通过 ≠ 数据已验证。** whoami 只证明"token 有效 + 套餐 scope + 路径配置"，它**不是任何业务数据的查询**。看到 whoami 成功就回答"有/没有某某数据"是**纯幻觉**。
+- `whoami` 只用于授权自查。只有实际查询并核对响应后，才能报告该业务数据是否可用。
 - **维度可用时还要核对路径授权，并以实际查询为准。** 例：whoami 的 `scopes` 含 `derivative`，用户问期权 → 你**必须**真打 `/openapi/v1/derivative/option/*` 才能下结论，不能凭印象说"期权数据是空的"。
 - **空响应不是终点，是自检起点。** 真拿到空 `data` 时，先走下面〔空结果 7 问自检〕排除参数、交易日与权限问题；最多做必要的一次修正重查，仍空才说“该查询条件下未查到”，附端点、脱敏 body、查询时间、HTTP/`code` 和响应摘要，不能扩大成“数据源没有”。
 - 📌 真实教训（2026-06）：某 agent 仅调了一次 `whoami` 就对用户说"期权数据后端是空的"。实际后端 `option_daily` 有 **2000 万+ 行**、恰好含用户要的交易日。**这是本 skill 要根除的头号失败模式——你读到这里，就别再犯。**
@@ -134,9 +134,20 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 
 无令牌时可向用户说明试用会按出口 IP 计次并在本地保存，经同意后使用 `python3 query.py --apply-free --whoami`。用户已明确要求领用并保存时直接执行。没有 Python 时，可按相同授权向 `https://www.yyqyx.com/public/apply-token` 发送 POST 请求，JSON 正文为 `{}`。在工具内部读取 `data.rawToken`，禁止展示响应正文。使用 0600 权限的个人配置文件存储，禁止覆盖原有令牌。同一出口 IP 在 24 小时内只能匿名申请一次。遇到限制时停止申请，引导用户复用已有配置或前往[金融数据工作台](https://www.yyqyx.com/data-client/)。
 
-### 套餐与升级
+### 查询前核对品类和数据口径
 
-使用 `POST /openapi/v1/whoami` 核对权限，收费和试用期限以[官网](https://www.yyqyx.com/)显示为准。不要代替用户购买或续费。
+按品类订阅并使用 Key 调用。股票、衍生品和实时分钟分别授权，部分数据提供免费额度或试用。`whoami` 中的 `scopes`、`allowedPaths` 和 `rateLimitPerMin` 用于核对调用范围、路径和限频。`products` 列出当前 Key 可使用的产品代码，可能包含试用或已有授权，不能据此推断购买记录。实际权益、有效期和剩余额度以[金融数据工作台](https://www.yyqyx.com/data-client/)和服务端校验为准。
+
+按北京时间区分历史和当日。A 股与期货的实时 1 分钟数据需核对实时分钟权益，跨日窗口可能同时涉及历史和实时授权。期权分钟线按历史覆盖范围查询。
+
+业务码 230 表示产品暂停，231 表示需要订阅，235 表示注册时间待核验。遇到这些情况应说明原因并停止该请求，不得把拒绝访问写成空记录。
+
+- 请先读 [字段说明](references/api-full-spec.md) 的对应条目，尤其是 `openapi.json` 中的 `x-usage-note`。对最近数据检查交易日，对季报检查报告期。核实 `page`、`size` 与实际返回条数，避免重复累计。若默认值陈旧，用明确日期复查，输出真实日期。
+- 指数日线、主要指数快照及其历史序列的 `amount` 为千元，换算亿元除以 100000。东财板块净额为元，换算亿元除以 1 亿。
+- `/openapi/v1/stock/market/hsgt-moneyflow` 的当前北向成交额以百万元计，`northMoney = hgt + sgt`，换算亿元除以 100。不能据此推算净买入。跨披露制度的历史数据须分段核实。
+- 仅查询已有结果。`execute` 会触发重算，可能覆盖已有结果。不得用它补空、验权、试连接或自动重试。
+
+不要代替用户购买或续费。
 
 ## OpenAPI 调用约束
 
@@ -154,7 +165,7 @@ python3 query.py --path /openapi/v1/stock/kline/daily --body '{"tsCode":"600519.
 首次请求受保护的数据时执行以下步骤。公开行情使用上面的 `--market`。
 
 1. **配置检查**。使用内置地址并按「平台快速启动」检查授权。
-2. **能力探测**。调用一次 `POST /openapi/v1/whoami`，核对 `tierLabel`、`scopes`、`rateLimitPerMin` 和 `allowedPaths`。自查结果仅用于判断权限。不能据此给出业务结论。没有权限的部分标为未查询。
+2. **能力探测**。调用一次 `POST /openapi/v1/whoami`，核对 `products`、`scopes`、`rateLimitPerMin` 和 `allowedPaths`。自查结果仅用于判断权限。不能据此给出业务结论。没有权限的部分标为未查询。
 
 3. **意图解析**：拿到用户业务请求 → 先决定是哪一类（行情/估值/财务/资金流/...）→ 找对应 workflow（WF-1 ~ WF-10）。
 4. **标的规范化**（涉及具体股票时）：用户说"宁德时代""茅台""000001" → 先 `POST /openapi/v1/stock/basic/search` 解析成带后缀的 `tsCode`（`300750.SZ` / `600519.SH` / `000001.SZ`）。**永远不要凭记忆拼 ts_code**，也不要直接拿用户口语去调下游接口。⚠️ 该 search **只收录 A 股**；港股（`00700.HK`）/ 美股（`AAPL`，裸 ticker 无后缀）解析路径不同，见〔Entity resolution rules〕。
@@ -203,27 +214,11 @@ scopes: [stock.kline, derivative, ...]            # whoami 拿到一次就够，
 
 用户要求更新时，按[安装指南](INSTALL-AGENT.md)从项目仓库取得新版本。保留本地配置。
 
-## ⚠️ 极易混淆的 scope（只看这一次）
+## 数据权限与路径
 
-`market`（国内宏观）和 `/stock/market/` 路径下的 A 股市场行为容易混。**URL 前缀不等于 scope 名**：
-
-| Scope | 套餐 | 数据范围 | 端点前缀 |
-|-------|------|---------|---------|
-| **`market`** | **Ultra · 内部** | 国内宏观（CPI/PPI/PMI/GDP/M2/LPR/Shibor/社融）；新闻另属 `news` | `/openapi/v1/market/macro/...` |
-| **`stock.plate` / `stock.lhb` / `stock.moneyflow` / `stock.sentiment`** | **Pro** | 分别覆盖板块、龙虎榜、资金流、热度/涨跌停/大宗/集合竞价等 | `/openapi/v1/stock/market/...` |
-| **`news`** | **Ultra · 内部** | 新闻列表与来源 | `/openapi/v1/market/news/...` |
-
-旧 token 可能持有 legacy `stock.market`，鉴权时展开成四个子 scope；新 token 按四个子 scope 判断。**不要从路径推断权限**，以当次 `whoami.scopes` 与端点的 `@OpenApiScope` 为准。
-
-记忆口诀：**`/stock/market/` 是 A 股市场行为 URL，权限拆成四个 Pro 子 scope；`/market/macro/` 是 Ultra 国内宏观；`/market/news/` 是 Ultra 新闻。**
-
-类似地：`stock.minute`（分钟 K 线，Plus）≠ `stock.kline`（日/周/月 K，Free）；`fund`（基金 / ETF，**Ultra · 内部**）≠ `bond`（债券 / 可转债，**Ultra · 内部**）。
-
-**2026-05-22 新加 scope 易混淆点**：
-- `stock.hk`（Max+，港股本身：基础 / K 线 / 财务）≠ `stock.shareholder` 下的 `/openapi/v1/stock/shareholder/hk-hold`（港股通**南向**持股，仍在 `stock.shareholder` scope）
-- `intl-macro`（**Ultra · 内部**，**境外**宏观：美债 / HIBOR / LIBOR；URL 前缀是 `/openapi/v1/intl-macro/*`；旧 `stock.intl-macro` 仅为 legacy 别名）≠ `market` scope 下的 `/openapi/v1/market/macro/*`（**国内**宏观：CPI/PPI/GDP/M2/Shibor/LPR）
-- `stock.us` / `stock.hk` 的 K 线端点（`/openapi/v1/stock/us/kline` 等）≠ A 股 `stock.kline`（`/openapi/v1/stock/kline/daily`），路径前缀完全不同
-- `forex`（**Ultra · 内部**，境外外汇 / CFD）≠ 任何 A 股相关 scope
+- `/stock/market/` 下按端点区分 `stock.plate`、`stock.lhb`、`stock.moneyflow` 与 `stock.sentiment`。
+- 宏观使用 `market`，新闻使用 `news`。港股行情使用 `stock.hk`，港股通持股使用 `stock.shareholder`。
+- 检查 [数据维度](references/data-catalog.md) 和各条目的 `x-scope`。不能只从 URL 判断订阅。
 
 ## 怎么发请求（核心范式）
 
@@ -306,13 +301,13 @@ echo "$RESP" | jq -r '(.data[0] | keys_unsorted) as $h | $h, (.data[] | [.[$h[]]
 - HTTP `401` → **必须读取响应 `code`**：`200` 缺 token、`201~204` token/IP 问题、`205` 限流、`206` 缺 scope、`208` 路径限制；不能仅凭 HTTP 401 判定 token 无效。
 - HTTP `5xx` 或网络错误 → 服务故障/不可达；保留请求时间、端点、HTTP 状态与脱敏响应摘要，`traceId` 有值才附。
 
-随时可以调 `POST /openapi/v1/whoami`（**不需要任何 scope**）查 token 套餐 / scope / 频率上限。
+可调 `POST /openapi/v1/whoami` 查 Key 关联权限与限频。
 
 ***
 
 ## 数据维度索引
 
-首次免费体验可能临时开放 23 个维度，务必以当前 whoami 的权限与限频为准。常规个人套餐最多覆盖 14 个股票维度。`stock.selection` 和 8 个非股票维度属于 Ultra 内部权限。详见[权限索引](references/data-catalog.md)、[接口目录](references/api-catalog.md)和[字段说明](references/api-full-spec.md)。
+v3.10.0 收录 209 个数据接口（206 个只读查询、3 个选股执行入口）及 1 个权限自查接口。`/openapi/v1/token/info` 是 `/openapi/v1/whoami` 的别名。 详见[权限索引](references/data-catalog.md)、[接口目录](references/api-catalog.md)和[字段说明](references/api-full-spec.md)。
 
 端点速查见 [`references/api-quick-reference.md`](./references/api-quick-reference.md)。
 
@@ -352,7 +347,7 @@ echo "$RESP" | jq -r '(.data[0] | keys_unsorted) as $h | $h, (.data[] | [.[$h[]]
 
 1. 确认已按「平台快速启动」配置好 HTTPS 地址与令牌。
 
-2. **服务可达 + token 有效**：调一次 `POST ${BASE}/openapi/v1/whoami`（不需要任何 scope），返回的 `data.tierLabel` / `data.scopes` / `data.rateLimitPerMin` 告诉你能调哪些数据；同时这一步也是连通性 / 鉴权的最佳烟雾测试。
+2. 调用 `POST /openapi/v1/whoami` 检查授权范围与频率限制，随后核实具体查询的响应。
 3. **结果为空时**：先判断是非交易日 / 数据未入库 / 股票未上市 / 筛选过严 / 代码错误，不要直接说"接口坏了"。
 
 烟雾测试 curl（agent 自己内部跑一次，不要把 token 明文 echo 给用户）：
@@ -364,7 +359,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
   -d '{}'
 ```
 
-期望 200 + `code=0` + `data.tierLabel` 等字段。失败按 [鉴权失败的处理](#4-鉴权失败的处理) 提示。
+期望 200 + `code=0` + `data.products` 等字段。失败按 [鉴权失败的处理](#4-鉴权失败的处理) 提示。
 
 ***
 
@@ -410,13 +405,13 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 |------|--------|---------|
 | "最近走势怎么样" | `/openapi/v1/stock/kline/daily` (type=11) | 近 20 交易日 |
 | "今年以来" | 同上 | 当年初 ~ 今天 |
-| "周线 / 月线" | type=12 / 13（`stock/kline/daily`）；或用专用端点 `/stock/kline/weekly-monthly`（freq=`W`/`M`）/ `/stock/kline/week-month-adj`（含复权三套 OHLC）——⚠️ 专用端点底表增量积累，2026-06-08 前仅近几周有数据，历史稀疏时回退到 type=12/13 | 1~3 年 |
+| "周线 / 月线" | type=12 / 13（`stock/kline/daily`）；或用专用端点 `/stock/kline/weekly-monthly`（freq=`W`/`M`）/ `/stock/kline/week-month-adj`（含复权三套 OHLC）——历史稀疏时回退到 type=12/13 | 1~3 年 |
 | "复权后价格" | `/openapi/v1/stock/kline/adj-factor` + 算 BFQ × factor | 一并查 |
 | "A 股分钟线 / 分时 / 某天的分钟走势 / **现在的最新分钟线**" | **`/openapi/v1/stock/kline/minute-bars`**（1 分钟历史**和盘中实时**首选；**要「现在 / 最新 N 根」用 `latest=N`，先看响应里的 `freshness`（`sessionState` / `ageSeconds` / `stale` / `note`）再下结论，休市时必须说明「数据截至 …，不是实时」**；`date` 查某天，或 `startTime`/`endTime` 北京时间查时段；游标翻页；单次 ≤31 天、`limit` ≤500，超限返 212/213 **不静默截断**；详见 [references/minute-bars.md](references/minute-bars.md)）。只有要 5/15/30/60 分钟聚合时才用旧端点 `/stock/kline/minute`（显式 `freq`；单次最多 62 个自然日；上游失败返 `code=16` 不等于无数据，等 1 分钟重试） | 某天 / 某时段；**别一次拉全历史**，按月分段 + 逐页翻页 |
 | "今年涨多少" | `/openapi/v1/stock/kline/percentage-change` | 直接字段 |
 | "大盘 / 指数 K 线" | `/openapi/v1/stock/index/kline/daily` | 近 60 天 |
 | "指数周线 / 月线" | `/openapi/v1/stock/index/kline/weekly` 或 `/monthly`（⚠️ 响应 `pctChg` 是**小数形式**，0.0113 = 1.13%；与 daily 的百分比形式不同，需 × 100） |  |
-| "全球主要指数" | `/openapi/v1/stock/index/global` — ⚠️ **2026-06-08 实测 `data:[]`，底表暂无数据，暂不可用**，如实告知 |  |
+| "全球主要指数" | `/openapi/v1/stock/index/global` | 不同市场交易日历不同，分别核实代码和日期，不用其他指数填补缺口。 |
 | "找指数列表" | `/openapi/v1/stock/index/list` | 一次性查 |
 | "申万行业 PE" | `/openapi/v1/stock/index/sw-industry-quo` | 含 PE/PB/MV；⚠️ **tsCode 必填**（申万代码如 `801010.SI` 农林牧渔），不传返空 |
 | "主要指数快照" | `/openapi/v1/stock/index/main/snapshot` | 缓存型；历史序列用 `/main/history`（body `{}` 即可） |
@@ -429,14 +424,14 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 
 | 标的 | 接口 | 请求时间字段与关键规则 |
 |------|------|------|
-| A 股 1 分钟 | **`/openapi/v1/stock/kline/minute-bars`**（首选，`stock.minute`·Plus） | `date`（某天）或 `startTime`/`endTime`（`YYYY-MM-DD HH:mm:ss` 北京时间，左闭右开）；`nextCursor` 翻页；≤31 天、`limit`≤500；`tradeTime` 是字符串。 |
-| A 股 5/15/30/60 分钟（旧） | `/openapi/v1/stock/kline/minute` | `startDate`/`endDate` 传 `YYYYMMDD` 或 `YYYYMMDDHHmm`，显式 `freq`；单次最多 62 自然日，本地优先、缺完整性证明才回源上游；`tradeTime` 是毫秒。 |
+| A 股 1 分钟 | **`/openapi/v1/stock/kline/minute-bars`**（首选，`stock.minute`） | `date`（某天）或 `startTime`/`endTime`（`YYYY-MM-DD HH:mm:ss` 北京时间，左闭右开）；`nextCursor` 翻页；≤31 天、`limit`≤500；`tradeTime` 是字符串。 |
+| A 股 5/15/30/60 分钟 | `/openapi/v1/stock/kline/minute` | 接受 YYYYMMDD 或 YYYYMMDDHHmm。北京时间按日查询时，起止使用同一天即可覆盖完整交易日。 |
 | 指数 | `/openapi/v1/stock/kline/index-minute` | `tsCode` 必填，`freq:"1min"`，`startDate`/`endDate` 传 `YYYYMMDD`；`tradeDate` 在本端点被忽略，单日用相同起止日期。响应有 `tradeTime`(ms)、`freq` 和可空 `preClose`。 |
 | ETF | `/openapi/v1/fund/etf/kline/minutes` | `startTime`/`endTime` 为上海时间 `YYYY-MM-DD HH:mm:ss`，左闭右开，最多 31 自然日；合并本地历史及实时 1 分钟记录，重复分钟优先历史。`freq` 可为 `1min/5min/15min/30min/60min`；高周期为右端时标，从 1 分钟聚合，09:30 单独一根、午休不跨桶。高周期带 `expectedMinutes/actualMinutes/missingMinutes/invalidMinutes/complete`；末分钟尚未闭合或源分钟缺失、无效时 `complete=false`，没有任何源分钟的整桶不返回。范围按桶时标过滤，若需观察当前未闭合桶须将右边界设置在其未来结束时标之后。 |
 | 港股 | `/openapi/v1/stock/hk/minute` | `startTime`/`endTime` 为 `YYYY-MM-DD HH:mm:ss`，**必须**传 `freq:"1min"`（默认不是 1 分钟）。 |
-| 期货 1 分钟 | **`/openapi/v1/derivative/futures/kline/minute-bars`**（首选，`derivative`·Ultra 内部） | 同 A 股 `minute-bars` 参数。**夜盘从前一自然日 21:00 起**，查某交易日全量请把 `startTime` 设成前一日 20:00；历史表 + 盘中实时表合并，同一分钟实时表优先；起点 2022-09。 |
+| 期货 1 分钟 | **`/openapi/v1/derivative/futures/kline/minute-bars`**（首选，`derivative`） | 同 A 股 `minute-bars` 参数。**夜盘从前一自然日 21:00 起**，查某交易日全量请把 `startTime` 设成前一日 20:00；历史表 + 盘中实时表合并，同一分钟实时表优先；起点 2022-09。 |
 | 期货（旧） | `/openapi/v1/derivative/futures/kline/minutes` | `startDate`/`endDate` 为 `YYYYMMDD`；商品/能源合约按交易日自动纳入前一自然日 20:00 起的夜盘；**无时间跨度上限、OFFSET 分页（深页慢）**，不再推荐。 |
-| 期权 1 分钟 | **`/openapi/v1/derivative/option/kline/minute-bars`**（首选，`derivative`·Ultra 内部） | 同上参数；历史自 2026-08 起逐步回填，窗口返空不等于上游无行情（先核对合约代码与日期范围，再用 `option/kline/daily` 兜底）。 |
+| 期权 1 分钟 | **`/openapi/v1/derivative/option/kline/minute-bars`**（首选，`derivative`） | 同上参数；历史自 2026-08 起逐步回填，窗口返空不等于上游无行情（先核对合约代码与日期范围，再用 `option/kline/daily` 兜底）。 |
 | 期权（旧） | `/openapi/v1/derivative/option/kline/minutes` | `startDate`/`endDate` 为 `YYYYMMDD`；商品期权夜盘依赖本地已同步记录，股指期权无夜盘；无时间跨度上限、OFFSET 分页，不再推荐。 |
 
 ### 3. 估值 / 基本面
@@ -463,7 +458,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "主营构成" | `/openapi/v1/stock/financial/business-segment` |
 | "回购情况" | `/openapi/v1/stock/financial/repurchase` |
 | "大股东质押" | `/openapi/v1/stock/financial/pledge` |
-| "业绩预告 / 预增 / 预减 / 盈利预警" | `/openapi/v1/stock/financial/forecast` — ⚠️ **2026-06-08 实测 `data:[]`（PG 迁移缺口，底表暂无数据，暂不可用）**，如实告知用户；不要反复重试 |
+| "业绩预告 / 预增 / 预减" | `/openapi/v1/stock/financial/forecast`，按公司和报告期核实披露情况。 |
 | "业绩快报 / 三季报快报 / 提前公告利润" | `/openapi/v1/stock/financial/express`（`tsCode` 必填；日期字段 `annDate`/`endDate` 均是毫秒时间戳；`nIncome`/`nIncomeAttrP` 注意大写 `I`；营收同比 `yoySales`、净利同比 `yoyNetProfit`） |
 | "茅台几号公布财报 / 某公司财报披露时间 / 预约披露日" | `/openapi/v1/stock/financial/disclosure-date`（⚠️ `tsCode` **必填**，无法不指定公司批量查"本周所有公司"；所有日期字段均为毫秒时间戳；**核心字段是 `preDate`（预计披露日）**；`actualDate` 尚未披露时为 null；`modifyDate` 非 null 说明公司改过预约；字段名 camelCase，不是 `pre_date`/`actual_date`） |
 
@@ -474,7 +469,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "MA / BOLL" | `/openapi/v1/stock/indicator/ma-channel` | MA/EMA/BOLL/KTN/TAQ/EXPMA |
 | "MACD/RSI/KDJ" | `/openapi/v1/stock/indicator/oscillator` | 振荡 + 情绪 |
 | "ATR/OBV/动量" | `/openapi/v1/stock/indicator/trend-volume` | 趋势 + 量能 |
-| "短线 19 因子" | `/openapi/v1/stock/indicator/short-term` | 量化短线打分 |
+| "短线技术因子" | `/openapi/v1/stock/indicator/short-term` | 日线可计算 18 项，早盘和午后指标留空 |
 | "九转反转" | `/openapi/v1/stock/indicator/nine-turn` | DeMark 九转 |
 | "估值历史百分位" | `/openapi/v1/stock/indicator/valuation/history` | 每天 PE/PB |
 | "指数因子宽表 / 沪深300技术因子" | `/openapi/v1/stock/indicator/idx-factor-pro`（⚠️ **传指数 tsCode**，如 `"000300.SH"`，不是个股代码；89 列宽表，含 MA/EMA/MACD/KDJ/RSI/BOLL/OBV 等 87 个 BFQ 量化因子；`tradeDate` 是毫秒时间戳） | 指数专用 |
@@ -492,7 +487,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "近几天龙虎榜" | `/openapi/v1/stock/market/lhb/latest-dates` → `/openapi/v1/stock/market/lhb/list` |
 | "哪些机构/游资在买" | `/openapi/v1/stock/market/lhb/details` |
 | "北向最近买什么（个股十大）" | `/openapi/v1/stock/market/hsgt-top10`（⚠️ `tradeDate` **必填** YYYYMMDD；先用 `lhb/latest-dates` 取最近交易日，再传入；不传返空） |
-| "北向 / 南向今天净流入多少（整体）" | `/openapi/v1/stock/market/hsgt-moneyflow` |
+| "北向成交额" | `/openapi/v1/stock/market/hsgt-moneyflow`。当前北向成交额以百万元计，`northMoney = hgt + sgt`，换算亿元除以 100。不能据此推算净买入。跨披露制度的历史数据须分段核实。 |
 | "大宗交易" | `/openapi/v1/stock/market/block-trade` |
 | "游资名录" | `/openapi/v1/stock/market/hm-list` |
 | "某游资今天买了哪些票 / 游资交易明细" | `/openapi/v1/stock/market/hm-detail`（`tradeDate` YYYYMMDD；⚠️ `hmOrgs` 是**平文本字符串**不是 JSON 数组，别 JSON.parse；`tradeDate` 响应是毫秒时间戳） |
@@ -509,14 +504,14 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "连板天梯（几连板有哪些票）" | `/openapi/v1/stock/market/limit-step`（`tradeDate` YYYYMMDD；⚠️ 响应 `tradeDate` 是毫秒时间戳；`nums` 是连板数 string） |
 | "涨停最强板块 / 连板板块统计" | `/openapi/v1/stock/market/limit-cpt-list`（`tradeDate` YYYYMMDD；⚠️ 响应 `tradeDate` 同为毫秒时间戳；含 `upStat`/`consNums`/`upNums` 连板强度字段） |
 | "今天热榜 / 同花顺热股" | `/openapi/v1/stock/market/ths-hot`（**首选**，同花顺热榜，涵盖 A股热股/港股/行业板块/概念板块/期货/美股；`dataType` 传中文标签过滤；响应 `tradeDate` 是毫秒时间戳，用 `rankTime` 字段做时间标注更直观） |
-| "东财热榜" | `/openapi/v1/stock/market/hot-rank`（⚠️ **底表暂无数据，返回 `data:[]`**；热度需求请改用 `/ths-hot`（同花顺，数据最新））|
+| "东财热榜" | `/openapi/v1/stock/market/hot-rank`，核对实际交易日。 |
 | "盘前情绪 / 集合竞价" | `/openapi/v1/stock/market/auction-open`（尾盘竞价用 `/auction-close`） |
 | "筹码胜率" | `/openapi/v1/stock/market/cyq-perf`（`tsCode` 必填；⚠️ `tradeDate` 是 YYYYMMDD 字符串，非毫秒——属于 stock.market scope 内例外，同 moneyflow/block-trade/mainboard） |
 | "筹码分布 / 获利盘比例 / 套牢盘" | `/openapi/v1/stock/market/cyq-chips`（`tsCode` 必填；响应 `tradeDate` 是毫秒时间戳；每行一个价格档位：`price`/`percent`（该档筹码比例%），可拼出筹码山图） |
 | "开盘啦榜单（涨停时间/主题/封板资金）" | `/openapi/v1/stock/market/kpl-list`（含 `luTime`/`ldTime`/`status` 首板/N连板/`theme` 主题） |
 | "开盘啦题材成分 / 某题材包含哪些股票" | `/openapi/v1/stock/market/kpl-concept-cons`（`tsCode` 传题材代码；`conCode` = **个股代码**非题材代码；`description` = 题材描述文字，原 Tushare `desc` 改名，⚠️ 别用 `desc`） |
 | "新能源汽车概念股" | `/openapi/v1/stock/market/ths-concept`（`tsCode` 传 `885xxx.TI` 概念板块代码；**⚠️ 与 `ths-index`/`ths-daily` 使用的 `700xxx.TI` 指数代码系不同**） |
-| "股吧热度 / 讨论度" | `/openapi/v1/stock/market/guba-rank`（⚠️ 底表暂空，用 `ths-hot` 替代） |
+| "股吧热度 / 讨论度" | `/openapi/v1/stock/market/guba-rank`，核实交易日和排名来源。 |
 | "市场新闻情绪指数" | `/openapi/v1/stock/market/news-sentiment`（`tradeDate` 是 YYYYMMDD 字符串，⚠️ 非毫秒；响应字段：`avgSentimentScore`（-1~1）/ `newsVolumeMa5`/ `newsSurgeRatio`（量比）/ `srcDiversity`） |
 | "大盘整体行情（成交额/涨跌家数）" | `/openapi/v1/stock/market/mainboard`（tradeDate 或 startDate/endDate 至少传一个；⚠️ `netAmount` 单位是**亿元**（不是元/万元）；`tradeDate` 是 YYYYMMDD 字符串） |
 | "A股大宗交易 / 哪只股票有大宗成交" | `/openapi/v1/stock/market/block-trade`（`tsCode` 必填；⚠️ `vol` 单位是**万股**（不是手！），`amount` 是**万元**；`tradeDate` 是 YYYYMMDD 字符串；`buyer`/`seller` 是买卖方营业部全称） |
@@ -530,7 +525,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "哪个板块最强" | `/openapi/v1/stock/market/plate`（无参快照，body `{}`；按类型/日期筛用 `plate/list`） |
 | "半导体板块成分" | `/openapi/v1/stock/market/plate/list` → `/plate/stocks-indicator` |
 | "这只票属于哪些板块" | `/openapi/v1/stock/market/plates-by-stock` |
-| "申万行业热力图" | `/openapi/v1/stock/index/sw-heatmap` — ⚠️ **2026-06-08 实测 `data:[]`（PG 数据迁移缺口，暂无可用数据）**；替代：用 `sw-industry-quo`（日 K + 估值）手动绘制 |
+| "申万行业热力图" | `/openapi/v1/stock/index/sw-heatmap`。按申万一级目录核对 31 个行业及“综合”，缺失行业须注明。此分类与东财行业不可混用。 |
 | "同花顺行业指数 / THS 指数列表" | `/openapi/v1/stock/market/ths-index`（返回 `700xxx.TI` 代码系；⚠️ 与 `ths-concept`/`ths-hot` 的 `885xxx.TI` 代码系不同，不要混用；`type` 过滤：`I`=行业/`BB`=宽基/`ST`=风格/`TH`=特色） |
 | "同花顺行业指数日行情" | `/openapi/v1/stock/market/ths-daily`（`tsCode` 传 `700xxx.TI` 代码；响应 `tradeDate` 是毫秒时间戳；含 open/high/low/close/vol/turnoverRate/totalMv/floatMv） |
 | "通达信板块 / 通达信行业列表" | `/openapi/v1/stock/market/tdx-index`（板块基础信息：idxType/idxCount/totalMv/floatMv；`tradeDate` 是毫秒时间戳） |
@@ -548,13 +543,13 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "ML 今天选了哪些票" | `/openapi/v1/stock/selection/ml/results`（按意图传 `horizon="short"/"medium"/"long"`；可选 `signalType`、`minScore`；默认排除影子模型） |
 | "短线博弈机会" | `/openapi/v1/stock/selection/momentum/results`（可选过滤：`minScore`；`minConceptCount` 最少热门概念叠加数，如 `3`；⚠️ `minConceptCount` 不是 `min_concept_count`） |
 | "长线价值 / 按申万行业找价值股" | `/openapi/v1/stock/selection/value/results`（可选过滤：`l1Code` 申万一级代码，如 `"801080"` 电子；`minScore`；⚠️ `l1Code` 不是 `l1_code`） |
-| "重新跑一遍 ML / 动量 / 价值" ⚠ | `/openapi/v1/stock/selection/{ml,momentum,value}/execute` |
+| "重算选股" | 仅查询已有结果。`execute` 会触发重算，可能覆盖已有结果。不得用它补空、验权、试连接或自动重试。 |
 
 > ⚠️ **三个 `*/results` 的 `tradeDate` 必传真实日期**（后端 SQL 精确等值匹配）：**不传 = 必空**（没有"默认最新"），传占位符字面量也是空——这是〔时间字段规范〕"今天→不传时间"通用规则的**例外**。拿最新日期：先 `POST /stock/market/lhb/latest-dates body={}` 取最近 A 股交易日填入；若当日结果为空（模型当天还没跑），**回退前一交易日再试一次**（最多回退 2 天，仍空才向用户报告，这是合法的日期回退，不算"循环重试"）。
 
 > ML 响应中的 `decisionEligible` 必须为 `true` 才能作为交易候选；`includeShadow=true` 只用于模型研究对照，禁止在普通选股工作流中开启。
 
-### 6.5 宏观经济（market scope，Ultra · 内部）
+### 6.5 宏观经济（market scope）
 
 | 口语 | 端点 | 时间格式 |
 |------|------|---------|
@@ -565,11 +560,11 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "社融" | `/openapi/v1/market/macro/social-finance` | YYYYMM |
 | "Shibor" | `/openapi/v1/market/macro/shibor` | YYYYMMDD |（⚠️ 响应日期字段名是 `date`（YYYYMMDD 字符串），不是 `tradeDate`） |
 | "LPR / 降息" | `/openapi/v1/market/macro/lpr` | YYYYMMDD |（⚠️ 响应日期字段名是 `date`；LPR 值在 `y1`（1年期）/`y5`（5年期）字段，不是 `lpr1y`/`lpr5y`） |
-| "宏观月度总览（一次拿全）" | `/openapi/v1/market/macro/monthly` | YYYYMM |
-| "政策新闻 / 资讯" | `/openapi/v1/market/news/list` | YYYYMMDD（⚠️ 此端点属 `news` scope，需 **Ultra · 内部**；正式政策文件用 `/market/macro/policy-npr`，属 `market` scope，同为 Ultra） |
+| "宏观月度分项总览" | `/openapi/v1/market/macro/monthly` | YYYYMM |
+| "政策新闻 / 资讯" | `/openapi/v1/market/news/list` | 新闻用 `news` 权限，政策文件用 `market` 下的 `/market/macro/policy-npr`。 |
 | "本周有哪些经济数据 / 财经日历 / 重要事件" | `/openapi/v1/market/macro/eco-cal` | 请求 startDate/endDate YYYYMMDD；⚠️ 响应 `date` 字段是**毫秒时间戳**（不是 YYYYMMDD！）、`time` 是 `"HH:mm"` 字符串；`country` 是**事件分类代码**（`"economic_activity"` 等），按国家过滤用 `currency`（`"CNY"` 筛中国，`"USD"` 筛美国） |
 
-### 6.7 港股（stock.hk scope，Max+）
+### 6.7 港股（stock.hk scope）
 
 | 口语 | 端点 | 备注 |
 |------|------|------|
@@ -584,7 +579,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 > ⚠️ 港股三大表（income/balance-sheet/cash-flow）和 fina-indicator **采集覆盖约前 100 只港股**（按代码字母序），中小盘港股返 `data:[]` 是覆盖不足，不是端点坏了。
 > 港股通**南向**持股不在此 scope（在 `stock.shareholder` → `/openapi/v1/stock/shareholder/hk-hold`），别混。
 
-### 6.8 美股（stock.us scope，Max+）
+### 6.8 美股（stock.us scope）
 
 | 口语 | 端点 | 备注 |
 |------|------|------|
@@ -595,7 +590,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "美股利润 / 资产 / 现金流" | `/openapi/v1/stock/us/income` / `/balance-sheet` / `/cash-flow` | **long format**，透视方法见 WF-10 |
 | "美股财务指标" | `/openapi/v1/stock/us/fina-indicator` | 29 列，可选 `reportType` 过滤（值用 `"2025/Q1"` / `"2023/FY"` 形式） |
 
-### 6.9 研报 / 卖方评级（stock.research scope，Plus+）
+### 6.9 研报 / 卖方评级（stock.research scope）
 
 | 口语 | 端点 |
 |------|------|
@@ -605,7 +600,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 
 > ⚠️ **采集覆盖仅约 170 只股票**：库内研报/预测数据靠 polling 每日增量采集，存量依赖 Tushare 权限。旗舰标的（600519.SH/000858.SZ 等）实测 `data:[]`；`tsCode` 不传则按全库返回可验证端点是否正常。
 
-### 6.10 国际宏观（intl-macro scope，Ultra · 内部；路径前缀 `/openapi/v1/intl-macro/...` 不带 `stock/`）
+### 6.10 国际宏观（intl-macro scope；路径前缀 `/openapi/v1/intl-macro/...` 不带 `stock/`）
 
 > ⚠️ **9 个端点响应日期字段均是 `date`（毫秒时间戳 long），不是 `tradeDate`**；展示时需 `÷1000|strftime`。与国内宏观（`macro/shibor`/`macro/lpr` 的 `date` 是 YYYYMMDD 字符串）格式不同。
 
@@ -621,14 +616,14 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 
 > **境内**宏观（CPI/PPI/GDP/M2/Shibor/LPR）在 `market` scope，不在这里。
 
-### 6.11 外汇（forex scope，Ultra · 内部）
+### 6.11 外汇（forex scope）
 
 | 口语 | 端点 |
 |------|------|
 | "外汇产品 / EURUSD 元数据" | `/openapi/v1/forex/obasic`（`tsCode` 格式 `"USDCNH.FXCM"` / `"EURUSD.FXCM"`；可按 `classify="FX"/"CFD"` 或 `exchange="FXCM"/"OANDA"` 过滤） |
 | "外汇日报价" | `/openapi/v1/forex/daily`（bid/ask 双边 OHLC；点差 = askClose − bidClose；⚠️ 响应 `tradeDate` 是**毫秒时间戳**） |
 
-### 6.12 TMT 媒体（tmt scope，Ultra · 内部不外卖）
+### 6.12 TMT 媒体（tmt scope）
 
 | 口语 | 端点 | 说明 |
 |------|------|------|
@@ -638,7 +633,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "电影 / 电视剧备案" | `/openapi/v1/tmt/film-record` 或 `/teleplay-record` | 备案号 / 名称模糊匹配 |
 | "台湾电子月营收" | `/openapi/v1/tmt/twincome` 或 `/twincome-detail` | `date` 格式 `YYYYMM` |
 
-### 7. 新闻 / 事件（`news` scope，**Ultra · 内部**）
+### 7. 新闻 / 事件（`news` scope）
 
 | 口语 | 端点 |
 |------|------|
@@ -649,18 +644,18 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 
 | 口语 | 端点 |
 |------|------|
-| "社保 / 汇金 持了啥" | `/openapi/v1/stock/shareholder/holder/find-stocks` |
-| "某股东最新持仓明细" | `/openapi/v1/stock/shareholder/holder/holdings` |
-| "股东类别字典" | `/openapi/v1/stock/shareholder/classify/list` — ⚠️ **底表暂无数据（PG 迁移后未回填）**，返回空列表；股东类别信息改从 `holder/holdings` 响应的 `holderCategory`/`holderType` 字段取 |
+| "按十大流通股东名称查股票" | `/openapi/v1/stock/shareholder/holder/find-stocks` |
+| "某股东进入前十的流通股持仓明细" | `/openapi/v1/stock/shareholder/holder/holdings` |
+| "股东类别字典" | `/openapi/v1/stock/shareholder/classify/list`。优先使用原分类字典。字典无有效记录时，取最近季末十大流通股东的股东类别和全名。查不到名称时不能推断该股东没有持仓。 |
 | "腾讯 / 港股 CCASS 持股汇总（机构数/持仓比）" | `/openapi/v1/stock/shareholder/ccass-hold`（`tsCode` 传港股代码如 `"00700.HK"`；响应 `tradeDate` 毫秒时间戳；含 `shareholding`/`holdNums`/`holdRatio`） |
 | "CCASS 持股明细 / 哪些机构持有腾讯" | `/openapi/v1/stock/shareholder/ccass-detail`（`tsCode` 传港股代码；每行一个 CCASS 参与者：`colParticipantId`/`colParticipantName`/`colShareholding`/`colShareholdingPercent`） |
 | "北向资金今天持有哪些 A 股 / 陆股通持仓" | `/openapi/v1/stock/shareholder/hk-hold`（`exchange=SH` 沪股通北向 / `exchange=SZ` 深股通北向；⚠️ 在 `stock.shareholder` scope，不在 `stock.hk`） |
 | "南向港股通持仓" | 同 `hk-hold`，传 `exchange=HK` + `tsCode` 港股代码 |
 | "哪些 A 股可以用港股通买（陆港通名单）" | `/openapi/v1/stock/shareholder/hsgt-list`（`type` 过滤：`HK_SH`=北向上证A股 / `HK_SZ`=北向深证A股 / `SH_HK`/`SZ_HK`=南向港股通；不传 `type` 返全部） |
-| "港股通每日成交量" | `/openapi/v1/stock/shareholder/ggt-daily`（市场级汇总，无 tsCode；`buyAmount`/`sellAmount` 单位**亿元**；`buyAmount - sellAmount` = 净流入） |
-| "港股通每月成交统计" | `/openapi/v1/stock/shareholder/ggt-monthly`（`month` 字段是 `YYYYMM` 字符串如 `"202504"`；含日均/月总买卖额和笔数） |
+| "港股通每日成交统计" | `/openapi/v1/stock/shareholder/ggt-daily`。按南向交易日统计港股通成交，金额单位为亿元，成交笔数单位为万笔。买入金额减卖出金额为净买入额。 |
+| "港股通每月成交统计" | `/openapi/v1/stock/shareholder/ggt-monthly`。日均和月总成交金额均为亿元，笔数均为万笔。优先使用月报。仅整月月报缺失时才核对日数据与南向交易日集合，未完月、缺日或必要字段缺失时不合成。 |
 
-### 8.5 基金 / ETF（fund scope，Ultra · 内部）
+### 8.5 基金 / ETF（fund scope）
 
 | 口语 | 端点 |
 |------|------|
@@ -677,12 +672,12 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "各渠道公募基金销售保有占比（银行 / 券商 / 基金公司）" | `/openapi/v1/fund/sales/ratio`（年度；body `{}` 取全部；字段：`year`/`bank`/`secComp`/`fundComp`/`indepComp`/`rests`，单位 %） |
 | "基金销售机构规模排名" | `/openapi/v1/fund/sales/vol`（季度；`year` + `quarter` 过滤，`quarter` 是 `"Q1"~"Q4"` 字符串；含 `instName`/`fundScale`(非货基亿元)/`scale`(总规模亿元)/`rank`） |
 
-### 8.7 衍生品（derivative scope，Ultra · 内部）
+### 8.7 衍生品（derivative scope）
 
 | 口语 | 端点 |
 |------|------|
 | "铜期货日 K" | `/openapi/v1/derivative/futures/kline/daily` |
-| "铜期货周线 / 月线" | `/openapi/v1/derivative/futures/kline/weekly-monthly`（`tsCode` + `freq`=`W`/`M` 必填；⚠️ 当前底表数据稀疏，部分合约可能返空，回退日 K 降频） |
+| "铜期货周线 / 月线" | `/openapi/v1/derivative/futures/kline/weekly-monthly`。期货周期用 `week` 或 `month`。核对最后一个完整周期及合约有效区间。 |
 | "找黄金期货合约" | `/openapi/v1/derivative/futures/list` |
 | "期货主力连续" | `/openapi/v1/derivative/futures/main-contract` |
 | "期货公司持仓 / 席位净持仓" | `/openapi/v1/derivative/futures/holding`（⚠️ 入参字段是 **`symbol`** 品种代码，如 `"CU"`/`"RB"`，**不是** `tsCode`；`futures/wsr` 仓单同理） |
@@ -692,16 +687,16 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | "螺纹钢主力现在的 1 分钟线" / "期货 / 期权的分钟线、某合约某时段分时" | `/openapi/v1/derivative/futures/kline/minute-bars` / `/openapi/v1/derivative/option/kline/minute-bars`（`date` 或 `startTime/endTime`，游标翻页；期货夜盘从前一日 21:00 起；「主力」先用 `futures/main-contract`（`{"tsCode":"RB.SHF","size":1}` 取 `mappingTsCode`）解析成具体合约，再 `latest=N` 取最新；盘中实时只覆盖约 40 个主力合约，期权盘中无实时（收盘后才入库）；详见 [references/minute-bars.md](references/minute-bars.md)） |
 | "黄金 T+D" | `/openapi/v1/derivative/sge/kline/daily` |
 
-### 8.9 债券 / 可转债（bond scope，Ultra · 内部）
+### 8.9 债券 / 可转债（bond scope）
 
 | 口语 | 端点 |
 |------|------|
 | "正股对应的转债" | `/openapi/v1/bond/cb/list`（⚠️ `issueSize` 单位是**元**，如 `6000000000.0` = 60亿；展示时 ÷ 1e8 得亿元） |
-| "转债日 K + 溢价率" | `/openapi/v1/bond/cb/daily`（⚠️ **2026-06-08 实测 `data:[]`，底表暂无数据（PG 迁移缺口）**——拿到空直接说明，别重试） |
+| "转债日 K + 溢价率" | `/openapi/v1/bond/cb/daily`。核实标的和日期。 |
 | "转股进度" | `/openapi/v1/bond/cb/share` |
-| "强赎 / 回售" | `/openapi/v1/bond/cb/call`（⚠️ **同上，底表暂无数据**） |
-| "转债技术因子" | `/openapi/v1/bond/cb/factor`（⚠️ **2026-06-08 实测 `data:[]`，底表暂无数据（PG 迁移缺口）**） |
-| "转债发行 / 中签率" | `/openapi/v1/bond/cb/issue`（⚠️ **同上，底表暂无数据**） |
+| "强赎 / 回售" | `/openapi/v1/bond/cb/call`。核实标的和日期。 |
+| "转债技术因子" | `/openapi/v1/bond/cb/factor`。核实标的和日期。 |
+| "转债发行 / 中签率" | `/openapi/v1/bond/cb/issue`。核实标的和日期。 |
 | "转股价下修" | `/openapi/v1/bond/cb/price-chg`（⚠️ 字段名陷阱：`convertpriceBef`/`convertpriceAft` 中 `price` 全小写，与同端点的 `convertPriceInitial`（大写 P）不一致，一定要全小写写法） |
 | "转债大宗交易（日汇总）" | `/openapi/v1/bond/blk`（`tradeDate` 必填；字段 6 个：tradeDate/tsCode/name/price/vol(手)/amount(万元)） |
 | "转债大宗交易逐笔（买卖方营业部）" | `/openapi/v1/bond/blk-detail`（同上；多 `buyDp`/`sellDp` 营业部全名字段） |
@@ -730,7 +725,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | `YYYYMMDD` | **多数端点**：A 股日 K、指数历史分钟、财务、龙虎榜、板块、资金流、转债、期货等的日期过滤 | `"20260430"` |
 | `YYYYMM` | 宏观月度：CPI / PPI / PMI / M2 / 社融 / 月度宏观聚合 | `"202604"` |
 | `YYYYQX` | GDP（仅 `/market/macro/gdp`），X=1/2/3/4 | `"2024Q4"` |
-| `YYYYMMDDHHmm` 或 `YYYYMMDD` | A 股 `/stock/kline/minute` 的 `startDate/endDate` | `"202604301430"` |
+| `YYYYMMDD` | A 股 `/stock/kline/minute` 的 `startDate/endDate` | 也接受 YYYYMMDDHHmm，按日查询包含结束当天 |
 | `YYYY-MM-DD HH:mm:ss` | ETF `/fund/etf/kline/minutes`、港股 `/stock/hk/minute`、**股票/期货/期权 `*/minute-bars`** 的 `startTime/endTime`（北京时间，左闭右开；`minute-bars` 另接受 `HH:mm`） | `"2026-04-30 14:30:00"` |
 | `YYYY-MM-DD` 或 `YYYYMMDD` | **`*/minute-bars` 的 `date`**（某一自然日，等价 `[当日 00:00, 次日 00:00)`） | `"2026-04-30"` |
 
@@ -769,10 +764,10 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 **三个市场的解析路径完全不同，别拿 A 股的 search 去搜港美股：**
 
 - **A 股（默认市场）**：输入可能是中文名、简称、纯数字代码 `000001`、`ts_code` `000001.SZ`。先调 `POST /openapi/v1/stock/basic/search`(body=`{"nameOrCode":"..."}`) 规范化到 `tsCode`。重名（如"平安"）→ 列候选让用户二选一。
-- **港股（stock.hk scope，Max+）**：tsCode 形如 `00700.HK`。**没有名称搜索端点**——`/openapi/v1/stock/hk/basic` 只支持 `tsCode` 精确过滤：
+- **港股（stock.hk scope）**：tsCode 形如 `00700.HK`。**没有名称搜索端点**——`/openapi/v1/stock/hk/basic` 只支持 `tsCode` 精确过滤：
   - 用户给数字代码（"00700"/"0700"）→ 左补零到 5 位拼 `00700.HK`，用 `basic` body=`{"tsCode":"00700.HK"}` 查一次**验证存在并拿正式名称**；
   - 用户给中文名（"腾讯"）→ `basic` body=`{"listStatus":"L","size":100}` 翻页拉列表，agent 侧按 `name` 字段模糊匹配（约 2600 只，二三十页内能扫完）。⚠️ 列表按 **list_date 倒序**排（新上市在前），老牌大票（腾讯/00700.HK 上市2004年）可能排在第 ~20 页才出现；**如果知道代码直接传 tsCode 最高效**。
-- **美股（stock.us scope，Max+）**：tsCode 就是**裸 ticker**（`AAPL` / `TSLA` / `JPM`），**没有 `.O`/`.N` 交易所后缀**——带后缀查询会静默返空（2026-06-07 实测，旧文档曾写反）。唯一带点的是股份类别码（`BRK.A` / `BF.B` / SPAC 单元 `.U`），照原样传。不确定时 `/openapi/v1/stock/us/basic` 按 ticker/enname 前缀匹配确认（优先 `classify=EQ` 收窄）。
+- **美股（stock.us scope）**：tsCode 就是**裸 ticker**（`AAPL` / `TSLA` / `JPM`），**没有 `.O`/`.N` 交易所后缀**——带后缀查询会静默返空。唯一带点的是股份类别码（`BRK.A` / `BF.B` / SPAC 单元 `.U`），照原样传。不确定时 `/openapi/v1/stock/us/basic` 按 ticker/enname 前缀匹配确认（优先 `classify=EQ` 收窄）。
 - ⚠️ **`/stock/basic/search` 只收录 A 股**——拿它搜"腾讯（港）/苹果（美）"返回空是正常的，**不代表后端没有港美股数据**（数据在 `stock.hk`/`stock.us` scope）。别因此对用户说"查不到这只票"（违反〔第一铁律〕）。
 - 板块有"东财"/"申万"两套口径：`/stock/market/plate*` 走东财，`/stock/index/sw*` 走申万。结论里要注明。
 
@@ -993,7 +988,7 @@ jq -r '.data[] | [(.tradeDate/1000|strftime("%Y-%m-%d")), .obv, .vr, .mtm] | @ts
 echo "=== DeMark 九转（反转预警）==="
 jq -r '.data[] | [(.tradeDate/1000|strftime("%Y-%m-%d")), .upCount, .downCount, .nineUpTurn, .nineDownTurn] | @tsv' /tmp/ind_nt.json
 
-# ⚠ short-term 短线因子暂未上线，恒返 []，拿到空直接说明不要重试：
+# 短线因子按实际返回报告，不能将未返回的因子补为零。
 # curl ... /stock/indicator/short-term -d '{"tsCode":"'${TS}'","size":20}'
 # 估值历史（按需追加）：
 # curl ... /stock/indicator/valuation/history -d '{"tsCode":"'${TS}'","size":60}'
@@ -1134,7 +1129,7 @@ echo "$CB_LIST" | jq -r '.data[] | [.tsCode, .bondShortName, .convPrice, .maturi
 CB_CODE=$(echo "$CB_LIST" | jq -r '.data[0].tsCode // empty')
 [ -z "$CB_CODE" ] && echo "无转债" && exit 0
 
-# Step 2: 可获取数据（并行）—— 溢价率/强赎底表暂无数据如实告知
+# 按标的和日期核实行情与公告，未披露时说明实际查询范围。
 curl -sf --compressed -X POST "${BASE}/openapi/v1/bond/cb/share" \
   -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" \
   -d "{\"tsCode\":\"${CB_CODE}\",\"size\":10}" > /tmp/cb_share.json &
@@ -1159,7 +1154,7 @@ jq -r '.data[] | [.changeDate, .convertpriceBef, .convertpriceAft] | @tsv' /tmp/
 echo "=== 利率阶梯 ==="
 jq -r '.data[] | [.rateStartDate, .rateEndDate, .couponRate] | @tsv' /tmp/cb_rate.json
 
-# ⚠️ 以下端点底表暂无数据（PG迁移缺口），调用恒返空，如实告知用户勿重试：
+# 可按需查询以下转债行情、因子和事件接口。
 # /bond/cb/daily（溢价率/纯债价值）、/bond/cb/factor、/bond/cb/issue、/bond/cb/call
 ```
 
@@ -1252,8 +1247,8 @@ echo "$DETAIL" | jq -r '.data[] | [.exalter, .side, .netBuy, .reason] | @tsv'
 
 ### WF-6 选股模型 + 人工复核
 
-> ⚠️ `stock.selection` 仅 **Ultra** 内部档；Max 及以下 token 调用返 `code=206`。先 whoami 确认再执行。
-> ⚠️ 2026-06-07 实测：ML/动量/价值结果表暂未生成数据（PG 迁移后模型管道未跑），即使 Ultra 也可能恒空——空就如实说明，改跑 WF-3.5 技术面替代。
+> 仅查询已有结果。`execute` 会触发重算，可能覆盖已有结果。不得用它补空、验权、试连接或自动重试。
+> 请指定交易日和模型。无结果时如实说明查询日期，不能从空数组推断策略建议。
 
 **可直接复制运行的 bash 模板（ML 买入信号）：**
 
@@ -1262,7 +1257,7 @@ echo "$DETAIL" | jq -r '.data[] | [.exalter, .side, .netBuy, .reason] | @tsv'
 curl -sf -X POST "${BASE}/openapi/v1/whoami" \
   -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" -d "{}" \
   | jq -r '.data.scopes[]?' | grep -q "stock.selection" \
-  || { echo "❌ 无 stock.selection scope（Ultra 专属）"; exit 1; }
+  || { echo "❌ 无 stock.selection scope"; exit 1; }
 
 # Step 2: 取最近 3 个交易日（以应对当日模型未跑的情况）
 DATES=$(curl -sf -X POST "${BASE}/openapi/v1/stock/market/lhb/latest-dates" \
@@ -1279,7 +1274,7 @@ for DAY in $DATES; do
   if [ "$COUNT" -gt 0 ]; then D=$DAY; break; fi
   echo "⚠️ ${DAY} 无结果（模型未跑），尝试前一日..."
 done
-[ -z "$D" ] && { echo "三个交易日均无选股结果，模型管道暂未运行"; exit 0; }
+[ -z "$D" ] && { echo "本次查询未取到对应选股结果"; exit 0; }
 
 echo "=== ML BUY 信号 ${D} (tsCode / score / signalType) ==="
 echo "$ML" | jq -r '.data[] | [.tsCode, (.mlScore|tostring), .signalType] | @tsv'
@@ -1375,7 +1370,7 @@ curl -sf --compressed -X POST "${BASE}/openapi/v1/stock/market/lhb/details" \
   -d "{\"tsCode\":\"${TS}\",\"tradeDate\":\"$(echo $LHB_DATE | tr -d '-')\"}" > /tmp/lhb.json &
 wait
 
-# Step 6: 最新新闻（需 news scope；Pro 无此 scope 跳过）
+# Step 6: 最新新闻（需 news scope）
 curl -sf --compressed -X POST "${BASE}/openapi/v1/market/news/list" \
   -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" \
   -d "{\"titleKeyword\":\"${NAME}\",\"size\":20}" > /tmp/news.json 2>/dev/null || echo '{"data":[]}' > /tmp/news.json
@@ -1391,7 +1386,7 @@ curl -sf --compressed -X POST "${BASE}/openapi/v1/stock/market/news-sentiment" \
 # 综合解读: 行情趋势 → 估值位置 → 财务质量 → 资金信号 → 新闻事件 → 市场情绪 → 风险点
 ```
 
-### WF-9 衍生品 / 期权（derivative scope，Ultra · 内部）
+### WF-9 衍生品 / 期权（derivative scope）
 
 > ⚠️ 期权数据**真实存在且量极大**（`option_daily` 2000 万+ 行，覆盖 SSE/SZSE ETF + CFFEX 股指/国债 + SHFE/DCE/CZCE/INE/GFEX 商品/能源 共 8 所）。**绝不能凭印象说"没有"——先查**（见〔第一铁律〕）。
 
@@ -1429,7 +1424,7 @@ POST /openapi/v1/derivative/option/kline/daily-by-date
 - 📦 全市场单日动辄 2 万+ 行：能按 `exchange` 收窄就收窄；最终明细落 CSV，别把几万行塞进给用户的回复。
 - 🕐 **期权分钟线（`option/kline/minutes`）只读本地已同步记录**：历史范围会逐步补齐，合约或日期窗口返回空不等于上游无行情，也不等于接口故障。先用正确的合约代码、`YYYYMMDD` 时间窗口和分页复查；仍为空时再按同步检查点确认是否尚未回填，并可先用日 K（`option/kline/daily`）替代。
 
-### WF-10 港 / 美股研究（stock.hk / stock.us scope，Max+）
+### WF-10 港 / 美股研究（stock.hk / stock.us scope）
 
 > 标的解析走〔Entity resolution rules〕港/美股路径（别用 A 股 search）
 
@@ -1587,15 +1582,15 @@ echo "$RESP" | jq -r '.data[] | [(.endDate/1000|strftime("%Y-%m-%d")), .indName,
 - 服务不可达（连不上）→ "OpenAPI 服务不可达，请检查 ${BASE} 是否在线"
 - `code=1` / 系统异常 → 对照该端点表单检查参数、日期格式和范围；`stock/kline/daily` 支持同时传 `startDate/endDate`，若仍失败应保留响应并报告，不能按旧 bug 说明改成只取最新 `size`。
 - `code=2` / 业务参数错误 → 必填字段缺失（如 `holder/find-stocks` / `holder/holdings` 缺 `endDate`，`financial/express` / `disclosure-date` 缺 `tsCode`）；检查端点必填参数后重试
-- `code=16` / 数据源失败 → 旧端点回源 Tushare 失败："后端上游数据源（Tushare）瞬时故障（限流/网络），等 1 分钟重试一次即可"；`*/minute-bars` 新端点不调上游，出现 16 表示**本地库暂时不可用**，同样等 1 分钟重试一次——**不是"无数据"也不是服务端 bug**
+- `code=16` 表示数据源请求失败。请先检查参数、频率和日期格式。不能据此判断没有数据。
 - `code=212` / 分钟线时间跨度超限（`*/minute-bars` 单次 ≤31 天）→ 缩小 `startTime~endTime`，或按 ≤31 天分段、每段内用 `nextCursor` 翻页；**别原样重试**
 - `code=213` / 分钟线 `limit` 超限（上限 500）→ 把 `limit` 降到 ≤500，用 `nextCursor` 翻页取更多；服务端**不会**静默截断
 - `code=214` / 翻页游标非法或不在窗口内 → 去掉 `cursor` 从首页重来；翻页时 `tsCode/startTime/endTime/order` 要与首页一致
-- `code=206` / scope 不足 → 当前 token **不含该端点所需 scope**；具体原因可能是套餐、定制权限或动态配置，以 `whoami.scopes` 与端点所需 scope 为准，不概括成“没有数据”。
+- `code=206` 表示数据权限不足。核对订阅与 Key 授权。业务码 230 表示产品暂停，231 表示需要订阅，235 表示注册时间待核验。遇到这些情况应说明原因并停止该请求，不得把拒绝访问写成空记录。
 - `code=208` 表示请求路径不在许可范围内。请核实 `allowedPaths` 并联系服务方。
 
 - 数据为空 → 先按“空结果 7 问”核对参数、交易日、权限与分页；有限自检后说“该条件下未查到”，不猜测数据源状态。
-- **排查后仍无法解决 / 需要更多数据服务** → 引导用户访问 **<https://www.yyqyx.com/>**（升级套餐、申请更多数据维度、反馈问题、获取帮助都在这里），并发上企业微信二维码方便直接咨询：输出 Markdown 图片 `![企业微信](https://www.yyqyx.com/qywx-qr.png)`（不支持图片渲染时附链接 <https://www.yyqyx.com/qywx-qr.png>）。
+- **排查后仍无法解决 / 需要更多数据服务** → 引导用户访问 **<https://www.yyqyx.com/>**（管理订阅、申请更多数据维度、反馈问题、获取帮助都在这里），并发上企业微信二维码方便直接咨询：输出 Markdown 图片 `![企业微信](https://www.yyqyx.com/qywx-qr.png)`（不支持图片渲染时附链接 <https://www.yyqyx.com/qywx-qr.png>）。
 
 ### 调试层（失败必须附）
 
@@ -1715,11 +1710,11 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 | "港股 / 腾讯港股 / 恒生 / 港股财报" | WF-10（stock.hk；标的解析走〔Entity resolution rules〕港股路径） |
 | "美股 / 纳斯达克 / 苹果 / 特斯拉财报" | WF-10（stock.us；tsCode 是**裸 ticker**无后缀，如 `AAPL`/`TSLA`，先 basic 确认；唯有股份类别如 `BRK.A` 本身含点） |
 | "研报 / 券商评级 / 目标价 / 一致预期 / 金股" | §6.9（stock.research） |
-| "国债收益率曲线 / 中债收益率 / 国债期限利差" | `bond/yc`（Ultra · 内部；`tradeDate` 或 `startDate`/`endDate` **必传**否则全库返空；`curveType` 是字符串 `"0"` 到期/"1" 即期；`curveTerm` 是年数浮点；单日请求返 50 期限点；⚠️ 国内利率曲线，不要走 WF-3.7 宏观 / §6.10 美债） |
-| "GC001 / 逆回购利率 / 银行间回购" | `bond/repo/daily`（Ultra · 内部；传 `tsCode="204001.SH"` 即 GC001；⚠️ `amount` 单位是**千元**不是万元；`weightR` 是加权平均利率%） |
-| "美债 / 收益率倒挂 / 期限利差 / HIBOR / LIBOR" | §6.10（intl-macro，Ultra · 内部；国内 CPI/LPR 走 WF-3.7 别混） |
+| "国债收益率曲线 / 中债收益率 / 国债期限利差" | `bond/yc`（`tradeDate` 或 `startDate`/`endDate` **必传**否则全库返空；`curveType` 是字符串 `"0"` 到期/"1" 即期；`curveTerm` 是年数浮点；单日请求返 50 期限点；⚠️ 国内利率曲线，不要走 WF-3.7 宏观 / §6.10 美债） |
+| "GC001 / 逆回购利率 / 银行间回购" | `bond/repo/daily`（传 `tsCode="204001.SH"` 即 GC001；⚠️ `amount` 单位是**千元**不是万元；`weightR` 是加权平均利率%） |
+| "美债 / 收益率倒挂 / 期限利差 / HIBOR / LIBOR" | §6.10（intl-macro；国内 CPI/LPR 走 WF-3.7 别混） |
 | "外汇 / 汇率 / 美元兑人民币 / EURUSD" | §6.11（forex） |
-| "票房 / 电影 / 电视剧备案 / 台股营收" | §6.12（tmt，Ultra 内部） |
+| "票房 / 电影 / 电视剧备案 / 台股营收" | §6.12（tmt） |
 | "突然放量 / 异动" | `GET /openapi/v1/stock/market/volume-breakout` |
 | "连续涨停 / 几连板（筛选哪些票连涨了 N 天）" | `POST /openapi/v1/stock/kline/limit-up`（含 `tadeDays`、`limitUpNum`；`kline/limits` 是涨跌停**价格**表，别混；⚠️ 与 `limit-step`「当日连板天梯」不同） |
 | "连板天梯 / 今天 3 连板有哪些票" | `POST /openapi/v1/stock/market/limit-step`（`tradeDate` YYYYMMDD；响应 `tradeDate` 是毫秒时间戳；`nums` 是连板数字符串；⚠️ 与 `kline/limit-up` 不同：`limit-step` 是**当日**横截面，`limit-up` 是**跨日**选股） |
@@ -1733,7 +1728,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 | "大宗交易 / 某股 折价成交 / 机构一手买了多少" | `stock/market/block-trade`（`tsCode` 必填；`vol` 单位**万股**，`amount` 单位**万元**） |
 | "今天市场情绪 / 新闻量 / 多空舆情" | `stock/market/news-sentiment`（`tradeDate` YYYYMMDD；响应 `avgSentimentScore`（-1~1）/ `newsSurgeRatio`（量比）） |
 | "本周有哪些经济数据 / 财经日历 / 重要事件日程" | `market/macro/eco-cal`（请求 `startDate`/`endDate` YYYYMMDD；响应 `date` 是**毫秒时间戳**；按 `currency="CNY"` 筛中国；⚠️ `country` 是事件分类代码不是国名） |
-| "北向 / 南向 / 陆股通 / 沪深港通今天买了什么" | `stock/market/hsgt-top10`（`tradeDate` YYYYMMDD 必填，先用 `lhb/latest-dates` 取最近交易日；`dataType` 1=沪股通/2=深股通/3=港股通；⚠️ 响应 `marketType` 与 `dataType` 枚举**不对称**）或 `stock/market/hsgt-moneyflow`（北/南向资金净流入整体） |
+| "沪深港通成交情况" | `stock/market/hsgt-top10` 查询成交活跃股，`stock/market/hsgt-moneyflow` 查询汇总。当前北向成交额以百万元计，`northMoney = hgt + sgt`，换算亿元除以 100。不能据此推算净买入。跨披露制度的历史数据须分段核实。 |
 | "筹码 / 获利盘 / 套牢盘 / 筹码分布" | `stock/market/cyq-chips`（`tsCode` 必填；响应 `tradeDate` 是毫秒时间戳；每行一个价格档位）或 `stock/market/cyq-perf`（胜率快照；`tradeDate` 是 YYYYMMDD 字符串，属 stock.market 内例外） |
 | "集合竞价 / 开盘竞价 / 尾盘竞价" | `stock/market/auction-open`（开盘集合竞价）或 `stock/market/auction-close`（尾盘竞价；⚠️ 15:00 前调用一律返空，非端点故障） |
 | "热榜 / 同花顺热股 / 哪些股热度高" | `stock/market/ths-hot`（`dataType` 传中文标签，如 `"A股热股"`；响应 `tradeDate` 是毫秒时间戳；`rankTime` 是 `"YYYY-MM-DD HH:mm:ss"` 字符串，可直接用于展示，⚠️ 不要对 `rankTime` 做 ÷1000 转换） |
@@ -1742,7 +1737,6 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 
 ## 不要做的事
 
-> **快速定位（100+ 条）：** ⏰ 日期格式 → 搜`毫秒/ms/横杠/YYYYMMDD/÷1000` | 🔤 字段名拼写 → 搜`静默返 undefined/字段名换成` | ⚖️ 单位换算 → 搜`单位/万元/千元/亿元/万股` | 🔢 枚举取值 → 搜`枚举/方向/status/type/side` | 🔕 暂无数据 → 搜`暂无数据/PG迁移/暂未上线/止于` | 📋 数据结构 → 搜`JSON.parse/嵌套/data:null` | 🧠 业务语义 → 搜`交集/下界/scope/精确等值`
 
 - ❌ **反问用户**"你想看什么 / 这是什么任务"——agent 自己根据 decision tree 判断
 - ❌ **凭记忆拼 ts_code**（"茅台是 600519" 自己脑补）——必须先 `POST /openapi/v1/stock/basic/search` body `{"nameOrCode":"茅台"}`（字段是 `nameOrCode` 不是 `keyword`）
@@ -1781,11 +1775,6 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **查美股估值时用 `us/kline-adj` 以为里面有 pe/pb**——`us/kline-adj` 只有复权价格，**没有** `pe`/`pb`/`ps`/`pcf` 字段；美股估值字段（pe/pb/psTtm）只存在于 `us/kline`（非复权版本），查估值要用 `us/kline` 而非 `-adj`
 - ❌ **把 `us/basic` 的 `name` 字段当公司名显示**——大量美股的 `name` 字段值是字符串 `"None"`（不是 null，是字面 `"None"`）；实际英文公司名在 `enname` 字段，展示公司名用 `enname`
 - ❌ **用 `delistDate == null` 判断美股是否仍上市**——`us/basic` 的 `delistDate` 对于在市股票是字符串 `"None"`（不是 null！），判断是否退市要用 `delistDate != "None"` 或检查 `listStatus` 字段
-- ❌ **向 `stock/index/global` 端点要全球指数数据**——该端点 2026-06-08 实测 `data:[]`，底表暂无数据；如用户问全球主要指数表现，主动告知该功能暂不可用，不要反复重试
-- ❌ **调 `stock/index/sw-heatmap` 拿申万行业热力图**——该端点 2026-06-08 实测返回**空列表**（PG 数据迁移缺口）；直接说明"申万行业热力图数据暂未迁移"，改用 `stock/index/sw-industry-quo` 按行业代码拉日行情替代
-- ❌ **调 `stock/indicator/short-term` 拿短线 19 因子**——该端点 2026-06-07 实测底表全空，任何票任何日期都返 `data:[]`；**短线因子模块暂未上线**；不要换票换日期重试，直接告知用户"短线因子暂不可用"
-- ❌ **调 `bond/cb/factor` 拿转债技术因子**——该端点 2026-06-08 实测 `data:[]`，底表暂无数据（PG 迁移缺口）；直接说明"转债技术因子数据未迁移"，不要重试
-- ❌ **用 `stock/kline/weekly-monthly` 查远期历史**——该端点底表增量积累，2026-06-08 前仅有近几周的数据；查 1 年以上历史周线/月线请改用 `stock/kline/daily`（`type=12` 周线 / `type=13` 月线）
 - ❌ **对 `fund/etf/kline/daily` 的 `amount` 按千元处理**——该端点 `amount` 单位是**元**（A 股日 K 是千元）；`vol` 单位是手（两者相同）；展示 ETF 成交额时 `amount ÷ 1e8 = 亿元`，而非 `÷ 1e7`
 - ❌ **对 `fund/etf/share-history` 的 `totalShare`/`totalSize` 当万份/万元处理**——`totalShare` 是**份**，`totalSize` 是**元**，没有做万换算；计算规模时 `÷ 1e8 = 亿元`
 - ❌ **对 `fund/portfolio` 用 `tsCode` 字段取持仓个股代码**——该端点响应中 **`tsCode` = 基金代码**（如 `"110011.OF"`），**持仓股票代码在 `symbol` 字段**（如 `"300750.SZ"`）；跨调 `indicator/last/by-codes` 或 `kline/daily` 获取持仓股行情时，传 `symbol` 值，不要传 `tsCode`；两字段并存于同一行，混用会用基金代码查股票 K 线→永远返空
@@ -1802,8 +1791,6 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **因旗舰股研报返空就说"没有研报数据"**——`research/report` 和 `research/report-rc` 库内仅约 170 只股票有记录；茅台（600519.SH）/ 五粮液（000858.SZ）等旗舰标的实测无数据是采集覆盖不足，不是端点坏了；不传 `tsCode` 可验证端点是否正常（会返回全库记录）
 - ❌ **用小写 `ocode`/`ncode` 取 `bse-mapping` 字段**——`stock/basic/bse-mapping` 响应字段是大写 C：`oCode`（旧代码）/ `nCode`（新代码），写小写 `ocode`/`ncode` 静默返 undefined
 - ❌ **用 `eco-cal` 的 `country` 字段过滤国家**——`market/macro/eco-cal` 响应 `country` 字段不是国名/国码（如 "CN"/"US"），而是**事件分类代码**（如 `"economic_activity"`/`"inflation"`）；按国家过滤应用 `currency` 字段（如 `currency="CNY"` 筛中国事件，`currency="USD"` 筛美国事件）；⚠️ 另：响应 `date` 字段是**毫秒时间戳**（不是 YYYYMMDD 字符串）、`time` 字段是 `"HH:mm"` 字符串（不是时间戳）——与国内宏观端点的 `date`=YYYYMMDD 格式不同
-- ❌ **用 `derivative/futures/weekly-detail` 查近期期货周报**——该端点历史数据**止于 2020-04**，不含 2020-04 之后数据；如实告知用户，不要重试
-- ❌ **用 `derivative/futures/kline/weekly-monthly` 查历史周线 / 月线时得到空结果就认为无数据**——该端点底表是**增量积累**，库内覆盖历史有限（同 `stock/kline/weekly-monthly`）；历史周 / 月线应改用 `derivative/futures/kline/daily`（`freq=W`/`M` 参数不支持，用 daily 按周/月降频自行聚合）；⚠️ 请求时 `tsCode`（期货合约码，如 `"CU2607.SHF"`）和 `freq`（`"W"` 或 `"M"`）**均必填**，漏任一个静默返空
 - ❌ **写 `futures/weekly-detail` 的成交额同比字段为 `amountYoy`**——该端点响应字段名是 **`amoutYoy`**（API 已知拼写错误，`amout` 少一个 m），写 `amountYoy` 静默返 undefined；另 `amount` 字段单位是**亿元**（不是元/万元）
 - ❌ **把 `kpl-concept-cons` 的 `conCode` 当题材代码**——该端点 `tsCode` = 题材代码（如 `"885589.TI"`），`conCode` = **个股代码**（如 `"300750.SZ"`）；两字段语义相反，混用会按题材代码筛股票导致全空；另 `description` 是题材描述文字（原 Tushare `desc` 保留字改名），不是 `desc`
 - ❌ **用 `delistDate == null` 判断港股是否仍上市**——`hk/basic` 的 `delistDate` 对于**在市股票是字符串 `"None"`**（不是 null！），退市股票才是毫秒时间戳字符串（如 `"1087315200000"`）；判断是否退市要用 `delistDate != "None"` 或检查 `listStatus` 字段；与 `us/basic` 同一 `"None"` 模式；⚠️ 另：`hk/basic.listDate` 是**毫秒时间戳字符串**（如 `"1087315200000"`），不是数值，需 `Number(listDate)/1000|strftime` 转换才可读
@@ -1817,7 +1804,6 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **调 `market/news/types` 以为能拿到 `news/list.type` 整数值字典**——`news/types` 返回的是**来源（source）字典**（字段 `code`/`displayName`/`description`），`code` 对应 `news/list` 响应的 `src` 字段（如 `"sina"` / `"cls"` / `"eastmoney"`）；**不是** `news/list.type`（整数字段，实测多数记录此字段为 null）的说明字典；`type` 整数过滤适用场景极少，不确定时省略
 - ❌ **把 `market/news/list.title` 当稳定非空字段**——部分新闻条目的 `title` 字段为 null；展示时优先使用 `newsTimeStr`（可读字符串如 `"2026-06-07 22:12:08"`）代替 `newsTime`（毫秒时间戳），并对 `title` 做 null 守护
 - ❌ **把 `fund/nav/history.netAsset`/`totalNetasset` 当真实净资产使用**——这两个字段因 Tushare 数据不连续更新，实测**多数记录值为 0**，不可靠；净资产数据应从财务指标 `/stock/financial/indicator` 取 `totalAsset`/`totalHldrEqy`，`fund/nav/history` 本身只适合取单位净值 `unitNav`/`accumNav`/`adjNav`
-- ❌ **把 `us/basic` 响应的 `tsCode`（含交易所后缀，如 `"AAPL.O"`）直接传给 `us/kline` 等端点**——`us/basic` 响应字段 `tsCode` 是 `"AAPL.O"` / `"TSLA.O"` 这样带 `.O`/`.N` 后缀的格式，但 `us/kline`/`kline-adj`/`adj-factor`/财报三大表等其他端点需要**裸 ticker 无后缀**（如 `"AAPL"` / `"TSLA"`）；带后缀查询静默返空；使用时剥离点号后部分即可
 - ❌ **按 A 股 vol/amount 单位解读港股 `hk/kline` 数据**——`hk/kline` 的 `vol` 单位是**股**（shares，不是万手），`amount` 是**港元**（不是千元）；比较港股和 A 股成交量/成交额时要注意量纲不同；ETF/大蓝筹 vol 数字会比 A 股看起来大很多
 - ❌ **对 `limit-step.nums` 和 `limit-cpt-list.rank` 直接排序 / 大小比较**——两个字段都是**字符串类型**（如 `"5"` / `"3"`），字符串比较 `"10" < "5"` 为真（按首字符）；排序或判断"几连板以上"时必须先 `parseInt(nums, 10)` / `Number(rank)` 转整数，否则 5 连板排在 10 连板后面
 - ❌ **向 `us/fina-indicator` 传 `"Q1"` / `"A"` 这样的短形式 `reportType`**——美股财务指标 `reportType` 过滤要求**东财口径完整报告期串**（如 `"2025/Q1"` / `"2023/FY"`；`FY`=年报，`Q1`-`Q4`=季度累计）；只传 `"Q1"` 或 `"A"` 匹配不到，静默返空；不确定就不传
@@ -1839,7 +1825,7 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **向 `derivative/option/contracts` 的 `dates` 参数传 YYYYMMDD 格式**——`dates` 是到期**月份**数组，格式必须是 **`YYYYMM`**（6位，如 `["202606"]`），传 8 位 YYYYMMDD（如 `["20260620"]`）或带横杠（`["2026-06"]`）均无法匹配，静默返空；⚠️ 与其他端点的 `startDate`/`endDate` 用 YYYYMMDD 不同
 - ❌ **把 `stock/kline/weekly-monthly` 和 `stock/kline/week-month-adj` 的 `endDate` 当字符串处理**——这两个专用周/月线端点的响应字段中，`tradeDate`（周一/月初日期）**和 `endDate`（周期末日期，周五/月末）均是毫秒时间戳**（不是 YYYYMMDD 字符串）；`endDate` 名字像字符串其实是 ms，需同样 `÷1000|strftime` 转换
 - ❌ **用 `stock/market/tdx-daily.totalMv` 取通达信板块总市值**——该端点的总市值字段名是 **`abTotalMv`**（A+B 股合计总市值，不是 `totalMv`！）；`totalMv` 字段不存在，写了静默返 undefined；另 `tdx-index` 端点里 `totalMv` 字段名就是 `totalMv`，两端点字段名不同勿混淆
-- ❌ **对 `stock/kline/index-minute` 的响应用 `freq` 或 `preClose` 字段**——指数历史分钟 K 线端点响应**没有** `freq` 字段（旧文档有误）也**没有** `preClose` 字段；完整字段只有 8 个：`tsCode`/`tradeTime`(ms)/`open`/`high`/`low`/`close`/`vol`(手)/`amount`(千元)；按 `freq` 过滤或取 `preClose` 计算涨跌幅会静默失败
+- `stock/kline/index-minute` 返回 `freq`。指定指数代码和 `freq="1min"` 时合并历史与最新 1 分钟数据，相同交易时间只保留一条。按 `tradeTime` 核对时段，`preClose` 可能为空。
 - ❌ **向 `stock/kline/percentage-change` 传 `tsCodes` 数组**——该端点请求参数字段名是 **`tsCode`（单数字符串）**，不支持批量数组；旧文档/AI 生成代码常写 `tsCodes`（复数）导致字段被忽略、返回全市场排序结果；多只标的要循环调用并行（`&`+`wait`）；与 `indicator/last/by-codes`（接受 `tsCodes` 数组批量）形成对比
 - ❌ **调 `stock/kline/graph-type` 不传 `lineType`**——`lineType` 是**必填**参数（K 线周期：`11`=日 / `12`=周 / `13`=月，只认这 3 个值）；不传或传错会返回 `data:null`（code 仍 0）；⚠️ `type`（形态枚举）当前只实现了 `4`（W 双底），其余 1/2/3 传了静默返 `[]` 不报错，用户问其他形态时主动说明"该形态识别暂未上线"
 - ❌ **对 `market/moneyflow` / `moneyflow-dc` 的 `tradeDate` 做 `÷1000|strftime` 转换**——这两个端点的 `tradeDate` 是 **YYYYMMDD 字符串**（如 `"20260610"`），不是毫秒时间戳；直接 `.tradeDate` 取用即可；`÷1000` 会使 jq 把字符串当整数相除（得到如 `20260` 的无意义数字）；⚠️ 同 scope 内大多数端点（`limit-step`/`cyq-chips`/`ths-daily` 等）`tradeDate` 是 ms，`moneyflow` 是例外——这是 stock.market scope 内的特例
@@ -1851,8 +1837,8 @@ agent **自己**判断走哪个 workflow，**不要把决策反问给用户**。
 - ❌ **直接使用 api-quick-reference 文档记录的 `mainForceNetInflow` 字段名而不验证**——`stock/market/moneyflow`（个股资金流）的主力净流入字段，api-quick-reference 记为 `mainForceNetInflow`，而 WF 模板（WF-1/WF-4/WF-8）使用的是 `mainNetInflow`；若该字段返回 null，先 `jq '.data[0] | keys'` 确认实际字段名再取值；⚠️ 同端点的其他字段（`buyLgAmount`/`sellLgAmount`/`buyElgAmount`/`sellElgAmount`）名称无歧义，受影响的仅此聚合字段
 - ❌ **把 `derivative/option/kline/daily-by-date` 中 `vol=0`/`amount=0` 的行当"当日无成交"或"行情异常"处理**——该端点对**未成交期权合约**仍会输出行（`open`/`high`/`low`/`vol`/`amount` 均为 0），但 `close`/`settle` 字段含有**结算价**；"全零"不代表合约不存在或行情崩溃，只是当日零成交；与大多数时序端点（无成交 = 无行）行为不同；筛选真正有交易的合约用 `vol > 0`，展示合约存续状态时 `close/settle != 0` 比 `vol > 0` 更可靠
 - ❌ **从 `stock/market/bak-daily` 取涨跌幅用 `pctChg`，或取换手率用 `turnoverRate`**——`bak-daily` 响应字段与同为 A 股行情的 `kline/daily`/`indicator/last` **命名不一致**：涨跌幅是 **`pctChange`**（不是 `pctChg`！）；换手率是 **`turnOver`**（不是 `turnoverRate`！）；`pctChg`/`turnoverRate` 在 `bak-daily` 响应中不存在，静默返 undefined；⚠️ 同样用 `pctChange` 命名的端点还有 `plate`快照/`ths-daily`/`us/kline` 等，说明 `pctChange` 是另一套命名体系，不是 `bak-daily` 特有错误
-- ❌ **向 `stock/hk/minute` 传 `startDate`/`endDate`（YYYYMMDD）作为时间范围**——港股分钟 K 的时间参数字段名是 **`startTime`/`endTime`**（不是 `startDate`/`endDate`！），格式是 **`"YYYY-MM-DD HH:mm:ss"`**（带横杠、冒号、空格，如 `"2026-06-10 09:30:00"`）；传 `startDate`/`endDate` 静默被忽略（端点只按 `tsCode` 查最近数据）；传对字段名但用 `"20260610"` 紧凑格式也无法解析——两个错误叠加才能拿到正确数据；⚠️ 与 A 股分钟 K（`stock/kline/minute`）形成对比：A 股用 `startDate`/`endDate` + `YYYYMMDDHHmm` / `YYYYMMDD` 格式，两套端点字段名和格式完全不同
-- ❌ **对 `stock/index/kline/minutes`（免费指数分钟K）的 `vol` 直接做数值运算**——该端点 `vol` 字段**可为 null**（某些指数分钟无成交量数据）；直接 `vol * price` 或 `vol > 0` 判断涨停会 NaN/抛错；⚠️ 同时：该端点响应**日期字段名是 `tradeTime`（毫秒时间戳），不是 `tradeDate`**——与 `stock/kline/index-minute`（Plus 档付费版）同，两端点均用 `tradeTime`；另：无 `preClose`/`chg`/`pctChg` 字段，计算涨跌幅需自行用前一行 `close` 差值
+- 港股分钟用 `startTime`、`endTime`（北京时间 YYYY-MM-DD HH:mm:ss），频率 `1min`。A 股多分钟用 `startDate`、`endDate`（YYYYMMDD）。
+- ❌ **对 `stock/index/kline/minutes`（指数分钟 K）的 `vol` 直接做数值运算**——该端点 `vol` 字段**可为 null**（某些指数分钟无成交量数据）；直接 `vol * price` 或 `vol > 0` 判断涨停会 NaN/抛错；⚠️ 同时：该端点响应**日期字段名是 `tradeTime`（毫秒时间戳），不是 `tradeDate`**——与 `stock/kline/index-minute`同，两端点均用 `tradeTime`；另：无 `preClose`/`chg`/`pctChg` 字段，计算涨跌幅需自行用前一行 `close` 差值
 - ❌ **用 `st-warning.stType != null` 判断 ST 风险类型是否存在**——`stType` 可为**空字符串 `""` 而非 null**；`stType != null` 判断会让空字符串通过，展示"风险类型：（空）"给用户；应用 `stType && stType.trim()` 或显式 `stType !== "" && stType != null` 双重守护；⚠️ 同类陷阱：`fund/manager/list.endDate`（在任时也是空字符串 `""` 而非 null，详见独立 entry）——**遇到"空/缺失"类语义字段，先查文档，不要统一假设"空 = null"**
 - ❌ **把 `financial/dividend.stkBoRate` 当"每10股送股数"（送股比）读取**——`stkBoRate` 字段语义是**每股转增**（资本公积转增股本，如 `0.3` = 每股转增 0.3 股）；**送股**（利润分配送股）字段是 `stkDiv`，不是 `stkBoRate`；名字里 "Bo" 来自 bonus（红股/转增），不是 "送股比例"；同样容易混淆的是 `stkCoRate`（每股**配股**，即配售新股数量），不是"转增比"——三个字段含义：`stkDiv`=送股 / `stkBoRate`=转增 / `stkCoRate`=配股；⚠️ 另：这三个字段值是**每股绝对数量**（不是每10股，不是百分比）；`cashDiv`=税前每股现金分红（元），`cashDivTax`=税后
 - ❌ **把 `plate/stocks-indicator` 响应的 `tradeDate` 当字符串处理**——该端点**输入** `tradeDate` 参数是 `"YYYY-MM-DD"` 带横杠字符串（如 `"2026-04-30"`），但**响应**中的 `tradeDate` 字段是**毫秒时间戳 long**（如 `1746028800000`）；入参和出参格式完全不同——正确传入后读取响应仍需 `÷1000|strftime` 转换；⚠️ 两个陷阱组合极易踩：① 入参传 YYYYMMDD → code=1；② 入参格式对了，但按字符串读响应 `tradeDate` → 得到毫秒数字乱码
