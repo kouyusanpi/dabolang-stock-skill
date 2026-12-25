@@ -12,9 +12,9 @@ from http.client import HTTPException, HTTPResponse, HTTPSConnection
 from pathlib import Path
 
 if __package__:
-    from .market import MarketError, market_snapshot
+    from .market import DEFAULT_PLATE_TYPE, PLATE_TYPES, MarketError, market_snapshot
 else:
-    from market import MarketError, market_snapshot
+    from market import DEFAULT_PLATE_TYPE, PLATE_TYPES, MarketError, market_snapshot
 
 HOST: str = "www.yyqyx.com"
 BASE: str = "https://" + HOST
@@ -132,16 +132,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--apply-free", action="store_true", help="无令牌时申请并保存在个人配置目录")
     target = parser.add_mutually_exclusive_group()
-    target.add_argument("--market", action="store_true", help="今日涨跌停与申万行业资金前五，免 Key")
+    target.add_argument("--market", action="store_true", help="今日涨跌停与行业资金，默认与官网同用东财一级，免 Key")
     target.add_argument("--whoami", action="store_true", help="仅检查权限和频率限制")
     target.add_argument("--path", default=DAILY, help="OpenAPI 文档中的接口路径")
+    parser.add_argument("--plate-type", choices=tuple(PLATE_TYPES),
+                        help="仅用于 --market。默认 dc_l1 东财一级，sw_l1 申万一级")
     parser.add_argument("--body", help="JSON 请求对象")
     args: argparse.Namespace = parser.parse_args(argv)
     try:
+        if args.plate_type and not args.market:
+            raise QueryError("--plate-type 需与 --market 一起使用。")
         if args.market:
             if args.apply_free or args.body is not None:
                 raise QueryError("--market 无需令牌或请求体，请单独使用。")
-            snapshot = market_snapshot(datetime.now(timezone(timedelta(hours=8))), HTTPSConnection, HOST)
+            snapshot = market_snapshot(datetime.now(timezone(timedelta(hours=8))), HTTPSConnection,
+                                       HOST, args.plate_type or DEFAULT_PLATE_TYPE)
             print(json.dumps({"code": 0, "data": snapshot}, ensure_ascii=False, allow_nan=False))
             return 0
         path: str = WHOAMI if args.whoami else args.path

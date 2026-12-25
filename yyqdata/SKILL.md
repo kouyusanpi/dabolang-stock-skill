@@ -1,8 +1,8 @@
 ---
 name: yyqdata
-description: 今日 A 股涨停家数、炸板、盘中板块资金流向和收盘主力榜优先直接用 query.py --market，免 Key。另可用需令牌的 OpenAPI 查询 A 股、港美股、期货期权、ETF、可转债行情与基本面。用户问某票今天/最近走势、日周月 K、1 分钟线/分时/某天某时段的分钟线、PE/PB 估值、财报、MACD/均线等技术指标、资金流/主力、龙虎榜/北向、板块/涨停/连板、ML 选股、ETF、可转债、期权/期货/主力合约（含夜盘）、CPI/LPR/美债、研报、股东持仓时使用。不要用于：下单交易、买卖点建议、实时推送、通用大模型对话/补全、非金融数据。
+description: 今日 A 股涨停家数、炸板、官网东财一级板块资金流向和收盘主力榜优先直接用 query.py --market，免 Key。另可用需令牌的 OpenAPI 查询 A 股、港美股、期货期权、ETF、可转债行情与基本面。用户问某票今天/最近走势、日周月 K、1 分钟线/分时/某天某时段的分钟线、PE/PB 估值、财报、MACD/均线等技术指标、资金流/主力、龙虎榜/北向、板块/涨停/连板、ML 选股、ETF、可转债、期权/期货/主力合约（含夜盘）、CPI/LPR/美债、研报、股东持仓时使用。不要用于：下单交易、买卖点建议、实时推送、通用大模型对话/补全、非金融数据。
 author: yyqdata
-version: 3.9.0
+version: 3.9.1
 license: MIT
 metadata: {"openclaw": {"emoji": "📈", "primaryEnv": "YYQDATA_TOKEN", "homepage": "https://www.yyqyx.com/"}}
 
@@ -43,8 +43,11 @@ references:
 
 - 读取 `trade_date`、`session` 和两部分各自的 `as_of`、`state`。北京时间午休保留上午快照。若 `delayed=true`，注明时间滞后。对 `partial=true` 指出缺少哪部分，不把空值读作零，绝不以昨日值替代今天。
 - `limits.up_count` 是封住的家数，`broken_count` 为炸板，`down_count` 为跌停。只有 `收盘确认` 才按收盘家数报告。收盘前勿把 `realtime=false` 当作收盘。
-- `sectors.inflow/outflow` 分别按净流入和净流出排序，`net_yi` 单位亿元。注明申万一级、覆盖数和低覆盖剔除数。`分钟方向估算` 用每分钟涨跌方向和成交额推算，不能称为主力资金。仅当 `basis` 为 `收盘主力净额` 时报告大单和超大单的净额。收盘待确认时明确提示。
-- 脚本只读两个公开 GET，要求 HTTPS、HTTP 200、`success=true` 且返回日期为北京当天。涨停来自 `https://www.yyqyx.com/quant/api/dashboard/market/limit-sentiment`。行业来自 `https://www.yyqyx.com/quant/api/dashboard/sector-flow/animation`，参数为 `plate_type=sw_l1&top=50&days=1&date=YYYY-MM-DD`。请用当天日期。详情见[安装与数据口径](INSTALL-AGENT.md)。
+- 今日行业资金默认与[官网板块分时](https://www.yyqyx.com/sector-flow)同用东财一级。仅在用户明确指定申万时执行 `python3 query.py --market --plate-type sw_l1`。两种分类的成分股不同，勿混用或互相补缺。
+- 核对 `sectors.classification`、`as_of`、覆盖数 `covered` 与低覆盖剔除数 `skipped_low_coverage`。若 `members_as_of` 有值，它是成分快照日期。行业明细用 `sectors.rows`，每行含代码、名称、有效成分数 `members` 及总数 `total_members`。行业数量按实际结果报告。
+- `sectors.inflow` 和 `sectors.outflow` 为流入、流出前五。全天按各行业分时累计方向净额 `net_yi` 排名，单位亿元，正流入、负流出。该金额按每只股票每分钟的涨跌方向和成交额估算，收盘后也不能称为主力资金。
+- 问收盘主力榜时读 `sectors.close_main`，各行业主力对照读 `rows[].close_real_yi`。主力榜为 `null` 时说明尚未披露齐全，勿用分时估算补值。
+- 脚本只读两个公开 GET，要求 HTTPS、HTTP 200、`success=true` 且返回日期为北京当天。涨停来自 `https://www.yyqyx.com/quant/api/dashboard/market/limit-sentiment`。行业来自 `https://www.yyqyx.com/quant/api/dashboard/sector-flow/animation`，参数为 `plate_type=dc_l1&top=50&days=1`。与官网实时页一样省略日期，核验响应的交易日、分类和截止分钟。详情见[安装与数据口径](INSTALL-AGENT.md)。
 - 另问历史指定日、具体证券、东财板块明细或涨停名单时，只对这些需求走以下 OpenAPI 流程。
 
 ## OpenAPI 首次连接
@@ -483,7 +486,7 @@ curl -sf -X POST "${BASE}/openapi/v1/whoami" \
 | 口语 | 端点 |
 |------|------|
 | "主力买没买" | `/openapi/v1/stock/market/moneyflow` |
-| "今日板块资金流向 / 今日行业主力" | `python3 query.py --market`，报告估算或已披露口径 |
+| "今日板块资金流向 / 今日行业主力" | `python3 query.py --market`，默认东财一级分时累计，收盘主力榜另读 `sectors.close_main` |
 | "历史东财板块资金榜" | `/openapi/v1/stock/market/plate/cash-flow` |
 | "持续被资金关注" | `/openapi/v1/stock/market/plate/continue-net` |
 | "近几天龙虎榜" | `/openapi/v1/stock/market/lhb/latest-dates` → `/openapi/v1/stock/market/lhb/list` |

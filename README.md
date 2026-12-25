@@ -6,7 +6,7 @@
 
 在 Claude Code、OpenClaw、Cursor 或 Codex 中用中文提问，`yyqdata` 会先确认股票代码、交易日和可用权限，再查询行情，列出数据日期与来源。它使用 Markdown 和 REST API，无需运行 MCP 服务。
 
-**v3.9.0** 增加两条免 Key 的今日行情接口。另有 OpenAPI，收录 209 个数据查询接口和 1 个权限自查接口，涵盖 23 个数据维度。首次申请可免费试用。试用期可用的数据维度可能多于常规套餐，包括 ETF、期货期权和宏观数据。具体以 `whoami` 返回的 `scopes` 和 `allowedPaths` 为准。
+**v3.9.1** 今日板块资金默认与[官网板块分时](https://www.yyqyx.com/sector-flow)一致，采用东财一级行业。涨跌停和板块资金都免 Key。另有 OpenAPI，收录 209 个数据查询接口和 1 个权限自查接口，涵盖 23 个数据维度。首次申请可免费试用。试用期可用的数据维度可能多于常规套餐，包括 ETF、期货期权和宏观数据。具体以 `whoami` 返回的 `scopes` 和 `allowedPaths` 为准。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Endpoints](https://img.shields.io/badge/OpenAPI_Endpoints-210-brightgreen.svg)](yyqdata/references/api-catalog.md)
@@ -24,7 +24,11 @@
 python3 yyqdata/query.py --market
 ```
 
-这条命令免 Key，显示涨停、跌停、炸板家数和申万一级行业资金流入、流出前五。盘中按分钟成交方向估算，午休标明上午数据时间。收盘后分别等待涨停名单和主力资金披露，缺少当天数据时明确提示。可对照[涨停统计](https://www.yyqyx.com/limit-up)和[板块分时](https://www.yyqyx.com/sector-flow)，统计时点与行业覆盖范围以接口返回为准。
+这条命令显示[涨停、跌停和炸板家数](https://www.yyqyx.com/limit-up)，以及东财一级行业净流入、净流出前五。每项都有独立的更新时间。缺少当天数据时会明确提示。
+
+- 对照[官网板块分时](https://www.yyqyx.com/sector-flow)时，请看同一交易日、同一分钟的「分时累计方向净额」。`sectors.rows` 列出全部有效行业，`net_yi` 是按分钟成交方向估算的累计净额，单位为亿元。收盘后仍按此列排序。
+- 查看收盘主力资金时，请看单列的 `sectors.close_main`。数据尚未齐全时，这一项为 `null`。
+- 需要申万一级行业时执行 `python3 yyqdata/query.py --market --plate-type sw_l1`。两套分类的成分股不同，同名行业的金额和覆盖数可能不同。
 
 ## 查询个股历史行情
 

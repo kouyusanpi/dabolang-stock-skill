@@ -82,3 +82,15 @@ class PublicDefaults(unittest.TestCase):
         self.assertIn("market/limit-sentiment", instructions)
         self.assertIn("sector-flow/animation", instructions)
         self.assertNotIn("netAmount=净流入万元", instructions)
+
+    def test_sector_instructions_match_dashboard_and_keep_close_separate(self) -> None:
+        for path in (ROOT / "README.md", SKILL / "SKILL.md", SKILL / "INSTALL-AGENT.md"):
+            with self.subTest(path=path):
+                text: str = path.read_text(encoding="utf-8")
+                self.assertIn("东财一级", text)
+                self.assertIn("--plate-type sw_l1", text)
+                self.assertIn("close_main", text)
+                self.assertNotIn("改按收盘主力", text)
+        instructions: str = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("plate_type=dc_l1&top=50&days=1", instructions)
+        self.assertNotIn("plate_type=sw_l1&top=50&days=1&date=", instructions)

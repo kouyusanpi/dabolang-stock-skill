@@ -2,7 +2,7 @@
 
 [大波浪数据](https://www.yyqyx.com/) · [安装与配置](INSTALL-AGENT.md) · [金融数据工作台](https://www.yyqyx.com/data-client/)
 
-在本目录执行 `python3 query.py --market` 可免 Key 查看今日 A 股涨停家数与申万一级行业资金，自动区分盘中、午休、收盘待确认和收盘披露。详见[安装与口径](INSTALL-AGENT.md)。
+在本目录执行 `python3 query.py --market` 可免 Key 查看今日 A 股涨停家数和东财一级行业资金。默认与[官网板块分时](https://www.yyqyx.com/sector-flow)同口径，收盘主力榜单列在 `sectors.close_main`。需要申万一级时执行 `python3 query.py --market --plate-type sw_l1`。详见[安装与口径](INSTALL-AGENT.md)。
 
 以下 OpenAPI 默认连接 `https://www.yyqyx.com`。在本目录运行 `python3 query.py --apply-free` 可申请免费试用并查询最近五根日 K。查询最近 A 股日 K 时使用北京时间当日作为 `endDate`，脚本会自动补齐。下列示例供查询参数参考。可用范围以 `whoami` 的返回值为准。完整的 23 个数据维度见[权限索引](references/data-catalog.md)。
 

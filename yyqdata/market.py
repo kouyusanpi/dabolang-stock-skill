@@ -10,7 +10,9 @@ from typing import Any, Callable
 
 DASHBOARD: str = "/quant/api/dashboard/"
 LIMITS: str = DASHBOARD + "market/limit-sentiment"
-SECTORS: str = DASHBOARD + "sector-flow/animation?plate_type=sw_l1&top=50&days=1&date="
+SECTORS: str = DASHBOARD + "sector-flow/animation"
+PLATE_TYPES: dict[str, str] = {"dc_l1": "东财一级", "sw_l1": "申万一级"}
+DEFAULT_PLATE_TYPE: str = "dc_l1"
 Row = dict[str, Any]
 
 
@@ -80,52 +82,74 @@ def _number(value: Any) -> bool:
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def _sectors(data: Row, now: int) -> Row:
+def _rank(rows: list[Row], field: str) -> Row:
+    ordered: list[Row] = sorted(rows, key=lambda r: r[field], reverse=True)
+    positive: list[Row] = [{"name": r["name"], "net_yi": r[field]} for r in ordered if r[field] > 0]
+    negative: list[Row] = [{"name": r["name"], "net_yi": r[field]} for r in reversed(ordered) if r[field] < 0]
+    return {"inflow_count": len(positive), "outflow_count": len(negative),
+            "flat_count": len(rows) - len(positive) - len(negative),
+            "inflow": positive[:5], "outflow": negative[:5]}
+
+
+def _sectors(data: Row, now: int, plate_type: str) -> Row:
     times: Any = data.get("times")
     plates: Any = data.get("plates")
-    if (data.get("plate_type") != "sw_l1" or data.get("unit") != "亿元"
+    if (data.get("plate_type") != plate_type or data.get("unit") != "亿元"
             or data.get("days") != 1 or not isinstance(plates, list) or not plates
             or not isinstance(times, list) or not times or times[-1] != data.get("as_of")):
-        raise MarketError("缺少当日申万一级行业数据，或时点与单位不符。")
+        raise MarketError(f"缺少当日{PLATE_TYPES[plate_type]}行业数据，或分类、时点与单位不符。")
     status: Row = _snapshot(times[-1], now)
     seen: set[str] = set()
+    codes: set[str] = set()
     for item in plates:
         if not isinstance(item, dict):
             raise MarketError("行业记录格式错误。")
         series: Any = item.get("cum")
+        code: Any = item.get("code")
+        if not isinstance(code, str) or not code.strip() or code in codes:
+            raise MarketError("行业代码缺失或重复。")
+        codes.add(code)
         name: Any = item.get("name")
         if (not isinstance(name, str) or not name.strip() or name in seen
                 or not isinstance(series, list) or len(series) != len(times)
                 or not _number(series[-1])):
             raise MarketError("行业名称重复、累计数据不完整或金额无效。")
         seen.add(name)
-    # All displayed industries must use the same basis, including zero values.
-    closed: bool = (_minutes(times[-1]) >= 900
-                    and all(_number(p.get("close_real_yi")) for p in plates)
-                    and any(p["close_real_yi"] != 0 for p in plates))
-    if closed:
-        status = {"state": "收盘主力快照", "as_of": None, "delayed": False}
-    rankings: list[Row] = [{"name": p["name"], "net_yi": p["close_real_yi"] if closed else p["cum"][-1]}
-                           for p in plates]
-    rankings.sort(key=lambda p: p["net_yi"], reverse=True)
-    positive: list[Row] = [r for r in rankings if r["net_yi"] > 0]
-    negative: list[Row] = [r for r in reversed(rankings) if r["net_yi"] < 0]
-    return {**status, "basis": "收盘主力净额" if closed else "分钟方向估算",
-            "classification": "申万一级", "unit": "亿元", "covered": len(plates),
+    # A partly published comparison column is useful, but cannot form a closing leaderboard.
+    disclosed: bool = _minutes(times[-1]) >= 900 and any(
+        _number(p.get("close_real_yi")) and p["close_real_yi"] != 0 for p in plates
+    )
+    # The website always ranks the minute series. The closing comparison has its own order.
+    rows: list[Row] = [{"name": p["name"], "code": p["code"], "net_yi": p["cum"][-1],
+                       "members": p.get("members"), "total_members": p.get("total_members"),
+                       "close_real_yi": p["close_real_yi"] if disclosed and _number(p.get("close_real_yi"))
+                       else None} for p in plates]
+    rows.sort(key=lambda r: r["net_yi"], reverse=True)
+    close_main: Row | None = None
+    if disclosed and all(r["close_real_yi"] is not None for r in rows):
+        status["state"] = "已收盘"
+        close_main = {"basis": "收盘主力净额", **_rank(rows, "close_real_yi")}
+    return {**status, "basis": "分钟方向估算", "unit": "亿元",
+            "plate_type": plate_type, "classification": PLATE_TYPES[plate_type],
+            "members_as_of": data.get("members_as_of"), "covered": len(rows),
             "skipped_low_coverage": data.get("skipped_low_coverage"),
-            "inflow_count": len(positive), "outflow_count": len(negative),
-            "flat_count": len(rankings) - len(positive) - len(negative),
-            "inflow": positive[:5], "outflow": negative[:5]}
+            **_rank(rows, "net_yi"), "close_main": close_main, "rows": rows}
 
 
-def market_snapshot(now: datetime, connect: Callable[..., HTTPSConnection], host: str) -> Row:
+def market_snapshot(now: datetime, connect: Callable[..., HTTPSConnection], host: str,
+                    plate_type: str = DEFAULT_PLATE_TYPE) -> Row:
+    if plate_type not in PLATE_TYPES:
+        raise MarketError("请选择东财一级或申万一级。")
     day: str = now.date().isoformat()
     minute: int = now.hour * 60 + now.minute
     result: Row = {"trade_date": day, "checked_at": now.isoformat(timespec="seconds"),
                    "session": _session(minute)}
-    for key, path, normalize in (("limits", LIMITS, _limits), ("sectors", SECTORS + day, _sectors)):
+    # Same query as the live /sector-flow page. _fetch rejects earlier trading days.
+    sector_path: str = f"{SECTORS}?plate_type={plate_type}&top=50&days=1"
+    for key, path in (("limits", LIMITS), ("sectors", sector_path)):
         try:
-            result[key] = normalize(_fetch(connect, host, path, day), minute)
+            data: Row = _fetch(connect, host, path, day)
+            result[key] = _limits(data, minute) if key == "limits" else _sectors(data, minute, plate_type)
         except MarketError as exc:
             result[key] = {"error": str(exc)}
         except (ValueError, OSError, HTTPException, OverflowError):

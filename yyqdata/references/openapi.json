@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "yyqdata OpenAPI v1",
-    "version": "3.9.0",
+    "version": "3.9.1",
     "description": "A 股 / 港股 / 美股及宏观、基金、债券、衍生品数据 REST API（非 OpenAI 兼容端点）。\n\n由 stock/skill/gen-api-docs.py 从 Java 源码生成，请勿手改。\n\n- 同一端点 GET（查询参数）/ POST（JSON body）都可调，字段名严格 camelCase。\n- 鉴权：Authorization: Bearer <token>（优先）或 X-Api-Key。不要把令牌写入 URL。\n- 鉴权/限流失败 HTTP 一律 401，信封 code：205 超限速、206 缺 scope、203 过期（全表见各 operation 的 401 描述）。\n- 分页端点 page 默认 1、size 默认 50、硬上限 100。\n- 套餐累进 free ⊂ plus ⊂ pro ⊂ max ⊂ ultra；每个 operation 的 x-scope / x-min-plan 标注了所需 scope 与最低套餐。",
     "x-generated-at": "2026-11-25",
     "x-source": "stock/controller/.../openapi/OpenApiV1*Controller.java + ScopeRegistry.java"
